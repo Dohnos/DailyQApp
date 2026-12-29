@@ -1,0 +1,54 @@
+import type { LandmarkId } from '../../shared/types.ts'
+import type { Tier } from '../../shared/scoring.ts'
+import { FONT, signLines } from './World.ts'
+
+export const METAL: Record<Tier, [string, string, string]> = {
+  bronz: ['#f0b583', '#b5713c', '#7d4a22'],
+  stribro: ['#ffffff', '#b4bec6', '#747f88'],
+  zlato: ['#ffeb9a', '#e0ab22', '#96680a'],
+}
+export const TIER_NAME: Record<Tier, string> = { bronz: 'Bronzový', stribro: 'Stříbrný', zlato: 'Zlatý' }
+
+type Source = (l: LandmarkId) => HTMLCanvasElement | undefined
+let source: Source | null = null
+const waiting = new Set<() => void>()
+const cache = new Map<LandmarkId, HTMLCanvasElement>()
+/** Obrázky kreslí 3D scéna. Až je připravená, štítky se překreslí. */
+export const setPortraitSource = (f: Source) => { source = f; waiting.forEach((w) => w()) }
+export const onPortraits = (f: () => void) => { waiting.add(f); return () => { waiting.delete(f) } }
+function portrait(l: LandmarkId) {
+  let c = cache.get(l)
+  if (!c && source && (c = source(l))) cache.set(l, c)
+  return c
+}
+
+/** Plechový štítek na hůl, 300 × 360. */
+export function drawBadge(c: HTMLCanvasElement, name: string, landmark: LandmarkId, tier: Tier) {
+  c.width = 300; c.height = 360
+  const g = c.getContext('2d')!, [hi, mid, lo] = METAL[tier]
+  const shape = (i: number) => {
+    g.beginPath(); g.moveTo(22 + i, 40 + i)
+    g.quadraticCurveTo(86, 38 + i, 150, 8 + i * 1.1); g.quadraticCurveTo(214, 38 + i, 278 - i, 40 + i)
+    g.lineTo(278 - i, 214); g.quadraticCurveTo(272 - i, 300 - i, 150, 352 - i * 1.15); g.quadraticCurveTo(28 + i, 300 - i, 22 + i, 214); g.closePath()
+  }
+  const metal = g.createLinearGradient(20, 0, 280, 360)
+  metal.addColorStop(0, hi); metal.addColorStop(0.32, mid); metal.addColorStop(0.5, hi); metal.addColorStop(0.72, mid); metal.addColorStop(1, lo)
+  shape(0); g.fillStyle = metal; g.fill(); g.lineWidth = 3; g.strokeStyle = lo; g.stroke()
+  g.save(); shape(17); g.clip()
+  const sky = g.createLinearGradient(0, 20, 0, 250); sky.addColorStop(0, '#3f9fe0'); sky.addColorStop(1, '#dff3fc')
+  g.fillStyle = sky; g.fillRect(0, 0, 300, 360)
+  g.fillStyle = '#86c65a'; g.fillRect(0, 226, 300, 140)
+  const p = portrait(landmark)
+  if (p) g.drawImage(p, 18, 12, 264, 264)
+  g.restore()
+  shape(17); g.lineWidth = 4; g.strokeStyle = lo; g.stroke()
+  // stuha s názvem
+  g.fillStyle = lo; g.beginPath(); g.moveTo(2, 244); g.lineTo(24, 250); g.lineTo(24, 296); g.lineTo(2, 300); g.lineTo(14, 272); g.closePath(); g.fill()
+  g.beginPath(); g.moveTo(298, 244); g.lineTo(276, 250); g.lineTo(276, 296); g.lineTo(298, 300); g.lineTo(286, 272); g.closePath(); g.fill()
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(14, 236, 272, 54, 9); g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#111614'; g.stroke()
+  g.fillStyle = '#111614'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  const lines = signLines(name)
+  let size = lines.length > 1 ? 22 : 38
+  do g.font = `700 ${size}px ${FONT}`; while (Math.max(...lines.map((l) => g.measureText(l).width)) > 252 && --size > 12)
+  lines.forEach((l, i) => g.fillText(l, 150, lines.length > 1 ? 254 + i * 21 : 265))
+}

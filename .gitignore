@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-ukazka
+.wrangler
+.seed.sql
+.dev.vars
+*.log

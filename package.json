@@ -1,0 +1,39 @@
+{
+  "name": "cesky-pepik",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "build:ukazka": "vite build --mode ukazka",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "db:seed": "node scripts/seed.ts",
+    "db:local": "npm run db:seed && wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=.seed.sql",
+    "db:remote": "npm run db:seed && wrangler d1 migrations apply DB --remote && wrangler d1 execute DB --remote --file=.seed.sql",
+    "worker:dev": "npm run build -- --mode api && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:api": "npm run build -- --mode api && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/signika": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
