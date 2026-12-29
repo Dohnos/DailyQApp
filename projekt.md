@@ -1,0 +1,68 @@
+# Český Pepík: karta projektu
+
+| | |
+|---|---|
+| **Aktuální verze** | 0.1.0 |
+| **Stav** | hotovo k nasazení, veřejně zatím neběží |
+| **Adresa** | ceskypepik.cz |
+| **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
+| **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
+| **První den cesty** | 29. 12. 2026 (`START_DATE` v `shared/calendar.ts`) |
+| **Obsah** | 14 obcí, jedna z každého kraje, 70 otázek. Pak cesta začne znovu. |
+| **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
+| **Kde jsou data** | zatím jen v prohlížeči hráče, server je připravený |
+
+Jak projekt spustit a kde co je, popisuje `README.md`. Vzhled a hlas značky popisuje `brand/manual.pdf`.
+
+## Jak se číslují verze
+
+Používáme [sémantické verzování](https://semver.org/lang/cs/), tedy tři čísla `HLAVNÍ.VEDLEJŠÍ.OPRAVA`:
+
+| Změna | Příklad | Kdy |
+|---|---|---|
+| oprava | 0.1.0 → 0.1.1 | oprava chyby nebo překlepu |
+| vedlejší | 0.1.1 → 0.2.0 | nová funkce, nové obce |
+| hlavní | 0.9.0 → 1.0.0 | veřejné spuštění, později zásadní změna |
+
+Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude den, kdy poběží na ceskypepik.cz se společnými účty.**
+
+### Vydání nové verze
+
+1. Nahoru do historie níže připiš novou verzi, datum a co se změnilo. Uprav i „Aktuální verze“ v tabulce.
+2. `npm version minor --no-git-tag-version` (nebo `patch`, `major`) změní číslo v `package.json`.
+3. `npm run typecheck && npm test`. Test hlídá, že se číslo tady a v `package.json` shoduje.
+4. Ulož do gitu, označ `git tag -a v0.2.0 -m "Verze 0.2.0"` a pošli i se značkou.
+
+Hráč vidí číslo verze v nápovědě „Jak se hraje“.
+
+## Historie
+
+### 0.1.0 (29. 12. 2026)
+
+**Hra**
+- Denní cesta s pěti otázkami, 3D svět, roční období a štítky na hůl
+- Účty, profily, žebříček hráčů a krajů, krám za groše, hudba, úvodní průvodce
+- Připravený server a databáze pro Cloudflare
+
+**Značka a propagace**
+- Brand manuál, loga, značka, favicona a ikony aplikace
+- Grafika na sítě a reklamní bannery, denní sada obrázků pro každou obec
+- Denní video s hlasem pro Instagram
+
+**Vyhledávače**
+- Titulky, popisy, náhled odkazu, strukturovaná data, `robots.txt` a mapa webu
+- Stránka s pravidly a častými otázkami `/o-hre/` a vlastní stránka 404
+
+## Co zbývá do 1.0.0
+
+- [ ] Nasadit hru na ceskypepik.cz a připojit databázi (postup je v `README.md`)
+- [ ] Přesměrovat `www.ceskypepik.cz` na `ceskypepik.cz`
+- [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
+- [ ] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
+- [ ] Prověřit, že názvu „Český Pepík“ nebrání cizí ochranná známka a že vzhled pásových značek nevadí Klubu českých turistů
+- [ ] Přidat další obce, ať se cesta po 14 dnech neopakuje
+
+## Nápady na později
+
+- Obrázek s výsledkem ke sdílení
+- Souboj krajů jednou týdně

@@ -1,0 +1,95 @@
+// Vyrobí grafiku značky. Bez zadání celou stálou sadu, s obcí denní sadu: npm run grafika -- hrensko
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+import { addDays, dayNumber, gameDate, itineraryIndex } from '../shared/calendar.ts'
+import { PLACES } from '../shared/places.ts'
+import { normalize } from '../shared/scoring.ts'
+import { seasonOf } from '../src/scene/kit.ts'
+import { DAILY, STATIC, WEBSITE, type Format } from './formaty.ts'
+import type { Job } from './grafika.ts'
+
+const HERE = import.meta.dirname, ROOT = join(HERE, '..'), PUBLIC = join(ROOT, 'public')
+const wish = process.argv.slice(2).join(' '), today = gameDate(), t0 = Date.now()
+const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
+const at = (date: string) => PLACES[itineraryIndex(date, PLACES.length)]!
+const place = !wish || wish === 'manual' ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+if (wish && wish !== 'manual' && !place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
+
+const need = createRequire(import.meta.url)
+interface Page { on(e: 'pageerror', f: (e: Error) => void): void; addInitScript(s: string): Promise<unknown>; goto(u: string, o?: object): Promise<unknown>; setContent(s: string): Promise<unknown>; waitForFunction(s: string, a: null, o: { timeout: number }): Promise<unknown>; evaluate(s: string): Promise<unknown>; screenshot(o: object): Promise<Buffer>; pdf(o: object): Promise<Buffer>; close(): Promise<void> }
+interface Browser { newPage(o: object): Promise<Page>; close(): Promise<void> }
+let playwright: { chromium: { launch(o: object): Promise<Browser> } }
+try { playwright = need('playwright') } catch { playwright = need(join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright')) }
+const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 5198, hmr: false } })
+await server.listen()
+const url = server.resolvedUrls!.local[0]!
+const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+
+async function paint(f: Format, job: Job, file: string) {
+  const page = await browser.newPage({ viewport: { width: f.w / 2, height: f.h / 2 }, deviceScaleFactor: 2, reducedMotion: 'no-preference' })
+  let failed = ''
+  page.on('pageerror', (e) => { failed = e.message })
+  await page.addInitScript(`window.JOB=${JSON.stringify(job)}`)
+  await page.goto(`${url}brand/grafika.html`)
+  await page.waitForFunction('window.ready', null, { timeout: 40_000 }).catch(() => { throw new Error(`${f.id}: obrázek se nenačetl. ${failed}`) })
+  const spill = await page.evaluate('spill()') as string[]
+  if (spill.length) console.warn(`!! ${f.id}: přetéká ${spill.join(', ')}`)
+  const jpg = file.endsWith('.jpg')
+  writeFileSync(file, await page.screenshot(jpg ? { type: 'jpeg', quality: 88 } : { type: 'png' }))
+  await page.close()
+}
+/** SVG na PNG s průhledným pozadím. */
+async function raster(svg: string, w: number, file?: string) {
+  const [, , vw, vh] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(' ').map(Number) as [number, number, number, number], h = Math.round((w * vh) / vw)
+  const page = await browser.newPage({ viewport: { width: w, height: h } })
+  await page.setContent(`<style>*{margin:0}svg{display:block;width:${w}px;height:${h}px}</style>${svg}`)
+  const png = await page.screenshot({ omitBackground: true })
+  if (file) writeFileSync(file, png)
+  await page.close()
+  return png
+}
+/** Favicon.ico: hlavička a uvnitř obyčejná PNG. */
+function ico(images: [number, Buffer][]) {
+  const head = Buffer.alloc(6 + 16 * images.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4)
+  let at = head.length
+  images.forEach(([s, png], i) => { const o = 6 + 16 * i; head.writeUInt8(s, o); head.writeUInt8(s, o + 1); head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(png.length, o + 8); head.writeUInt32LE(at, o + 12); at += png.length })
+  return Buffer.concat([head, ...images.map(([, p]) => p)])
+}
+/** Tři obrázky najednou, víc by se přetahovalo o procesor. */
+async function all(jobs: (() => Promise<void>)[]) { let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < jobs.length) await jobs[i++]!() })) }
+
+try {
+  if (place) {
+    let date = day
+    while (at(date) !== place) date = addDays(date, 1)
+    const out = join(HERE, 'hotovo', place.id); mkdirSync(out, { recursive: true })
+    const job = { season: seasonOf(date), place: place.id, tomorrow: at(addDays(date, 1)).id, number: dayNumber(date) }
+    await all(DAILY.map((f) => () => paint(f, { id: f.id, ...job }, join(out, `${place.id}-${f.id}.png`))))
+    console.log(`${place.name}, ${date}: brand/hotovo/${place.id}/ (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
+  } else {
+    if (wish !== 'manual') {
+      const LOGO = join(HERE, 'logo'), PNG = join(LOGO, 'png'), SITE = join(HERE, 'site')
+      mkdirSync(PNG, { recursive: true }); mkdirSync(SITE, { recursive: true })
+      const svg = (n: string) => readFileSync(join(LOGO, `${n}.svg`), 'utf8')
+      await all([
+        ...STATIC.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(SITE, `${f.id}.png`))),
+        ...WEBSITE.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(PUBLIC, f.id === 'og' || f.id === 'pepik-u-cedule' ? `${f.id}.jpg` : `${f.id}.png`))),
+        ...readdirSync(LOGO).filter((n) => n.endsWith('.svg')).map((n) => async () => { await raster(svg(n.slice(0, -4)), n.startsWith('znacka') ? 1024 : n.includes('vysku') ? 1200 : 2000, join(PNG, n.replace('.svg', '.png'))) }),
+      ])
+      writeFileSync(join(PUBLIC, 'favicon.svg'), svg('znacka-mala'))
+      writeFileSync(join(PUBLIC, 'favicon.ico'), ico(await Promise.all([16, 32, 48].map(async (s) => [s, await raster(svg('znacka-mala'), s)] as [number, Buffer]))))
+      const icon = `data:image/png;base64,${readFileSync(join(PUBLIC, 'ikona-512.png')).toString('base64')}`
+      for (const [n, s] of [['ikona-192', 192], ['apple-touch-icon', 180]] as const) await raster(`<svg viewBox="0 0 ${s} ${s}"><image href="${icon}" width="${s}" height="${s}"/></svg>`, s, join(PUBLIC, `${n}.png`))
+    }
+    const page = await browser.newPage({ viewport: { width: 1123, height: 794 } })
+    await page.goto(`${url}brand/manual.html`, { waitUntil: 'networkidle' })
+    await page.waitForFunction('window.ready', null, { timeout: 20_000 })
+    for (const [n, over] of await page.evaluate('spill()') as number[][]) if (over! > 0) console.warn(`!! manuál, strana ${n}: přetéká o ${over} px`)
+    writeFileSync(join(HERE, 'manual.pdf'), await page.pdf({ width: '297mm', height: '210mm', printBackground: true }))
+    console.log(`Hotovo za ${((Date.now() - t0) / 1000).toFixed(0)} s: brand/site, brand/logo/png, brand/manual.pdf a ikony v public.`)
+  }
+} finally { await browser.close(); await server.close() }
+process.exit(0)

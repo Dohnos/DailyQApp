@@ -2,17 +2,47 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>Český Pepík</title>
+<title>Český Pepík: denní kvíz o Česku a jeho obcích</title>
 <meta name="claude:search" content="Denní kvízová hra o Česku. Hráč s 3D postavičkou navštíví každý den jinou obec, odpoví na pět otázek, na konci zapíchne hůl do mapy a dostane turistický štítek na hůl. Za hraní sbírá groše, za které postavičku v krámě obléká, a s účtem se objeví v žebříčku hráčů a krajů. Kreslený vzhled vychází z turistických značek. Podobá se denním hrám typu Wordle nebo GeoGuessr.">
-<meta name="description" content="Pepík je každý den v jiné české obci. Pět otázek, jedna mapa a štítek na hůl.">
+<meta name="description" content="Pepík se každý den probudí v jiné české obci. Odpověz na pět otázek, zapíchni hůl do mapy a sbírej turistické štítky. Zdarma a bez stahování.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1d2438">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ceskypepik.cz/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/ikona-192.png">
-<link rel="apple-touch-icon" href="/ikona-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Český Pepík">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://ceskypepik.cz/">
+<meta property="og:title" content="Český Pepík: každý den v jiné obci">
+<meta property="og:description" content="Pět otázek, jedna mapa a štítek na hůl. Kde se Pepík probudil dneska?">
+<meta property="og:image" content="https://ceskypepik.cz/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pepík s holí a kloboukem mává u cedule Vítá vás Česko">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": "https://ceskypepik.cz/#web", "url": "https://ceskypepik.cz/", "name": "Český Pepík", "alternateName": "ceskypepik.cz", "inLanguage": "cs", "publisher": { "@id": "https://ceskypepik.cz/#znacka" } },
+    { "@type": "Organization", "@id": "https://ceskypepik.cz/#znacka", "name": "Český Pepík", "url": "https://ceskypepik.cz/", "logo": "https://ceskypepik.cz/ikona-512.png" },
+    { "@type": ["VideoGame", "WebApplication"], "@id": "https://ceskypepik.cz/#hra", "name": "Český Pepík", "url": "https://ceskypepik.cz/", "image": "https://ceskypepik.cz/og.jpg", "description": "Denní kvíz o českých obcích. Každý den jiné místo, pět otázek a turistický štítek na hůl.", "inLanguage": "cs", "genre": ["Kvíz", "Zeměpisná hra"], "applicationCategory": "GameApplication", "gamePlatform": "Webový prohlížeč", "operatingSystem": "Any", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CZK" }, "publisher": { "@id": "https://ceskypepik.cz/#znacka" } }
+  ]
+}
+</script>
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+<main><section class="sheet home">
+<h1>Český Pepík: denní kvíz o Česku</h1>
+<p>Pepík se každý den probudí v jiné české obci. Odpověz na pět otázek ze světa, z Česka, z kraje a přímo z obce, zapíchni hůl do mapy a získej turistický štítek.</p>
+<p><a href="/o-hre/">Jak se hraje a časté otázky</a></p>
+</section></main>
+</div>
 <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
 <script type="module" src="/src/main.tsx"></script>
 </body>

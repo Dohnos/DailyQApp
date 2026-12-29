@@ -1,5 +1,7 @@
 # 🥾 Český Pepík
 
+Verze, historie a co zbývá: [`projekt.md`](projekt.md). Brand manuál: [`brand/manual.pdf`](brand/manual.pdf).
+
 Denní hra o Česku. Pepík je každý den v jiné obci, hráč odpoví na pět otázek a dostane štítek na turistickou hůl.
 
 | # | Odkud | Jak se odpovídá |
@@ -76,3 +78,19 @@ Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Tr
 - `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/places.ts`, nová obec tak má video bez další práce.
 - `video/film.ts` a `film.css` – kamera, titulky a karty nad 3D světem ze hry. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.
 - Potřebuje `ffmpeg` a Playwright s Chromiem (v projektu nebo globálně). Hlas je Supertonic 3 (váhy OpenRAIL-M) přes sherpa-onnx, běží místně a nic neposílá ven.
+
+## Grafika a značka
+
+```
+npm run grafika                  # loga, ikony, bannery, příspěvky a manuál
+npm run grafika -- hrensko       # denní sada pro obec do brand/hotovo/ (také: dnes, zitra)
+npm run grafika -- manual        # jen manuál
+```
+
+- `brand/logo/` – loga a značky v SVG (nápis je převedený na křivky) a PNG. `brand/site/` – hotová stálá sada.
+- `brand/formaty.ts` – seznam obrázků a rozměrů, `brand/grafika.ts` a `grafika.css` – jak vypadají. `brand/manual.html` – zdroj manuálu.
+- Výroba hlásí `!!`, když se něco překrývá nebo přetéká.
+
+## Vyhledávače
+
+Metadata jsou v `index.html` a `o-hre/index.html`, zbytek v `public/` (`robots.txt`, `sitemap.xml`, `_headers`). Nová stránka patří i do `sitemap.xml` a `vite.config.ts`. Všechno hlídá `tests/web.test.ts`. Kdyby se měnila doména, přepiš `ceskypepik.cz` v těchto souborech a ve `video/scenar.ts`.

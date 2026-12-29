@@ -3,5 +3,7 @@
 Denní hra o českých obcích. Popis projektu je v `README.md`. S autorem se mluví česky a stručně.
 
 - Když autor napíše „video“ a název obce (nebo „dnešní“, „zítřejší“), spusť `npm run video -- <obec>` a pošli mu MP4 i text popisku z `video/hotovo/`. Dopiš, která odpověď je správně.
+- Když chce „grafiku“ nebo „příspěvek“ k obci, spusť `npm run grafika -- <obec>` a pošli obrázky z `brand/hotovo/<obec>/`.
+- Vzhled a tón se řídí `brand/manual.pdf`. Verze a historie jsou v `projekt.md`: každá vydaná změna tam patří a číslo se musí shodovat s `package.json`.
 - Obsah obcí je v `shared/places.ts`, pravidla obsahu hlídá `npm test`.
 - Před uložením: `npm run typecheck && npm test`.

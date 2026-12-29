@@ -75,7 +75,7 @@ export class PepikStage {
 let shared: THREE.WebGLRenderer | null = null
 const cache = new Map<string, HTMLCanvasElement>()
 /** Malý obrázek Pepíka nebo věci z obchodu. Kreslí se jedním společným plátnem a pamatuje se. */
-export function snapshot(gear: Gear, season: Season, view: Slot | 'tvar', size = 200): HTMLCanvasElement | null {
+export function snapshot(gear: Gear, season: Season, view: Slot | 'tvar' | 'cely', size = 200): HTMLCanvasElement | null {
   const key = JSON.stringify([gear, season, view, size]), known = cache.get(key)
   if (known) return known
   try {
