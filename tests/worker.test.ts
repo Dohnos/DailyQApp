@@ -154,7 +154,7 @@ describe('obchod a tabulka', () => {
     expect(data.regions).toEqual([{ region: 'JHM', players: 1, average: 500 }, { region: 'PHA', players: 1, average: 400 }])
     expect(data.mine.nick).toBe('Bára')
     expect(JSON.stringify(data)).not.toMatch(/pass_hash|salt|"id"/)
-    expect((await call('/profile/' + encodeURIComponent('bára'))).data).toMatchObject({ nick: 'Bára', days: 1, gold: 1, regions: [p.region] })
+    expect((await call('/profile/' + encodeURIComponent('bára'))).data).toMatchObject({ nick: 'Bára', days: 1, gold: 1, places: [{ name: p.name, region: p.region }] })
     expect((await call('/profile/nikdo')).status).toBe(404)
   })
 })

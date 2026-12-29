@@ -3,6 +3,7 @@ import type { Me } from '../../shared/players.ts'
 import { ITEMS, onSale, SLOT_NAME, SLOTS, type Gear, type Item, type Slot } from '../../shared/shop.ts'
 import type { Season } from '../scene/kit.ts'
 import { CheckIcon, Coin } from './icons.tsx'
+import { CoinDialog } from './Coins.tsx'
 import { Picture, Stage } from './Picture.tsx'
 
 const FROM = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince']
@@ -16,6 +17,7 @@ export function ShopPage({ me, date, season, onBuy, onWear }: { me: Me; date: st
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [cheer, setCheer] = useState(0)
+  const [why, setWhy] = useState(false)
   const items = ITEMS.filter((i) => i.slot === slot).sort((a, b) => +onSale(b, date) - +onSale(a, date) || a.price - b.price)
   const shown = pick ? { ...me.gear, [pick.slot]: pick.id } : me.gear
   const owned = pick && me.owned.includes(pick.id), worn = pick && me.gear[pick.slot] === pick.id
@@ -26,6 +28,8 @@ export function ShopPage({ me, date, season, onBuy, onWear }: { me: Me; date: st
       <div className="window"><Stage gear={shown} season={season} look={pick?.slot ?? slot} cheer={cheer} /></div>
       <section>
         <h1>U Pepíka v krámě</h1>
+        <button className="link why" onClick={() => setWhy(true)}>Za co dostávám groše?</button>
+        {why && <CoinDialog streak={me.streak} onClose={() => setWhy(false)} />}
         <div className="tabs" role="group" aria-label="Druh zboží">{SLOTS.map((s) => <button key={s} aria-pressed={s === slot} onClick={() => { setSlot(s); setPick(null); setNote('') }}>{SLOT_NAME[s]}</button>)}</div>
         <ul className="goods">{items.map((i) => {
           const have = me.owned.includes(i.id), sale = onSale(i, date)
@@ -37,7 +41,6 @@ export function ShopPage({ me, date, season, onBuy, onWear }: { me: Me; date: st
             </button></li>
           )
         })}</ul>
-        <p className="note">Groše jsou za každou dohranou cestu. Za body a dny v řadě je jich víc.</p>
         <div className={pick ? 'counter' : 'counter none'} aria-live="polite">
           {pick && <>
             <p><b>{pick.name}</b>{note || pick.note}</p>

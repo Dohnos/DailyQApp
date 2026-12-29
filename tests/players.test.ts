@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, START_DATE } from '../shared/calendar.ts'
-import { dayCoins, earned, nickError, rangeStart, START_COINS, streaks, toBoard } from '../shared/players.ts'
+import { dayCoins, earned, nickError, rangeStart, START_COINS, streaks, toBoard, toProfile, visits } from '../shared/players.ts'
 import { cleanGear, ITEMS, onSale, SLOTS } from '../shared/shop.ts'
 
 const D = (n: number) => addDays(START_DATE, n)
@@ -14,6 +14,17 @@ describe('série a groše', () => {
   it('bonus za sérii roste jen do šestého dne navíc', () => {
     expect([1, 2, 7, 50].map((n) => dayCoins(300, n).sum)).toEqual([40, 45, 70, 70])
     expect(earned([{ date: D(1), total: 300 }, { date: D(0), total: 300 }])).toBe(START_COINS + 85)
+  })
+})
+describe('navštívená místa', () => {
+  const r = (n: number, id: string) => ({ date: D(n), total: 300, place: { id, name: id, region: 'JHM' as const, landmark: 'vez' as const, lat: 49, lon: 16 } })
+  it('každá obec se počítá jednou a nejnovější je první', () => {
+    expect(visits([r(0, 'a'), r(1, 'b'), r(2, 'a')]).map((v) => [v.id, v.date])).toEqual([['a', D(2)], ['b', D(1)]])
+  })
+  it('veřejný profil neprozradí polohu dnešní obce', () => {
+    const p = toProfile({ nick: 'Ota', home: 'JHM', since: D(0), gear: {} }, [r(0, 'a'), r(1, 'b')], D(1))
+    expect(p.places.map((v) => [v.id, v.lat])).toEqual([['b', undefined], ['a', 49]])
+    expect(JSON.stringify(p.last)).not.toContain('lat')
   })
 })
 describe('tabulka', () => {

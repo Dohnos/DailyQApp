@@ -15,13 +15,15 @@ export interface Board { players: BoardRow[]; regions: RegionRow[]; total: numbe
 export interface Profile {
   nick: string; home: RegionId; since: string; gear: Gear; sample?: boolean
   days: number; points: number; average: number; streak: number; bestStreak: number
-  gold: number; silver: number; bronze: number; regions: RegionId[]
-  last: Pick<DayResult, 'date' | 'total' | 'place'>[]
+  gold: number; silver: number; bronze: number; places: Visit[]
+  last: { date: string; total: number; place: Pick<DayResult['place'], 'name' | 'landmark'> }[]
 }
+/** Navštívená obec. Dnešní nemá v profilu souřadnice, protože její poloha je dnešní otázka. */
+export interface Visit { id: string; name: string; region: RegionId; date: string; lat?: number; lon?: number }
 
 /** Kapesné do začátku. */
 export const START_COINS = 50
-const FINISH_COINS = 10, STREAK_COINS = 5, STREAK_CAP = 6
+export const FINISH_COINS = 10, POINTS_PER_COIN = 10, STREAK_COINS = 5, STREAK_CAP = 6
 
 /** Kolikátý den v řadě byl každý z odehraných dnů. */
 function runs(dates: string[]) {
@@ -34,8 +36,8 @@ export function streaks(dates: string[], today: string) {
 }
 
 export const dayCoins = (total: number, streak: number) => {
-  const base = FINISH_COINS + Math.round(total / 10), bonus = STREAK_COINS * Math.min(streak - 1, STREAK_CAP)
-  return { base, bonus, sum: base + bonus }
+  const points = Math.round(total / POINTS_PER_COIN), bonus = STREAK_COINS * Math.min(streak - 1, STREAK_CAP)
+  return { finish: FINISH_COINS, points, bonus, sum: FINISH_COINS + points + bonus }
 }
 /** Peněženka se vždy počítá z výsledků, takže se nemůže rozejít s tím, co hráč odehrál. */
 export function earned(results: { date: string; total: number }[]): number {
@@ -53,14 +55,21 @@ export const rangeStart = (range: Range, today: string) => {
 const TITLES = [[365, 'Legenda cest'], [180, 'Horal'], [90, 'Stezkař'], [30, 'Poutník'], [7, 'Tulák'], [0, 'Výletník']] as const
 export const titleOf = (days: number) => TITLES.find(([n]) => days >= n)![1]
 
+/** Každá obec jednou, naposledy navštívené první. */
+export function visits(results: Pick<DayResult, 'date' | 'place'>[]): Visit[] {
+  const seen = new Map<string, Visit>()
+  for (const { date, place: { id, name, region, lat, lon } } of [...results].sort((a, b) => b.date.localeCompare(a.date))) if (!seen.has(id)) seen.set(id, { id, name, region, date, lat, lon })
+  return [...seen.values()]
+}
+
 export function toProfile(p: { nick: string; home: RegionId; since: string; gear: Gear }, results: Pick<DayResult, 'date' | 'total' | 'place'>[], today: string): Profile {
   const points = results.reduce((s, r) => s + r.total, 0), s = streaks(results.map((r) => r.date), today)
   const count = (t: string) => results.filter((r) => tierOf(r.total) === t).length
   return {
     ...p, days: results.length, points, average: results.length ? Math.round(points / results.length) : 0, streak: s.now, bestStreak: s.best,
     gold: count('zlato'), silver: count('stribro'), bronze: count('bronz'),
-    regions: [...new Set(results.map((r) => r.place.region))],
-    last: [...results].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12).map(({ date, total, place }) => ({ date, total, place })),
+    places: visits(results).map(({ lat, lon, ...v }) => (v.date === today ? v : { ...v, lat, lon })),
+    last: [...results].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12).map(({ date, total, place }) => ({ date, total, place: { name: place.name, landmark: place.landmark } })),
   }
 }
 

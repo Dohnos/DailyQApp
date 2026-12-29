@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { nickError, passwordError, titleOf, type Me, type Profile } from '../../shared/players.ts'
+import { nickError, passwordError, titleOf, visits, type Me, type Profile, type Visit } from '../../shared/players.ts'
 import { REGIONS } from '../../shared/regions.ts'
 import type { RegionId } from '../../shared/types.ts'
 import { Refused, type Backend } from '../lib/backend.ts'
 import type { Season } from '../scene/kit.ts'
 import { Badge, czDate } from './Collection.tsx'
-import { CzechMap } from './CzechMap.tsx'
+import { Journey } from './Journey.tsx'
 import { Stage } from './Picture.tsx'
 
 const said = (e: unknown) => (e instanceof Refused ? e.message : 'Nepovedlo se to. Zkontroluj připojení a zkus to znovu.')
@@ -47,11 +47,18 @@ export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backe
     if (who) backend.profile(who).then((x) => { if (!off) setP(x) }, (e) => { if (!off) setError(said(e)) })
     return () => { off = true }
   }, [backend, who, me])
+  // vlastní cesty má hráč i s dnešní polohou, a to i jako host
+  const [own, setOwn] = useState<Visit[]>([])
+  useEffect(() => {
+    let off = false
+    backend.history().then((h) => { if (!off) setOwn(visits(h)) }, () => {})
+    return () => { off = true }
+  }, [backend, me])
   const act = async (f: () => Promise<Me>) => { setError(''); try { onMe(await f()); setLeaving(false); setPassword('') } catch (e) { setError(said(e)) } }
 
   if (!who) return (
     <div className="page profile"><div className="window"><Stage gear={me.gear} season={season} /></div>
-      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem se dostaneš do tabulky a hraješ za svůj kraj. Co už máš jako host, si vezmeš s sebou.</p><AuthForm backend={backend} onDone={onMe} /></section>
+      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem se dostaneš do tabulky a hraješ za svůj kraj. Co už máš jako host, si vezmeš s sebou.</p><AuthForm backend={backend} onDone={onMe} /><h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (
@@ -62,11 +69,12 @@ export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backe
         {p && <>
           <p className="lead">{titleOf(p.days)}, {REGIONS[p.home]}. Na cestě od {czDate(p.since)}.</p>
           {p.sample && <p className="note">Ukázkový hráč</p>}
-          <dl><div><dt>štítků na holi</dt><dd>{p.days}</dd></div><div><dt>průměr bodů</dt><dd>{p.average}</dd></div><div><dt>dní v řadě</dt><dd>{p.streak}</dd></div><div><dt>nejdelší řada</dt><dd>{p.bestStreak}</dd></div></dl>
+          <h2>Kde všude {mine ? 'jsme byli' : 'byl Pepík'}</h2>
+          <Journey places={mine && own.length ? own : p.places} />
+          <h2>Výsledky</h2>
+          <dl><div><dt>štítky na holi</dt><dd>{p.days}</dd></div><div><dt>průměr bodů</dt><dd>{p.average}</dd></div><div><dt>dny v řadě</dt><dd>{p.streak}</dd></div><div><dt>nejdelší řada</dt><dd>{p.bestStreak}</dd></div></dl>
           <ul className="medals"><li className="zlato">Zlaté: <b>{p.gold}</b></li><li className="stribro">Stříbrné: <b>{p.silver}</b></li><li className="bronz">Bronzové: <b>{p.bronze}</b></li></ul>
           {p.last.length > 0 && <><h2>Poslední štítky</h2><ul className="badges">{p.last.map((r) => <li key={r.date}><Badge r={r} /><span>{czDate(r.date)}</span></li>)}</ul></>}
-          <h2>Navštívené kraje: {p.regions.length} ze 14</h2>
-          <CzechMap label={`Navštívené kraje: ${p.regions.map((r) => REGIONS[r]).join(', ') || 'zatím žádné'}`} visited={new Set(p.regions)} />
         </>}
         {mine && <div className="manage">
           <button className="go" onClick={onShop}>Převléknout Pepíka</button>

@@ -17,6 +17,7 @@ import { FINISH, signLines, SKY, World } from './scene/World.ts'
 import { ProfilePage } from './ui/Account.tsx'
 import { BoardPage } from './ui/Board.tsx'
 import { Badge, CollectionPage } from './ui/Collection.tsx'
+import { CoinRules } from './ui/Coins.tsx'
 import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon } from './ui/icons.tsx'
 import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
@@ -280,7 +281,7 @@ export function App() {
               <div>
                 <h1 ref={title} tabIndex={-1}>{today.total}<small> z {MAX_TOTAL}</small></h1>
                 <p>{TIER_NAME[tierOf(today.total)]} štítek je tvůj.</p>
-                {trial ? <p className="note">Den na zkoušku se neukládá.</p> : coins && <p className="gain"><Coin /><b>+{coins.sum}</b>{run > 1 ? `, z toho ${coins.bonus} za ${run}. den v řadě` : ` ${coinsWord(coins.sum)}`}</p>}
+                {trial ? <p className="note">Den na zkoušku se neukládá.</p> : coins && <p className="gain"><Coin /><b>+{coins.sum}</b> {coinsWord(coins.sum)}<small>{coins.finish} za cestu, {coins.points} za body{coins.bonus > 0 && `, ${coins.bonus} za ${run}. den v řadě`}</small></p>}
                 {stats && stats.players > 1 && <p className="note">Průměr dne: {stats.average} bodů</p>}
               </div>
             </div>
@@ -303,6 +304,8 @@ export function App() {
         <h2 id="jak">Jak se hraje</h2>
         <Rules />
         <p>Na každý den máš jeden pokus a nespěcháš, čas se neměří. Od 250 bodů je štítek stříbrný, od 400 zlatý. Nová cesta začíná v 6 ráno.</p>
+        <h3>Za co jsou groše</h3>
+        <CoinRules />
         <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
       </dialog>
       <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">

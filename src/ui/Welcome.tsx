@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { START_COINS } from '../../shared/players.ts'
+import { FINISH_COINS, POINTS_PER_COIN, START_COINS, STREAK_CAP, STREAK_COINS } from '../../shared/players.ts'
+import { MAX_TOTAL } from '../../shared/scoring.ts'
 import { SCOPES, type DayResult, type Scope } from '../../shared/types.ts'
 import type { Season } from '../scene/kit.ts'
 import { Badge } from './Collection.tsx'
@@ -28,7 +29,7 @@ export function Welcome({ season, onDone }: { season: Season; onDone: (music: bo
       <div className="text">
         {step === 0 && <><h2 id="vitej" ref={title} tabIndex={-1}>Ahoj, já jsem Pepík!</h2><p>Celý rok chodím po Česku a každé ráno se probudím v jiné obci. Pojď se mnou, sám se v těch otázkách ztrácím.</p></>}
         {step === 1 && <><h2 id="vitej" ref={title} tabIndex={-1}>Pět značek, pět otázek</h2><Rules /></>}
-        {step === 2 && <><h2 id="vitej" ref={title} tabIndex={-1}>Štítek na hůl každý den</h2><p>Za každou cestu dostaneš štítek. Od 250 bodů je stříbrný, od 400 zlatý.</p><p className="gift"><Coin size={34} /><span>K tomu groše, za které mi v krámě koupíš výbavu. Do začátku jich máš {START_COINS}.</span></p></>}
+        {step === 2 && <><h2 id="vitej" ref={title} tabIndex={-1}>Štítek na hůl každý den</h2><p>Za každou cestu dostaneš štítek. Od 250 bodů je stříbrný, od 400 zlatý.</p><p className="gift"><Coin size={34} /><span>K tomu groše na výbavu z krámu: {FINISH_COINS} za cestu, až {MAX_TOTAL / POINTS_PER_COIN} za body a až {STREAK_COINS * STREAK_CAP} za dny v řadě. Do začátku máš {START_COINS}.</span></p></>}
         {step < 2 ? <button className="go big" onClick={() => setStep(step + 1)}>{step ? 'Co za to?' : 'Jak se to hraje?'}</button>
           : <><button className="go big" onClick={() => finish(true)}>Vyrazit s hudbou</button><button className="go big plain" onClick={() => finish(false)}>Vyrazit potichu</button></>}
         <p className="dots" aria-label={`Krok ${step + 1} ze 3`}>{[0, 1, 2].map((i) => <i key={i} className={i === step ? 'on' : ''} />)}{step < 2 && <button className="link" onClick={() => finish(false)}>Přeskočit</button>}</p>
