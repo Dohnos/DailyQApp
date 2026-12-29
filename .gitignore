@@ -5,3 +5,5 @@ dist-ukazka
 .seed.sql
 .dev.vars
 *.log
+video/.cache
+video/hotovo

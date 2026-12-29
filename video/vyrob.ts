@@ -1,0 +1,152 @@
+// Vyrobí video na Instagram pro jednu obec: npm run video -- hrensko
+import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { cpus } from 'node:os'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+import { addDays, dayNumber, gameDate, itineraryIndex } from '../shared/calendar.ts'
+import { PLACES } from '../shared/places.ts'
+import { normalize } from '../shared/scoring.ts'
+import { seasonOf } from '../src/scene/kit.ts'
+import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
+import type { Plan } from './film.ts'
+import { caption, script, type Scene } from './scenar.ts'
+
+const VOICE_SHA = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
+const SHERPA = 'sherpa-onnx-node@2.0.4'
+const MODEL = 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11'
+const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = join(HERE, 'hotovo')
+
+const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
+const voice = option('hlas', 5), speed = option('tempo', 1.08), onlyAt = option('snimek', -1), wish = args.join(' ')
+
+const today = gameDate()
+const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
+const place = !wish || day !== today ? PLACES[itineraryIndex(day, PLACES.length)]! : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+if (!place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
+/** Nejbližší den, kdy v obci Pepík je. Podle něj má video roční období. */
+let date = day
+while (PLACES[itineraryIndex(date, PLACES.length)] !== place) date = addDays(date, 1)
+
+const t0 = Date.now(), log = (s: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(3)} s  ${s}`)
+log(`${place.name}, ${dayNumber(date)}. den cesty (${date})`)
+
+// 1. hlas: model se stáhne jen jednou
+interface Sherpa { OfflineTts: new (c: object) => { sampleRate: number; generate(r: object): { samples: Float32Array; sampleRate: number } } }
+function loadVoice(): Sherpa {
+  mkdirSync(CACHE, { recursive: true })
+  if (!existsSync(join(CACHE, 'node_modules/sherpa-onnx-node'))) {
+    log('stahuji hlasový program')
+    writeFileSync(join(CACHE, 'package.json'), '{"private":true}')
+    execFileSync('npm', ['install', '--silent', '--no-audit', '--no-fund', SHERPA], { cwd: CACHE, stdio: 'inherit' })
+  }
+  if (!existsSync(join(CACHE, MODEL, 'voice.bin'))) {
+    log('stahuji český hlas (129 MB)')
+    const tar = join(CACHE, 'hlas.tar.bz2')
+    execFileSync('curl', ['-fsSL', '--retry', '3', '-o', tar, `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${MODEL}.tar.bz2`], { stdio: 'inherit' })
+    if (execFileSync('sha256sum', [tar]).toString().split(' ')[0] !== VOICE_SHA) throw new Error('Stažený hlas nemá správný otisk.')
+    execFileSync('tar', ['xjf', tar, '-C', CACHE]); rmSync(tar)
+  }
+  return createRequire(join(CACHE, 'package.json'))('sherpa-onnx-node') as Sherpa
+}
+const dir = join(CACHE, MODEL), f = (n: string) => join(dir, n)
+const { OfflineTts } = loadVoice()
+const tts = new OfflineTts({ model: { supertonic: { durationPredictor: f('duration_predictor.int8.onnx'), textEncoder: f('text_encoder.int8.onnx'), vectorEstimator: f('vector_estimator.int8.onnx'), vocoder: f('vocoder.int8.onnx'), ttsJson: f('tts.json'), unicodeIndexer: f('unicode_indexer.bin'), voiceStyle: f('voice.bin') }, numThreads: Math.min(4, cpus().length), provider: 'cpu' } })
+const rate = tts.sampleRate
+function speak(text: string) {
+  const { samples } = tts.generate({ text, sid: voice, speed, generationConfig: { sid: voice, speed, numSteps: 12, extra: { lang: 'cs' } } })
+  let a = samples.findIndex((x) => Math.abs(x) > 0.006), b = samples.findLastIndex((x) => Math.abs(x) > 0.006)
+  if (a < 0) throw new Error(`Hlas větu nevyslovil: ${text}`)
+  a = Math.max(0, a - rate * 0.05); b = Math.min(samples.length, b + rate * 0.08)
+  const cut = samples.slice(a, b), sum = cut.reduce((s, x) => s + x * x, 0), k = 0.11 / Math.sqrt(sum / cut.length)
+  return cut.map((x) => Math.tanh(x * k))
+}
+let t = 0
+const said = script(place).map((l) => { const wav = speak(l.say), from = t + l.gap; t = from + wav.length / rate; return { ...l, from, to: t, wav } })
+const total = Math.ceil((t + 1.5) * FPS), n = Math.ceil((total / FPS) * rate)
+log(`hlas ${voice} namluvil ${said.length} vět, video bude mít ${(total / FPS).toFixed(1)} s`)
+
+// 2. zvuk: hlas, tišší hudba pod ním a pár cvaknutí
+const speech = new Float32Array(n)
+for (const l of said) speech.set(l.wav.subarray(0, n - Math.floor(l.from * rate)), Math.floor(l.from * rate))
+const mouth = Array.from({ length: total }, (_, i) => { let s = 0; const a = Math.floor((i / FPS) * rate), w = Math.floor(rate * 0.04); for (let k = a; k < a + w; k++) s += (speech[k] ?? 0) ** 2; return +Math.min(1, Math.sqrt(s / w) / 0.2).toFixed(2) })
+const tune = await compose(), skip = 16 * (60 / 104)
+const pcm = new Float32Array(n * 2)
+let duck = 0
+for (let i = 0; i < n; i++) {
+  const s = i / rate, talk = said.some((l) => s > l.from - 0.12 && s < l.to + 0.1) ? 1 : 0
+  duck += (talk - duck) / (rate * 0.12)
+  const fade = Math.min(1, s / 0.25, (n / rate - s) / 1.2), g = (0.6 - 0.42 * duck) * fade, x = (s + skip) * TUNE_RATE, k = Math.floor(x) % (tune.left.length - 1), r = x % 1
+  pcm[i * 2] = speech[i]! * 0.95 + (tune.left[k]! * (1 - r) + tune.left[k + 1]! * r) * g
+  pcm[i * 2 + 1] = speech[i]! * 0.95 + (tune.right[k]! * (1 - r) + tune.right[k + 1]! * r) * g
+}
+const hit = (at: number, hz: number, sec: number, vol: number) => { for (let i = 0, a = Math.floor(at * rate); i < sec * rate && a + i < n; i++) { const q = i / rate, v = Math.sin(2 * Math.PI * hz * q) * Math.exp((-6 * q) / sec) * vol; pcm[(a + i) * 2]! += v; pcm[(a + i) * 2 + 1]! += v } }
+const at = (s: Scene) => said.find((l) => l.scene === s)!.from
+hit(at('a') - 0.05, 520, 0.12, 0.13); hit(at('b') - 0.05, 660, 0.12, 0.13); hit(at('komentar') - 0.05, 780, 0.14, 0.12)
+;[0, 1, 2, 3].forEach((k) => hit(at('dalsi') + k * 0.3, 520 + k * 90, 0.12, 0.1))
+;[784, 988, 1175, 1568].forEach((hz, k) => hit(at('konec') + 0.9 + k * 0.08, hz, 0.5, 0.08))
+mkdirSync(OUT, { recursive: true })
+const wavFile = join(CACHE, 'zvuk.f32')
+writeFileSync(wavFile, Buffer.from(pcm.buffer))
+
+// 3. obraz: několik prohlížečů natáčí každý svůj úsek
+const need = createRequire(import.meta.url)
+/** Playwright není v závislostech hry, bere se z projektu nebo globálně. Tady jen to, co video používá. */
+interface Page { on(e: 'pageerror', f: (e: Error) => void): void; addInitScript(s: string): Promise<unknown>; goto(u: string): Promise<unknown>; waitForFunction(s: string, a: null, o: { timeout: number }): Promise<unknown>; evaluate(s: string): Promise<unknown>; context(): { newCDPSession(p: Page): Promise<{ send(m: string, a: object): Promise<{ data: string }> }> } }
+interface Browser { newPage(o: object): Promise<Page>; close(): Promise<void> }
+let playwright: { chromium: { launch(o: object): Promise<Browser> } }
+try { playwright = need('playwright') } catch { playwright = need(join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright')) }
+const server = await createServer({ root: join(HERE, '..'), logLevel: 'error', server: { port: 5199, hmr: false } })
+await server.listen()
+const url = `${server.resolvedUrls!.local[0]}video/film.html`
+const plan: Plan = { place: place.id, season: seasonOf(date), total, mouth, lines: said.map(({ wav: _, ...l }) => l) }
+const open = async () => {
+  const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })
+  let failed = ''
+  page.on('pageerror', (e) => { failed = e.message })
+  await page.addInitScript(`window.PLAN=${JSON.stringify(plan)}`)
+  await page.goto(url)
+  await page.waitForFunction('window.ready', null, { timeout: 40_000 }).catch(() => { throw new Error(`Scéna se nenačetla. ${failed}`) })
+  const cdp = await page.context().newCDPSession(page)
+  const shot = async (i: number, quality = 93) => {
+    await page.evaluate(`show(${i})`)
+    if (failed) throw new Error(failed)
+    return Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality, optimizeForSpeed: true })).data, 'base64')
+  }
+  return { browser, page, shot }
+}
+try {
+  if (onlyAt >= 0) {
+    // zkušební přehled: jeden snímek z každé scény
+    const { browser, page, shot } = await open(), files: string[] = []
+    for (const [k, l] of [...plan.lines.entries()]) { const p = join(CACHE, `n${String(k).padStart(2, '0')}.jpg`); writeFileSync(p, await shot(Math.floor((l.from + (l.to - l.from) * onlyAt) * FPS), 80)); files.push(p) }
+    console.log(JSON.stringify(await page.evaluate('sizes()')))
+    await browser.close()
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(CACHE, 'n%02d.jpg'), '-vf', `scale=270:-1,tile=${Math.ceil(files.length / 2)}x2`, '-frames:v', '1', join(OUT, `${place.id}-nahled.png`)])
+    files.forEach((p) => rmSync(p))
+    log('náhled hotový')
+  } else {
+    const crew = Math.max(1, Math.min(4, cpus().length)), parts = Array.from({ length: crew }, (_, k) => join(CACHE, `cast${k}.mp4`))
+    await Promise.all(parts.map(async (file, k) => {
+      const { browser, shot } = await open()
+      const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-threads', '1', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', file], { stdio: ['pipe', 'inherit', 'inherit'] })
+      const ended = once(enc, 'close')
+      for (let i = Math.floor((total * k) / crew); i < Math.floor((total * (k + 1)) / crew); i++) if (!enc.stdin.write(await shot(i))) await once(enc.stdin, 'drain')
+      enc.stdin.end()
+      if ((await ended)[0]) throw new Error('Kódování videa selhalo.')
+      await browser.close()
+    }))
+    log(`natočeno ${total} snímků`)
+    // 4. střih
+    const list = join(CACHE, 'casti.txt'), out = join(OUT, `${place.id}.mp4`)
+    writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'))
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-f', 'f32le', '-ar', String(rate), '-ac', '2', '-i', wavFile, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out])
+    ;[...parts, list, wavFile].forEach((p) => rmSync(p))
+    writeFileSync(join(OUT, `${place.id}.txt`), caption(place))
+    log(`hotovo: video/hotovo/${place.id}.mp4 (${(readFileSync(out).length / 1e6).toFixed(1)} MB) a popisek ${place.id}.txt`)
+  }
+} finally { await server.close() }
+process.exit(0)

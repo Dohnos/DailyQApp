@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true, "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "shared", "scripts", "tests", "vite.config.ts"]
+  "include": ["src", "shared", "scripts", "video", "tests", "vite.config.ts"]
 }
