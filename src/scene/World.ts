@@ -1,15 +1,17 @@
 import * as THREE from 'three'
 import type { LandmarkId } from '../../shared/types.ts'
-import { add, bake, BASE, box, cone, cyl, height, plant, R, rng, type Season } from './kit.ts'
+import type { Gear } from '../../shared/shop.ts'
+import { add, bake, BASE, box, cone, cyl, height, outline, plant, R, rng, toon, type Season } from './kit.ts'
 import { Pepik, type Mood } from './pepik.ts'
 import { church, cloud, flowers, HORIZON, house, LANDMARKS, mountains, pine, tree } from './props.ts'
 
 export const FONT = '"Signika Variable", "Trebuchet MS", sans-serif'
+/** Dva tóny oblohy: vnější a kruh kolem slunce. */
 export const SKY: Record<Season, [string, string]> = {
-  zima: ['#79b8e3', '#e3f2fa'], jaro: ['#58b4ec', '#dff4fb'], leto: ['#3ea4ea', '#d5f0fb'], podzim: ['#6fb0d8', '#fbe9cf'],
+  zima: ['#7fb9da', '#cfe6f0'], jaro: ['#6cc0e6', '#cdebf2'], leto: ['#46a9df', '#bfe6f2'], podzim: ['#e9b96a', '#f8e3b4'],
 }
 /** Barvy směrovek: svět, Česko, kraj, obec, mapa. */
-export const STOP_COLORS = [0x1f6fc4, 0xd7322b, 0x2f8f46, 0xf2b705, 0x8a5a2b]
+export const STOP_COLORS = [0x1c5fa8, 0xcf2a27, 0x23804a, 0xf4b90a, 0x8a5a2b]
 /** Rozestup zastávek. 0 = cedule, 1–5 = otázky, 6 = cíl. */
 const STEP = 0.4
 export const FINISH = 6
@@ -45,7 +47,7 @@ function planet(season: Season) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
   g.computeVertexNormals()
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }))
+  const m = new THREE.Mesh(g, toon({ vertexColors: true }))
   m.receiveShadow = true
   return m
 }
@@ -69,9 +71,9 @@ function signTexture(name: string) {
   c.width = W; c.height = H
   const g = c.getContext('2d')!
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
-  g.strokeStyle = '#111614'; g.lineWidth = 15
+  g.strokeStyle = '#1d2438'; g.lineWidth = 15
   g.beginPath(); g.roundRect(30, 30, W - 60, H - 60, 54); g.stroke()
-  g.fillStyle = '#111614'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillStyle = '#1d2438'; g.textAlign = 'center'; g.textBaseline = 'middle'
   const lines = signLines(name)
   g.font = `600 82px ${FONT}`
   g.letterSpacing = '6px'
@@ -89,7 +91,7 @@ function signTexture(name: string) {
 
 function sign(name: string, season: Season) {
   const g = new THREE.Group(), w = 4.3, h = 2.15, y = 2.35
-  for (const x of [-1.5, 1.5]) add(g, cyl(0.07, 0.07, 3.3, 10), 0x8d979d, [x, 1.65, -0.09], { smooth: true })
+  for (const x of [-1.5, 1.5]) add(g, cyl(0.07, 0.07, 1.4, 10), 0x8d979d, [x, 0.68, -0.05], { smooth: true })
   const r = 0.26, s = new THREE.Shape()
   s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2)
   add(g, new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false }), 0xb9c1c6, [0, y, -0.08])
@@ -124,6 +126,7 @@ export class World {
   private far = new THREE.Group()
   private clouds: THREE.Object3D[] = []
   private pepik: Pepik
+  private holder = new THREE.Group()
   private flakes?: THREE.Points
   private bits: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = []
   private angle = 0
@@ -137,13 +140,14 @@ export class World {
   private raf = 0
   private last = 0
   private first = true
+  private asleep = false
   private arrived?: () => void
   private readonly season: Season
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   private readonly onMove = (e: PointerEvent) => this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
-  private readonly onShow = () => { this.last = 0; if (!document.hidden && !this.raf) this.raf = requestAnimationFrame(this.tick) }
+  private readonly onShow = () => { this.last = 0; if (!document.hidden && !this.asleep && !this.raf) this.raf = requestAnimationFrame(this.tick) }
 
-  constructor(canvas: HTMLCanvasElement, season: Season, place: { id: string; name: string; landmark: LandmarkId }) {
+  constructor(canvas: HTMLCanvasElement, season: Season, place: { id: string; name: string; landmark: LandmarkId }, gear: Gear = {}) {
     this.season = season
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -164,16 +168,16 @@ export class World {
 
     const r = rng(place.id)
     this.spin.add(planet(season), this.village(r, place.landmark))
-    const board = sign(place.name, season)
+    const board = outline(sign(place.name, season))
     this.spin.add(plant(board, 0.135, -1.7, -0.06))
     board.rotateZ((0.135 * BASE) / R)
-    const mark = bake(LANDMARKS[place.landmark](season))
+    const mark = outline(bake(LANDMARKS[place.landmark](season)), 'fine')
     // u cedule stojí na kopečku, aby vykukovala nad ní
     const mound = new THREE.Group()
     add(mound, cone(9, 4.6, 14), groundColors(season)[0]!, [0, -0.6, 0])
     this.spin.add(plant(bake(mound), 0.09, -13, 0, -1.4), (() => { const m = plant(mark, 0.09, -12.6, -0.05, 0.2); m.scale.setScalar(1.35); return m })())
     this.spin.add(plant(mark.clone(), STEP * FINISH + 0.1, -5.2, -0.1, -0.1))
-    STOP_COLORS.forEach((c, i) => this.spin.add(plant(bake(signpost(c, season)), STEP * (i + 1) + 0.085, -1.35, -0.12)))
+    STOP_COLORS.forEach((c, i) => this.spin.add(plant(outline(bake(signpost(c, season))), STEP * (i + 1) + 0.085, -1.35, -0.12)))
 
     const hills = bake(mountains(season, r, HORIZON[place.landmark] ?? 3.6))
     hills.position.set(0, R - 1.5, -40)
@@ -185,11 +189,10 @@ export class World {
       this.clouds.push(c); this.scene.add(c)
     }
 
-    this.pepik = new Pepik(season)
-    const holder = new THREE.Group()
-    holder.position.y = R
-    holder.add(this.pepik.root)
-    this.scene.add(holder)
+    this.pepik = new Pepik(season, gear)
+    this.holder.position.y = R
+    this.holder.add(this.pepik.root)
+    this.scene.add(this.holder)
     this.weather()
 
     addEventListener('pointermove', this.onMove, { passive: true })
@@ -259,6 +262,16 @@ export class World {
 
   mood(m: Mood) { this.pepik.set(m) }
 
+  /** Když krajinu zakrývá jiná stránka, nekreslí se. */
+  sleep(on: boolean) { this.asleep = on; this.onShow() }
+
+  /** Převlékne Pepíka bez stavění celé krajiny znovu. */
+  dress(gear: Gear) {
+    this.holder.remove(this.pepik.root); this.pepik.dispose()
+    this.pepik = new Pepik(this.season, gear)
+    this.holder.add(this.pepik.root)
+  }
+
   confetti() {
     if (this.calm) return
     const geo = new THREE.PlaneGeometry(0.16, 0.24), colors = [...STOP_COLORS.slice(0, 4), 0xffffff]
@@ -272,7 +285,7 @@ export class World {
 
   private tick = (now: number) => {
     this.raf = 0
-    if (document.hidden) return
+    if (document.hidden || this.asleep) return
     this.raf = requestAnimationFrame(this.tick)
     const dt = Math.min(0.05, this.last ? (now - this.last) / 1000 : 0.016)
     this.last = now
@@ -337,13 +350,13 @@ export class World {
   }
 
   /** Obrázek dominanty na štítek. */
-  portrait(landmark: LandmarkId, size = 320): HTMLCanvasElement {
+  portrait(landmark: LandmarkId, bare = false, size = 420): HTMLCanvasElement {
     const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 1, 80)
     s.add(new THREE.HemisphereLight(0xffffff, 0xb7c98a, 2.2))
     const l = new THREE.DirectionalLight(0xfff4de, 2.4); l.position.set(-6, 10, 9); s.add(l)
-    const o = bake(LANDMARKS[landmark]('leto'))
+    const o = outline(bake(LANDMARKS[landmark]('leto')), 'fine')
     s.add(o)
-    add(s, cyl(16, 16, 0.2, 40), 0x86c65a, [0, -0.1, -6])
+    if (!bare) add(s, cyl(16, 16, 0.2, 40), 0x86c65a, [0, -0.1, -6])
     const b = new THREE.Box3().setFromObject(o), h = Math.min(6.6, b.max.y)
     cam.position.set(1.6, h * 0.62, 16.5); cam.lookAt(0.1, h * 0.46, 0)
     const old = this.renderer.getSize(new THREE.Vector2()), pr = this.renderer.getPixelRatio()

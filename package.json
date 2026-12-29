@@ -18,7 +18,9 @@
     "deploy:api": "npm run build -- --mode api && wrangler deploy"
   },
   "dependencies": {
+    "@fontsource-variable/sansita-swashed": "^6.0.1",
     "@fontsource-variable/signika": "^6.0.1",
+    "@fontsource/sansita": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -22,7 +22,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ now: new Date(START_DATE + 'T12:00:00Z') })
   db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys = ON')
-  db.exec(readFileSync('migrations/0001_init.sql', 'utf8'))
+  for (const f of readdirSync('migrations').sort()) db.exec(readFileSync('migrations/' + f, 'utf8'))
   const seed = readFileSync('.seed.sql', 'utf8')
   db.exec(seed); db.exec(seed)
   const D1 = { prepare: (s: string) => new Stmt(db, s), async batch(l: Stmt[]) { db.exec('BEGIN'); try { const r = l.map((x) => x.run()); db.exec('COMMIT'); return r } catch (e) { db.exec('ROLLBACK'); throw e } } }
@@ -77,5 +77,84 @@ describe('API', () => {
     expect((await call(url + '/answer', { body: { position: 0, raw: null } })).status).toBe(400)
     vi.setSystemTime(new Date(addDays(START_DATE, 5) + 'T12:00:00Z'))
     expect((await call(url)).status).toBe(410)
+  })
+})
+
+const HESLO = 'tajneheslo1'
+const reg = (nick: string, token = A, home = 'JHM') => call('/register', { token, body: { nick, password: HESLO, home } })
+const finish = async (token = A, date = START_DATE) => { for (const [position, raw] of right.entries()) await call(`/day/${date}/answer`, { token, body: { position, raw } }) }
+
+describe('účty', () => {
+  it('registrace zachová postup hosta a starý klíč přestane platit', async () => {
+    await finish()
+    const { status, data } = await reg('Tulák Ota')
+    expect(status).toBe(200)
+    expect(data.me).toMatchObject({ nick: 'Tulák Ota', home: 'JHM', coins: 110, streak: 1 })
+    expect((await call('/history', { token: data.token })).data).toHaveLength(1)
+    expect((await call('/me')).status).toBe(401)
+    expect(JSON.stringify(db.prepare('SELECT * FROM players').all())).not.toContain(HESLO)
+  })
+
+  it('přihlášení, odhlášení a špatné heslo', async () => {
+    await reg('Bára')
+    expect((await call('/login', { body: { nick: 'bara', password: 'spatneheslo' } })).status).toBe(403)
+    const { data } = await call('/login', { token: B, body: { nick: 'BÁRA', password: HESLO } })
+    expect((await call('/me', { token: data.token })).data.nick).toBe('Bára')
+    await call('/logout', { token: data.token, method: 'POST' })
+    expect((await call('/me', { token: data.token })).status).toBe(401)
+  })
+
+  it('hlídá přezdívky i vstupy', async () => {
+    await reg('Bára')
+    expect((await reg('bara', B)).status).toBe(409)
+    for (const nick of ['ab', 'Pepík', '<b>x</b>', 'x'.repeat(21), 5]) expect((await reg(nick as string, B)).status).toBe(400)
+    expect((await call('/register', { token: B, body: { nick: 'Karel', password: 'kratke', home: 'JHM' } })).status).toBe(400)
+    expect((await reg('Karel', B, 'constructor')).status).toBe(400)
+  })
+
+  it('po deseti špatných heslech zabrzdí', async () => {
+    await reg('Bára')
+    for (let i = 0; i < 10; i++) await call('/login', { body: { nick: 'Bára', password: 'spatneheslo' } })
+    expect((await call('/login', { body: { nick: 'Bára', password: HESLO } })).status).toBe(429)
+  })
+
+  it('smazání účtu odstraní všechna data', async () => {
+    await finish()
+    const { token } = (await reg('Bára')).data
+    expect((await call('/delete', { token, body: { password: 'spatneheslo' } })).status).toBe(403)
+    expect((await call('/delete', { token, body: { password: HESLO } })).status).toBe(200)
+    for (const t of ['players', 'answers', 'results', 'sessions', 'purchases']) expect(db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get()).toEqual({ n: 0 })
+  })
+})
+
+describe('obchod a tabulka', () => {
+  it('koupí jen to, na co má, a oblékne to', async () => {
+    expect((await call('/buy', { body: { item: 'satek' } })).status).toBe(409)
+    await finish()
+    const { data } = await call('/buy', { body: { item: 'satek' } })
+    expect(data).toMatchObject({ coins: 40, owned: ['satek'], gear: { krk: 'satek' } })
+    expect((await call('/buy', { body: { item: 'satek' } })).data.coins).toBe(40)
+    expect((await call('/buy', { body: { item: 'koruna' } })).status).toBe(409)
+    expect((await call('/buy', { body: { item: 'nesmysl' } })).status).toBe(404)
+    expect((await call('/me', { body: { gear: { krk: 'fotak', hlava: 'satek' } } })).data.gear).toEqual({})
+  })
+
+  it('mimo sezonu neprodá', async () => {
+    await finish()
+    expect((await call('/buy', { body: { item: 'slamak' } })).data.error).toMatch(/není v prodeji/)
+  })
+
+  it('tabulka řadí registrované hráče a hosty vynechá', async () => {
+    await finish(A)
+    for (const [position, raw] of right.entries()) await call(url + '/answer', { token: B, body: { position, raw: position ? raw : { kind: 'ab', choice: 1 - p.questions[0].correct } } })
+    expect((await call('/board/dnes')).data).toMatchObject({ players: [], total: 0, mine: null })
+    const a = (await reg('Bára', A)).data.token; await reg('Karel', B, 'PHA')
+    const { data } = await call('/board/celkem', { token: a })
+    expect(data.players.map((r: any) => [r.rank, r.nick, r.points])).toEqual([[1, 'Bára', 500], [2, 'Karel', 400]])
+    expect(data.regions).toEqual([{ region: 'JHM', players: 1, average: 500 }, { region: 'PHA', players: 1, average: 400 }])
+    expect(data.mine.nick).toBe('Bára')
+    expect(JSON.stringify(data)).not.toMatch(/pass_hash|salt|"id"/)
+    expect((await call('/profile/' + encodeURIComponent('bára'))).data).toMatchObject({ nick: 'Bára', days: 1, gold: 1, regions: [p.region] })
+    expect((await call('/profile/nikdo')).status).toBe(404)
   })
 })

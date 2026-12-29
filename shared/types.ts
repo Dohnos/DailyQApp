@@ -68,7 +68,8 @@ export interface DayView {
   place: PublicPlace
   questions: PublicQuestion[]
   answers: AnswerRecord[]
-  tomorrow: RegionId
+  /** Ochutnávka: kraj a obrys dominanty, jméno obce se neprozrazuje. */
+  tomorrow: { region: RegionId; landmark: LandmarkId }
 }
 
 export interface DayResult {

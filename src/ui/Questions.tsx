@@ -11,14 +11,14 @@ const state = (i: number, record?: AnswerRecord) => {
   if (!record || !('correct' in record.solution) || !('choice' in record.raw)) return ''
   return i === record.solution.correct ? 'ok' : i === record.raw.choice ? 'no' : 'dim'
 }
-const Mark = ({ s }: { s: string }) => (s === 'ok' ? <span className="mark"><CheckIcon /><i>správně</i></span> : s === 'no' ? <span className="mark"><CrossIcon /><i>tvoje odpověď</i></span> : null)
+const Verdict = ({ s }: { s: string }) => (s === 'ok' ? <span className="mark"><CheckIcon /><i>správně</i></span> : s === 'no' ? <span className="mark"><CrossIcon /><i>tvoje odpověď</i></span> : null)
 
 export function Arrows({ q, record, busy, onAnswer }: Props<Of<'ab'>>) {
   return (
     <div className="arrows">
       {q.options.map((o, i) => {
         const s = state(i, record)
-        return <button key={o} className={`arrow ${i ? 'right' : 'left'} ${s}`} disabled={busy || !!record} onClick={() => onAnswer({ kind: 'ab', choice: i })}><b>{'AB'[i]}</b><span>{o}</span><Mark s={s} /></button>
+        return <button key={o} className={`arrow ${i ? 'right' : 'left'} ${s}`} disabled={busy || !!record} onClick={() => onAnswer({ kind: 'ab', choice: i })}><b>{'AB'[i]}</b><span>{o}</span><Verdict s={s} /></button>
       })}
     </div>
   )
@@ -29,7 +29,7 @@ export function Choices({ q, record, busy, onAnswer }: Props<Of<'choice'>>) {
     <div className="choices">
       {q.options.map((o, i) => {
         const s = state(i, record)
-        return <button key={o} className={`plate ${s}`} disabled={busy || !!record} onClick={() => onAnswer({ kind: 'choice', choice: i })}><span>{o}</span><Mark s={s} /></button>
+        return <button key={o} className={`plate ${s}`} disabled={busy || !!record} onClick={() => onAnswer({ kind: 'choice', choice: i })}><span>{o}</span><Verdict s={s} /></button>
       })}
     </div>
   )

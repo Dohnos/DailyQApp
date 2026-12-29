@@ -1,24 +1,35 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { addDays, gameDate, msToNextDay, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
+import { dayCoins, streaks, type Me } from '../shared/players.ts'
 import { REGIONS } from '../shared/regions.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
+import type { Gear } from '../shared/shop.ts'
 import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } from '../shared/types.ts'
 import { play } from './lib/audio.ts'
-import { createBackend, trialBackend, type Backend } from './lib/backend.ts'
+import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
+import { music } from './lib/music.ts'
 import { share, shareText } from './lib/share.ts'
-import { store } from './lib/storage.ts'
+import { settings, store } from './lib/storage.ts'
 import { setPortraitSource, TIER_NAME } from './scene/badge.ts'
 import { seasonOf, type Season } from './scene/kit.ts'
 import { FINISH, signLines, SKY, World } from './scene/World.ts'
-import { Badge, MapPage, StickPage } from './ui/Collection.tsx'
-import { CloseIcon, HelpIcon, MapIcon, SCOPE_NAME, ScopeIcon, ShareIcon, SoundIcon, StickIcon } from './ui/icons.tsx'
+import { ProfilePage } from './ui/Account.tsx'
+import { BoardPage } from './ui/Board.tsx'
+import { Badge, CollectionPage } from './ui/Collection.tsx'
+import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon } from './ui/icons.tsx'
+import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
+import { coinsWord, ShopPage } from './ui/Shop.tsx'
+import { Rules, Welcome } from './ui/Welcome.tsx'
 
-type Screen = 'domu' | 'hra' | 'vysledek' | 'hul' | 'mapa'
+type Screen = 'domu' | 'hra' | 'vysledek' | 'hul' | 'zebricek' | 'obchod' | 'profil'
+const TABS = [['domu', 'Cesta', PathIcon], ['hul', 'Hůl', StickIcon], ['zebricek', 'Žebříček', BoardIcon], ['obchod', 'Obchod', ShopIcon], ['profil', 'Profil', HeadIcon]] as const
 const PREVIEW = import.meta.env.VITE_PREVIEW === '1'
 const real = createBackend()
+const history_ = window.history
 const SEASONS: [Season, string][] = [['zima', 'Zima'], ['jaro', 'Jaro'], ['leto', 'Léto'], ['podzim', 'Podzim']]
+const HOST: Me = { nick: null, home: null, since: START_DATE, gear: {}, owned: [], coins: 0, streak: 0 }
 
 function verdict(p: number) {
   return p === 100 ? 'Výborně!' : p >= 60 ? 'Dobrá trefa!' : p > 0 ? 'Aspoň kousek.' : 'Tentokrát vedle.'
@@ -35,10 +46,23 @@ function Countdown({ onZero }: { onZero: () => void }) {
   return <>{h > 0 && `${h}\u00a0h\u00a0`}{m % 60}{'\u00a0'}min</>
 }
 
+/** Jízdenka na zítřek: kraj a obrys, jméno obce zůstává překvapením. */
+function Ticket({ day, onZero }: { day: DayView; onZero: () => void }) {
+  return (
+    <div className="ticket"><Shadow landmark={day.tomorrow.landmark} />
+      <div><small>Zítra jedeme jinam</small><b>{REGIONS[day.tomorrow.region]}</b><p>Poznáš podle obrysu, kam?</p></div>
+      <p className="when">Odjezd v 6:00, <b>za <Countdown onZero={onZero} /></b></p>
+    </div>
+  )
+}
+
 export function App() {
   const [date, setDate] = useState(gameDate)
-  const [trial, setTrial] = useState<{ backend: Backend; season: Season } | null>(null)
+  const [trial, setTrial] = useState<{ backend: DayBackend; season: Season } | null>(null)
   const backend = trial?.backend ?? real
+  const [me, setMe] = useState<Me>(HOST)
+  const [who, setWho] = useState<string | null>(null)
+  const [welcome, setWelcome] = useState(() => !settings.welcomed.get())
   const [day, setDay] = useState<DayView | null>(null)
   const [history, setHistory] = useState<DayResult[]>([])
   const [stats, setStats] = useState<DayStats | null>(null)
@@ -47,7 +71,9 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [help, setHelp] = useState(false)
-  const [sound, setSound] = useState(store.sound)
+  const [sounds, setSounds] = useState(false)
+  const [sound, setSound] = useState(settings.sound.get)
+  const [tune, setTune] = useState(settings.music.get)
   const [shared, setShared] = useState('')
   const [flat, setFlat] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -55,16 +81,21 @@ export function App() {
   const sheet = useRef<HTMLElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const mixer = useRef<HTMLDialogElement>(null)
   const season = trial?.season ?? seasonOf(date)
 
   const load = useCallback(async () => {
     setError('')
     try {
-      const [d, h] = await Promise.all([backend.loadDay(date), backend.history()])
-      setDay(d); setHistory(h); setPos(Math.min(d.answers.length, 4)); setShared('')
+      const [d, h, m] = await Promise.all([backend.loadDay(date), backend.history(), real.me()])
+      setMe(m); setDay(d); setHistory(h); setPos(Math.min(d.answers.length, 4)); setShared('')
     } catch { setError('Dnešní cestu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.') }
   }, [backend, date])
   useEffect(() => { void load() }, [load])
+
+  /** Po přihlášení, odhlášení a dalších změnách účtu. Jiný hráč má i jiný postup dne. */
+  const onMe = useCallback((m: Me) => { setMe(m); setWho(null); if (!trial) void load() }, [load, trial])
+  const wear = useCallback(async (f: () => Promise<Me>) => { try { setMe(await f()); return null } catch (e) { return e instanceof Refused ? e.message : 'Nepovedlo se to. Zkus to znovu.' } }, [])
 
   // hra nechaná přes noc otevřená se ráno sama posune
   const nextDay = useCallback(() => { if (!trial) { setDate(gameDate()); setScreen('domu') } }, [trial])
@@ -84,8 +115,8 @@ export function App() {
     void Promise.all(['600', '700'].map((w) => document.fonts.load(`${w} 40px "Signika Variable"`, 'VÍTÁ VÁS ŘĚŠ'))).catch(() => {}).then(() => {
       if (off || !canvas.current) return
       try {
-        world.current = new World(canvas.current, season, place)
-        setPortraitSource((l) => world.current?.portrait(l))
+        world.current = new World(canvas.current, season, place, gear.current)
+        setPortraitSource((l, bare) => world.current?.portrait(l, bare))
         if (import.meta.env.DEV) Object.assign(window, { world: world.current })
         setFlat(false)
         world.current.goTo(day!.answers.length < 5 ? day!.answers.length : FINISH, false).then(() => measure.current())
@@ -97,11 +128,14 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeId, season, date])
 
+  const gear = useRef<Gear>({}), gearKey = JSON.stringify(me.gear)
+  useEffect(() => { if (JSON.stringify(gear.current) !== gearKey) { gear.current = JSON.parse(gearKey) as Gear; world.current?.dress(gear.current) } }, [gearKey])
+
   const measure = useRef(() => {})
   measure.current = () => {
     const s = sheet.current?.getBoundingClientRect(), wide = innerWidth >= 900
-    const top = 64
-    const f = !s ? { x: 0, y: top, w: innerWidth, h: innerHeight - top }
+    const top = 68, foot = screen === 'hra' || wide ? 0 : 74
+    const f = !s ? { x: 0, y: top, w: innerWidth, h: innerHeight - top - foot }
       : wide ? { x: 0, y: top, w: s.left, h: innerHeight - top - 20 } : { x: 0, y: top, w: innerWidth, h: Math.max(110, s.top - top) }
     world.current?.setFrame(f, screen === 'hra' ? 'cesta' : screen === 'vysledek' || (screen === 'domu' && day?.answers.length === 5) ? 'cil' : 'domu')
   }
@@ -115,6 +149,17 @@ export function App() {
   }, [screen, pos, day])
 
   useEffect(() => { if (screen !== 'domu') title.current?.focus({ preventScroll: true }); sheet.current?.scrollTo(0, 0) }, [screen, pos])
+  useEffect(() => { if (sounds) mixer.current?.showModal(); else mixer.current?.close() }, [sounds])
+  // prohlížeč pustí hudbu až po prvním ťuknutí
+  useEffect(() => {
+    if (welcome || !tune) return
+    const f = () => { if (settings.music.get()) void music.start() }
+    addEventListener('pointerup', f, { once: true })
+    return () => removeEventListener('pointerup', f)
+  }, [welcome, tune])
+  useEffect(() => { music.quiet(screen === 'hra') }, [screen])
+  // tlačítko zpět v prohlížeči i v telefonu vrací o obrazovku
+  useEffect(() => { const f = (e: PopStateEvent) => { const s = e.state as { screen?: Screen; who?: string | null } | null; setScreen(s?.screen === 'hra' ? 'domu' : s?.screen ?? 'domu'); setWho(s?.who ?? null) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
   useEffect(() => { if (help) dialog.current?.showModal(); else dialog.current?.close() }, [help])
   useEffect(() => { if (screen === 'vysledek') void backend.stats(date).then(setStats) }, [screen, backend, date])
 
@@ -122,7 +167,7 @@ export function App() {
   const done = day?.answers.length === 5
   const today = useMemo(() => history.find((r) => r.date === date), [history, date])
 
-  const start = () => { play('tap'); setScreen('hra'); void world.current?.goTo(pos + 1) }
+  const start = () => { go('hra'); void world.current?.goTo(pos + 1) }
 
   const answer = async (raw: RawAnswer) => {
     if (!day || busy) return
@@ -137,19 +182,25 @@ export function App() {
         if (raw.kind !== 'map') w?.mood(r.points > 0 ? 'joy' : 'shrug')
         if (r.points >= 80) w?.confetti()
       }, raw.kind === 'map' ? 420 : 0)
-      if (pos === 4) setHistory(await backend.history())
+      if (pos === 4) { setHistory(await backend.history()); setMe(await real.me()) }
     } catch { setError('Odpověď se neuložila. Zkus to prosím znovu.') } finally { setBusy(false) }
   }
 
   const next = () => {
     play('tap')
     if (pos < 4) { setPos(pos + 1); void world.current?.goTo(pos + 2) } else {
-      setScreen('vysledek')
-      void world.current?.goTo(FINISH).then(() => { play('badge'); world.current?.mood('joy'); world.current?.confetti() })
+      go('vysledek')
+      void world.current?.goTo(FINISH).then(() => { play('badge'); setTimeout(() => play('coin'), 650); world.current?.mood('joy'); world.current?.confetti() })
     }
   }
 
-  const go = (s: Screen) => { play('tap'); setScreen(s) }
+  function go(s: Screen, nick: string | null = null) {
+    play('tap')
+    if (s !== screen || nick !== who) try { history_.pushState({ screen: s, who: nick }, '') } catch { /* v některých náhledech to nejde */ }
+    setWho(nick); setScreen(s)
+  }
+  const setMusic = (on: boolean) => { settings.music.set(on); setTune(on); if (on) void music.start(); else music.stop() }
+  const begin = (withMusic: boolean) => { settings.welcomed.set(true); setWelcome(false); setMusic(withMusic) }
   const doShare = async () => {
     if (!day || !today) return
     const r = await share(shareText(day.number, day.place.name, today.points, today.km))
@@ -158,38 +209,42 @@ export function App() {
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
 
-  const overlay = screen === 'hul' || screen === 'mapa'
+  const overlay = !['domu', 'hra', 'vysledek'].includes(screen)
+  useEffect(() => { world.current?.sleep(overlay) }, [overlay, placeId])
+  const run = streaks(history.map((r) => r.date), date).now, coins = today && dayCoins(today.total, Math.max(1, run))
   const scope = SCOPES[pos]!
 
   return (
     <>
       <canvas ref={canvas} id="svet" aria-hidden="true" className={overlay ? 'away' : ''} />
-      <header>
-        <button className="brand" onClick={() => go('domu')} aria-label="Český Pepík, úvod">Český Pepík</button>
-        {screen === 'hra' && day && (
+      <header className={overlay ? 'solid' : ''}>
+        {screen === 'hra' && day ? (
           <ol className="steps" aria-label={`Otázka ${pos + 1} z 5`}>
-            {SCOPES.map((s, i) => { const a = day.answers[i]; return <li key={s} className={`${s} ${i === pos ? 'now' : ''} ${a ? (a.points >= 80 ? 'full' : a.points ? 'part' : 'zero') : ''}`}>{a ? <b>{a.points}</b> : <ScopeIcon scope={s} size={18} />}</li> })}
+            {SCOPES.map((s, i) => { const a = day.answers[i]; return <li key={s} className={i === pos ? 'now' : ''}>{a ? <b className={a.points >= 80 ? 'full' : a.points ? 'part' : 'zero'}>{a.points}</b> : <Mark scope={s} size={34} />}</li> })}
           </ol>
-        )}
+        ) : <button className="brand" onClick={() => go('domu')} aria-label="Český Pepík, hlavní stránka"><span>Český</span> Pepík</button>}
         <span className="tools">
-          <button aria-label={sound ? 'Vypnout zvuk' : 'Zapnout zvuk'} aria-pressed={sound} onClick={() => { store.sound = !sound; setSound(!sound); play('tap') }}><SoundIcon on={sound} /></button>
-          {overlay ? <button aria-label="Zavřít" onClick={() => go('domu')}><CloseIcon /></button> : <button aria-label="Jak se hraje" onClick={() => setHelp(true)}><HelpIcon /></button>}
+          {screen !== 'hra' && <button className="wallet" onClick={() => go('obchod')} aria-label={`${me.coins} ${coinsWord(me.coins)}, do obchodu`}><Coin />{me.coins}</button>}
+          <button aria-label="Hudba a zvuky" onClick={() => setSounds(true)}><SoundIcon on={sound || tune} /></button>
+          {screen === 'hra' ? <button aria-label="Zpět na hlavní stránku" onClick={() => go('domu')}><CloseIcon /></button> : <button aria-label="Jak se hraje" onClick={() => setHelp(true)}><HelpIcon /></button>}
         </span>
       </header>
+      {screen !== 'hra' && <nav className="tabbar" aria-label="Hlavní nabídka">{TABS.map(([s, n, Icon]) => { const on = s === screen || (s === 'domu' && screen === 'vysledek'); return <button key={s} aria-current={on ? 'page' : undefined} onClick={() => go(s)}><Icon /><span>{n}</span></button> })}</nav>}
 
       {flat && !overlay && place && <div className="cedule" aria-hidden="true"><small>Vítá vás</small>{signLines(place.name).map((l) => <b key={l}>{l}</b>)}</div>}
 
       <main>
         {error && !day && <section ref={sheet} className="sheet"><p role="alert">{error}</p><button className="go" onClick={() => void load()}>Zkusit znovu</button></section>}
 
+        {!day && !error && !overlay && <section className="sheet home wait"><p className="hello">Pepík si zavazuje boty…</p></section>}
+
         {day && place && screen === 'domu' && (
           <section ref={sheet} className="sheet home">
             <h1 className="sr">Vítá vás {place.name}</h1>
-            <p className="meta">{trial ? 'Na zkoušku' : `Den ${day.number}`}, {REGIONS[place.region]}</p>
+            <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
-              ? <><p className="hello">Dnešek máš v kapse: <strong>{today.total} bodů</strong>. Další cesta začíná v 6 ráno, za <Countdown onZero={nextDay} />.</p><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek</button></>
-              : <><p className="hello">„{place.hello}“</p><button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
-            <nav><button onClick={() => go('hul')}><StickIcon />Moje hůl</button><button onClick={() => go('mapa')}><MapIcon />Mapa cest</button></nav>
+              ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
+              : <><p className="hello">„{place.hello}“</p>{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {PREVIEW && (
               <details><summary>Vyzkoušet jiný den</summary>
                 <p className="note">Zkušební dny se nepočítají a neukládají.</p>
@@ -203,7 +258,7 @@ export function App() {
 
         {day && place && screen === 'hra' && (
           <section ref={sheet} className={`sheet play ${scope}`} key={pos}>
-            <p className="tag"><ScopeIcon scope={scope} />{SCOPE_NAME[scope]}</p>
+            <p className="tag"><Mark scope={scope} size={30} /><b>{SCOPE_NAME[scope]}</b><span>{pos + 1} z 5</span></p>
             <h1 ref={title} tabIndex={-1}>{day.questions[pos]!.text}</h1>
             <QuestionBody q={day.questions[pos]!} record={record} busy={busy} onAnswer={(r) => void answer(r)} placeName={place.name} />
             {error && <p role="alert">{error}</p>}
@@ -225,29 +280,38 @@ export function App() {
               <div>
                 <h1 ref={title} tabIndex={-1}>{today.total}<small> z {MAX_TOTAL}</small></h1>
                 <p>{TIER_NAME[tierOf(today.total)]} štítek je tvůj.</p>
+                {trial ? <p className="note">Den na zkoušku se neukládá.</p> : coins && <p className="gain"><Coin /><b>+{coins.sum}</b>{run > 1 ? `, z toho ${coins.bonus} za ${run}. den v řadě` : ` ${coinsWord(coins.sum)}`}</p>}
                 {stats && stats.players > 1 && <p className="note">Průměr dne: {stats.average} bodů</p>}
               </div>
             </div>
-            <ul className="score">{SCOPES.map((s, i) => <li key={s} className={s}><ScopeIcon scope={s} size={20} /><span className="sr">{SCOPE_NAME[s]}</span><b>{today.points[i]}</b></li>)}</ul>
-            <p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p>
+            <ul className="score">{SCOPES.map((s, i) => <li key={s}><Mark scope={s} size={24} /><span className="sr">{SCOPE_NAME[s]}</span><b>{today.points[i]}</b></li>)}</ul>
             <button className="go big" onClick={() => void doShare()}><ShareIcon />{shared || 'Poslat výsledek'}</button>
-            <nav><button onClick={() => go('hul')}><StickIcon />Moje hůl</button><button onClick={() => go('mapa')}><MapIcon />Mapa cest</button></nav>
-            <p className="note">{trial ? 'Tohle byl den na zkoušku, neukládá se.' : <>Zítra nás čeká {REGIONS[day.tomorrow]}. Vyrážíme za <Countdown onZero={nextDay} />.</>}</p>
+            <Ticket day={day} onZero={nextDay} />
+            {!me.nick && !trial && <button className="signup" onClick={() => go('profil')}><b>Založ si účet</b><span>a přidej se do žebříčku</span></button>}
+            <button className="go big plain" onClick={() => go('domu')}>Na hlavní stránku</button>
             {!store.durable && <p className="note">Tento prohlížeč neukládá data, takže štítek po zavření zmizí.</p>}
           </section>
         )}
 
-        {screen === 'hul' && <StickPage history={history} />}
-        {screen === 'mapa' && <MapPage history={history} />}
+        {screen === 'hul' && <CollectionPage history={history} />}
+        {screen === 'zebricek' && <BoardPage backend={real} me={me} season={seasonOf(gameDate())} onProfile={(n) => go('profil', n)} onJoin={() => go('profil')} />}
+        {screen === 'obchod' && <ShopPage me={me} date={gameDate()} season={seasonOf(gameDate())} onWear={(g) => wear(() => real.update({ gear: g }))} onBuy={async (i) => { const e = await wear(() => real.buy(i.id)); if (!e) play('coin'); return e }} />}
+        {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} onMe={onMe} onShop={() => go('obchod')} />}
       </main>
 
       <dialog ref={dialog} onClose={() => setHelp(false)} aria-labelledby="jak">
         <h2 id="jak">Jak se hraje</h2>
-        <p>Pepík je každý den v jiné obci. Pomoz mu projít pět otázek a dostaneš štítek na hůl.</p>
-        <ul>{([['svet', 'Vyber jednu ze dvou cest.'], ['cesko', 'Napiš odpověď.'], ['kraj', 'Vyber jednu ze čtyř možností.'], ['obec', 'Nastav číslo. Čím blíž, tím víc bodů.'], ['mapa', 'Najdi obec na mapě Česka.']] as const).map(([s, t]) => <li key={s} className={s}><span><ScopeIcon scope={s} /></span><p><b>{SCOPE_NAME[s]}</b>{t}</p></li>)}</ul>
-        <p>Od 250 bodů je štítek stříbrný, od 400 zlatý. Na každý den máš jeden pokus a nespěcháš, čas se neměří. Nová cesta začíná v 6 ráno.</p>
-        <button className="go" onClick={() => setHelp(false)}>Rozumím</button>
+        <Rules />
+        <p>Na každý den máš jeden pokus a nespěcháš, čas se neměří. Od 250 bodů je štítek stříbrný, od 400 zlatý. Nová cesta začíná v 6 ráno.</p>
+        <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
       </dialog>
+      <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">
+        <h2 id="zvuk">Hudba a zvuky</h2>
+        <button role="switch" aria-checked={tune} onClick={() => setMusic(!tune)}>Hudba na cestu<i /></button>
+        <button role="switch" aria-checked={sound} onClick={() => { settings.sound.set(!sound); setSound(!sound); play('tap') }}>Zvuky ve hře<i /></button>
+        <button className="go big" onClick={() => setSounds(false)}>Hotovo</button>
+      </dialog>
+      {welcome && <Welcome season={seasonOf(gameDate())} onDone={begin} />}
     </>
   )
 }

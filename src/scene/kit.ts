@@ -12,12 +12,61 @@ export const seasonOf = (date: string): Season => {
   return m === 12 || m <= 2 ? 'zima' : m <= 5 ? 'jaro' : m <= 8 ? 'leto' : 'podzim'
 }
 
-const mats = new Map<string, THREE.MeshLambertMaterial>()
+/** Tři odstíny místo plynulého stínování, aby scéna vypadala jako tištěná ilustrace. */
+let ramp: THREE.DataTexture | null = null
+function steps() {
+  if (!ramp) {
+    ramp = new THREE.DataTexture(new Uint8Array([96, 96, 176, 255, 255]), 5, 1, THREE.RedFormat)
+    ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true
+  }
+  return ramp
+}
+type Toon = THREE.MeshToonMaterial & { flatShading?: boolean }
+export const toon = (o: THREE.MeshToonMaterialParameters) => new THREE.MeshToonMaterial({ gradientMap: steps(), ...o }) as Toon
+const mats = new Map<string, Toon>()
 export function mat(color: number | string, smooth = false) {
   const key = `${color}|${smooth}`
   let m = mats.get(key)
-  if (!m) mats.set(key, (m = new THREE.MeshLambertMaterial({ color, flatShading: !smooth })))
+  if (!m) { mats.set(key, (m = toon({ color }))); m.flatShading = !smooth }
   return m
+}
+
+const INK = 0x1d2438
+const ink = (width: number) => {
+  const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, fog: true })
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 hull;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      vec2 dir = (projectionMatrix * vec4(normalize(normalMatrix * hull), 0.)).xy;
+      gl_Position.xy += dir / max(length(dir), 1e-4) * ${width.toFixed(4)} * gl_Position.w * vec2(projectionMatrix[0][0] / projectionMatrix[1][1], 1.);`)
+  }
+  m.customProgramCacheKey = () => `ink${width}`
+  return m
+}
+const INKS = { fine: ink(0.0026), bold: ink(0.0038) }
+/** Směr, kterým se vrcholy odsunou pro obrys: průměr normál všech ploch, které se v bodě potkávají. */
+function hull(g: THREE.BufferGeometry) {
+  if (g.attributes.hull) return
+  const p = g.attributes.position!, n = g.attributes.normal!, sum = new Map<string, THREE.Vector3>(), keys: string[] = []
+  for (let i = 0; i < p.count; i++) {
+    const k = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`
+    keys.push(k); const v = sum.get(k) ?? new THREE.Vector3(); v.x += n.getX(i); v.y += n.getY(i); v.z += n.getZ(i); sum.set(k, v)
+  }
+  const out = new Float32Array(p.count * 3)
+  keys.forEach((k, i) => sum.get(k)!.clone().normalize().toArray(out, i * 3))
+  g.setAttribute('hull', new THREE.BufferAttribute(out, 3))
+}
+/** Obtáhne objekt inkoustem. Drobnosti pod `min` nechá být. */
+export function outline<T extends THREE.Object3D>(root: T, width: keyof typeof INKS = 'bold', min = 0.05): T {
+  const all: THREE.Mesh[] = []
+  root.traverse((o) => { if (o instanceof THREE.Mesh && !o.userData.ink) all.push(o) })
+  for (const m of all) {
+    m.geometry.computeBoundingSphere()
+    if (m.geometry.boundingSphere!.radius < min || (m.material as THREE.Material).transparent) continue
+    hull(m.geometry)
+    const o = new THREE.Mesh(m.geometry, INKS[width]); o.userData.ink = true; m.add(o)
+  }
+  return root
 }
 
 type V3 = [number, number, number]
@@ -54,7 +103,7 @@ export function bake(group: THREE.Object3D): THREE.Group {
   const out = new THREE.Group()
   group.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return
-    const m = o.material as THREE.MeshLambertMaterial
+    const m = o.material as Toon
     const matrix = inv.clone().multiply(o.matrixWorld)
     if (m.map || m.transparent) {
       const c = new THREE.Mesh(o.geometry, m)
@@ -74,7 +123,7 @@ export function bake(group: THREE.Object3D): THREE.Group {
     flat.push(g)
   })
   if (flat.length) {
-    const mesh = new THREE.Mesh(mergeGeometries(flat), new THREE.MeshLambertMaterial({ vertexColors: true }))
+    const mesh = new THREE.Mesh(mergeGeometries(flat), toon({ vertexColors: true }))
     mesh.castShadow = mesh.receiveShadow = true
     out.add(mesh)
   }

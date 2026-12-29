@@ -1,0 +1,80 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { nickError, passwordError, titleOf, type Me, type Profile } from '../../shared/players.ts'
+import { REGIONS } from '../../shared/regions.ts'
+import type { RegionId } from '../../shared/types.ts'
+import { Refused, type Backend } from '../lib/backend.ts'
+import type { Season } from '../scene/kit.ts'
+import { Badge, czDate } from './Collection.tsx'
+import { CzechMap } from './CzechMap.tsx'
+import { Stage } from './Picture.tsx'
+
+const said = (e: unknown) => (e instanceof Refused ? e.message : 'Nepovedlo se to. Zkontroluj připojení a zkus to znovu.')
+const RegionSelect = ({ id, value, onChange }: { id: string; value: RegionId | ''; onChange: (r: RegionId) => void }) => (
+  <select id={id} value={value} onChange={(e) => onChange(e.target.value as RegionId)} required><option value="" disabled>Vyber kraj</option>{Object.entries(REGIONS).map(([r, n]) => <option key={r} value={r}>{n}</option>)}</select>
+)
+
+export function AuthForm({ backend, onDone }: { backend: Backend; onDone: (me: Me) => void }) {
+  const [mode, setMode] = useState<'novy' | 'znam'>('novy')
+  const [nick, setNick] = useState(''), [password, setPassword] = useState(''), [home, setHome] = useState<RegionId | ''>(''), [show, setShow] = useState(false)
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const send = async (e: FormEvent) => {
+    e.preventDefault()
+    const name = nick.trim().replace(/\s+/g, ' '), bad = mode === 'novy' ? nickError(name) ?? passwordError(password) ?? (home ? null : 'Vyber svůj kraj.') : !name || !password ? 'Vyplň přezdívku a heslo.' : null
+    if (bad) return setError(bad)
+    setBusy(true); setError('')
+    try { onDone(mode === 'novy' ? await backend.register(name, password, home as RegionId) : await backend.login(name, password)) } catch (x) { setError(said(x)); setBusy(false) }
+  }
+  return (
+    <form className="auth" onSubmit={(e) => void send(e)} noValidate>
+      <div className="switch" role="group" aria-label="Účet"><button type="button" aria-pressed={mode === 'novy'} onClick={() => { setMode('novy'); setError('') }}>Nový účet</button><button type="button" aria-pressed={mode === 'znam'} onClick={() => { setMode('znam'); setError('') }}>Přihlásit se</button></div>
+      <label htmlFor="prezdivka">Přezdívka</label><input id="prezdivka" name="username" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} autoComplete="username" autoCapitalize="words" spellCheck={false} />
+      <label htmlFor="heslo">Heslo</label>
+      <span className="secret"><input id="heslo" name="password" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} maxLength={100} autoComplete={mode === 'novy' ? 'new-password' : 'current-password'} /><button type="button" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Skrýt' : 'Ukázat'}</button></span>
+      {mode === 'novy' && <><label htmlFor="kraj">Za který kraj hraješ</label><RegionSelect id="kraj" value={home} onChange={setHome} /></>}
+      {error && <p role="alert">{error}</p>}
+      <button className="go" disabled={busy}>{busy ? 'Moment…' : mode === 'novy' ? 'Založit účet' : 'Přihlásit se'}</button>
+      <p className="note">{mode === 'novy' ? 'E-mail nechceme. Heslo si ale dobře zapamatuj, bez něj se k účtu nedostaneš.' : 'Host a účet mají každý svůj postup.'}{!backend.online && ' Účet zatím platí jen v tomto prohlížeči.'}</p>
+    </form>
+  )
+}
+
+export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backend: Backend; me: Me; nick: string | null; season: Season; onMe: (m: Me) => void; onShop: () => void }) {
+  const [p, setP] = useState<Profile | null>(null), [error, setError] = useState(''), [leaving, setLeaving] = useState(false), [password, setPassword] = useState('')
+  const who = nick ?? me.nick, mine = !!me.nick && who === me.nick
+  useEffect(() => {
+    let off = false
+    setP(null); setError('')
+    if (who) backend.profile(who).then((x) => { if (!off) setP(x) }, (e) => { if (!off) setError(said(e)) })
+    return () => { off = true }
+  }, [backend, who, me])
+  const act = async (f: () => Promise<Me>) => { setError(''); try { onMe(await f()); setLeaving(false); setPassword('') } catch (e) { setError(said(e)) } }
+
+  if (!who) return (
+    <div className="page profile"><div className="window"><Stage gear={me.gear} season={season} /></div>
+      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem se dostaneš do tabulky a hraješ za svůj kraj. Co už máš jako host, si vezmeš s sebou.</p><AuthForm backend={backend} onDone={onMe} /></section>
+    </div>
+  )
+  return (
+    <div className="page profile"><div className="window"><Stage gear={mine ? me.gear : p?.gear ?? {}} season={season} /></div>
+      <section>
+        <h1>{who}</h1>
+        {error && !leaving && <p role="alert">{error}</p>}
+        {p && <>
+          <p className="lead">{titleOf(p.days)}, {REGIONS[p.home]}. Na cestě od {czDate(p.since)}.</p>
+          {p.sample && <p className="note">Ukázkový hráč</p>}
+          <dl><div><dt>štítků na holi</dt><dd>{p.days}</dd></div><div><dt>průměr bodů</dt><dd>{p.average}</dd></div><div><dt>dní v řadě</dt><dd>{p.streak}</dd></div><div><dt>nejdelší řada</dt><dd>{p.bestStreak}</dd></div></dl>
+          <ul className="medals"><li className="zlato">Zlaté: <b>{p.gold}</b></li><li className="stribro">Stříbrné: <b>{p.silver}</b></li><li className="bronz">Bronzové: <b>{p.bronze}</b></li></ul>
+          {p.last.length > 0 && <><h2>Poslední štítky</h2><ul className="badges">{p.last.map((r) => <li key={r.date}><Badge r={r} /><span>{czDate(r.date)}</span></li>)}</ul></>}
+          <h2>Navštívené kraje: {p.regions.length} ze 14</h2>
+          <CzechMap label={`Navštívené kraje: ${p.regions.map((r) => REGIONS[r]).join(', ') || 'zatím žádné'}`} visited={new Set(p.regions)} />
+        </>}
+        {mine && <div className="manage">
+          <button className="go" onClick={onShop}>Převléknout Pepíka</button>
+          <div><label htmlFor="muj-kraj">Hraju za</label><RegionSelect id="muj-kraj" value={me.home ?? ''} onChange={(home) => void act(() => backend.update({ home }))} /></div>
+          <p><button className="link" onClick={() => void act(() => backend.logout())}>Odhlásit se</button><button className="link" onClick={() => { setLeaving(!leaving); setError('') }}>Smazat účet</button></p>
+          {leaving && <form className="auth" onSubmit={(e) => { e.preventDefault(); void act(() => backend.remove(password)) }}><p>Zmizí štítky, groše i výbava a nejde to vrátit.</p><label htmlFor="heslo-smazat">Potvrď heslem</label><input id="heslo-smazat" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" maxLength={100} />{error && <p role="alert">{error}</p>}<button className="go" disabled={!password}>Smazat navždy</button></form>}
+        </div>}
+      </section>
+    </div>
+  )
+}

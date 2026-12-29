@@ -1,6 +1,7 @@
-import { store } from './storage.ts'
+import { settings } from './storage.ts'
 
 let ctx: AudioContext | null = null
+export const audio = () => (ctx ??= new AudioContext())
 function tone(freq: number, at: number, len: number, type: OscillatorType = 'triangle', vol = 0.16, to?: number) {
   const o = ctx!.createOscillator(), g = ctx!.createGain(), t = ctx!.currentTime + at
   o.type = type; o.frequency.setValueAtTime(freq, t)
@@ -14,9 +15,10 @@ const SOUNDS = {
   near: () => { tone(494, 0, 0.16); tone(587, 0.1, 0.26) },
   bad: () => { tone(262, 0, 0.2, 'sine', 0.2); tone(208, 0.14, 0.34, 'sine', 0.2) },
   plant: () => tone(190, 0, 0.18, 'square', 0.12, 62),
+  coin: () => { tone(988, 0, 0.09, 'triangle', 0.1); tone(1319, 0.07, 0.28, 'triangle', 0.12) },
   badge: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.1, 0.34)),
 }
 export function play(name: keyof typeof SOUNDS) {
-  if (!store.sound) return
-  try { ctx ??= new AudioContext(); void ctx.resume(); SOUNDS[name]() } catch { /* bez zvuku se hrát dá */ }
+  if (!settings.sound.get()) return
+  try { void audio().resume(); SOUNDS[name]() } catch { /* bez zvuku se hrát dá */ }
 }

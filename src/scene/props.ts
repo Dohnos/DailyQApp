@@ -6,25 +6,36 @@ const SNOW = 0xf7fbfd
 const G = () => new THREE.Group()
 
 export function pine(s: Season, k = 1) {
-  const g = G()
-  add(g, cyl(0.1, 0.14, 0.5, 6), 0x6b4a2f, [0, 0.25, 0])
-  const c = s === 'zima' ? [0x3d6b57, 0x47785f, 0x528568] : [0x2f6b45, 0x37784c, 0x418655]
+  const g = G(), o = { smooth: true }
+  add(g, cyl(0.1, 0.14, 0.5, 8), 0x6b4a2f, [0, 0.25, 0], o)
+  const c = s === 'zima' ? [0x2f6350, 0x37705a, 0x417d65] : [0x23603f, 0x2c6d48, 0x367b52]
   ;[[0.95, 1.2, 0.95], [0.75, 1.05, 1.6], [0.5, 0.95, 2.2]].forEach(([r, h, y], i) => {
-    add(g, cone(r!, h!, 7), c[i]!, [0, y!, 0], { rot: [0, i, 0] })
-    if (s === 'zima') add(g, cone(r! * 0.66, h! * 0.62, 7), SNOW, [0, y! + h! * 0.21, 0], { rot: [0, i, 0] })
+    add(g, cone(r!, h!, 14), c[i]!, [0, y!, 0], o)
+    if (s === 'zima') add(g, cone(r! * 0.6, h! * 0.58, 14), SNOW, [0, y! + h! * 0.225, 0], o)
   })
   g.scale.setScalar(k)
   return g
 }
 
 export function tree(s: Season, r: () => number, k = 1) {
-  const g = G()
-  add(g, cyl(0.11, 0.16, 1.1, 6), 0x7a5636, [0, 0.55, 0])
-  const pal = { zima: [0xe9f1f5, 0xdde9ef], jaro: [0xf5b8c8, 0xfad3dc, 0x9ccf6a], leto: [0x5fa84a, 0x4c9641, 0x74b956], podzim: [0xe58a2b, 0xd65f2a, 0xecb03a] }[s]
-  const c = pal[Math.floor(r() * pal.length)]!
-  add(g, rock(0.75, 1), c, [0, 1.6, 0], { scale: [1, 0.95, 1] })
-  add(g, rock(0.5, 1), c, [0.45, 1.35, 0.2])
-  add(g, rock(0.48, 1), c, [-0.4, 1.45, -0.15])
+  const g = G(), o = { smooth: true }
+  if (s === 'zima') {
+    // holé větve se sněhem
+    add(g, cyl(0.08, 0.17, 1.5, 8), 0x6b4f3a, [0, 0.75, 0], o)
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.1 + r(), l = 0.75 + r() * 0.35, y = 1.05 + i * 0.15, t = 0.75 - i * 0.07
+      const x = Math.sin(a) * Math.sin(t), z = Math.cos(a) * Math.sin(t)
+      const b = add(g, cyl(0.03, 0.065, l, 6), 0x6b4f3a, [(x * l) / 2, y + (Math.cos(t) * l) / 2, (z * l) / 2], o)
+      b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, Math.cos(t), z).normalize())
+      add(g, ball(0.17, 10, 8), SNOW, [x * l, y + Math.cos(t) * l, z * l], { ...o, scale: [1.25, 0.62, 1.25] })
+    }
+  } else {
+    add(g, cyl(0.1, 0.16, 1.1, 8), 0x7a5636, [0, 0.55, 0], o)
+    const pal = { jaro: [0xf3a9bd, 0xf9c9d5, 0x8fc65c], leto: [0x4c9641, 0x3d8439, 0x64aa4c], podzim: [0xe58a2b, 0xd0502a, 0xecb03a] }[s]
+    const c = pal[Math.floor(r() * pal.length)]!, tall = r() > 0.6
+    if (tall) add(g, ball(0.62, 16, 12), c, [0, 1.9, 0], { ...o, scale: [0.85, 1.75, 0.85] })
+    else for (const [x, y, z, q] of [[0, 1.72, 0, 0.66], [0.5, 1.42, 0.12, 0.44], [-0.5, 1.46, 0.08, 0.46], [0.08, 1.3, 0.38, 0.42]] as const) add(g, ball(q, 16, 12), c, [x, y, z], o)
+  }
   g.scale.setScalar(k)
   return g
 }
@@ -126,8 +137,8 @@ export const LANDMARKS: Record<LandmarkId, (s: Season) => THREE.Group> = {
     const c = new THREE.BoxGeometry(2.3, 2.3, 2.3, 7, 7, 7), p = c.attributes.position!
     for (let i = 0; i < p.count; i++) { const n = Math.sin(p.getX(i) * 17.3 + p.getY(i) * 31.7 + p.getZ(i) * 23.1); p.setXYZ(i, p.getX(i) * (1 + n * 0.018), p.getY(i) * (1 + n * 0.014), p.getZ(i) * (1 - n * 0.018)) }
     c.computeVertexNormals()
-    add(g, c, 0xffffff, [0, 2.2, 0], { rot: [0, 0.6, 0] })
-    add(g, box(0.62, 0.62, 0.62), 0xffffff, [1.7, 0.31, 1.3], { rot: [0, 0.3, 0] }); add(g, box(0.55, 0.55, 0.55), 0xffffff, [-1.75, 0.27, 1.2], { rot: [0, 0.9, 0] })
+    add(g, c, 0xdde6ee, [0, 2.2, 0], { rot: [0, 0.6, 0] })
+    add(g, box(0.62, 0.62, 0.62), 0xdde6ee, [1.7, 0.31, 1.3], { rot: [0, 0.3, 0] }); add(g, box(0.55, 0.55, 0.55), 0xdde6ee, [-1.75, 0.27, 1.2], { rot: [0, 0.9, 0] })
     const h = house(s, 0xf3d98b, 0xb5452f, 2.2, 1.7, 1.6); h.position.set(-3.6, 0, -1.6); g.add(h)
     return g
   },

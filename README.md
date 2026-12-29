@@ -12,6 +12,8 @@ Denní hra o Česku. Pepík je každý den v jiné obci, hráč odpoví na pět 
 
 Za otázku je až 100 bodů. Štítek je bronzový, od 250 bodů stříbrný, od 400 zlatý. Nové kolo začíná v 6 ráno pražského času, na každý den je jeden pokus.
 
+Za dohranou cestu jsou **groše** (10 + desetina bodů + 5 za každý další den v řadě, nejvýš 30). V obchodě se za ně kupuje výbava pro Pepíka, část věcí jen v některých měsících. S **účtem** je hráč v žebříčku a hraje za svůj kraj; bez účtu hraje jako host a při registraci si postup vezme s sebou.
+
 ## Spuštění
 
 ```sh
@@ -25,6 +27,9 @@ npm run build    # výsledek v dist/
 
 - `shared/places.ts` – **obsah**: itinerář a otázky. Nový den = nový záznam na konci pole.
 - `shared/scoring.ts`, `shared/calendar.ts` – bodování a kalendář, společné pro prohlížeč i server. `START_DATE` je první den cesty.
+- `shared/shop.ts` – zboží, ceny a měsíce prodeje. Vzhled věcí je v `src/scene/pepik.ts`.
+- `shared/players.ts` – groše, série, žebříček, pravidla přezdívek. `shared/secret.ts` – otisky hesel.
+- `src/lib/tune.ts` – hudba, vlastní skladba počítaná přímo v prohlížeči (žádný zvukový soubor).
 - `src/scene/` – 3D svět (Three.js): Pepík, cedule, dominanty obcí, štítky, hůl.
 - `src/lib/backend.ts` – rozhraní `Backend`. Teď se používá `LocalBackend` (localStorage), připravený je `ApiBackend`.
 - `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
@@ -45,8 +50,14 @@ npm run deploy:api                   # hra, která ukládá na server
 
 Lokálně: `npm run db:local` a `npm run worker:dev`. Po změně obsahu spusť znovu `npm run db:remote`.
 
-Hráč je na serveru jen otisk náhodného klíče z prohlížeče, bez jména a e-mailu. Výsledky uložené v localStorage se na server nepřenášejí.
+### Účty
+
+- Účet je přezdívka, heslo a kraj. E-mail se neukládá, takže **zapomenuté heslo nejde obnovit**.
+- Heslo se ukládá jen jako PBKDF2-SHA256 (100 000 kol, vlastní sůl), přihlášení jako otisk klíče s platností rok.
+- Pokusy o přihlášení i registrace jsou omezené (tabulka `attempts`). Hráč může účet se vším smazat v profilu.
+- V režimu localStorage platí účet jen v daném prohlížeči a slouží na vyzkoušení. Účty ani výsledky se na server nepřenášejí.
+- Ukázkoví hráči (`src/lib/samples.ts`) jsou jen ve vývojové a předváděcí verzi, v `npm run build` ne.
 
 ## Zdroje
 
-Hranice krajů a souřadnice obcí © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL. Písmo Signika, licence OFL.
+Hranice krajů a souřadnice obcí © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL. Písma Signika, Sansita a Sansita Swashed, licence OFL.

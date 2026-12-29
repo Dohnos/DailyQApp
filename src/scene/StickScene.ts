@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { DayResult } from '../../shared/types.ts'
 import { tierOf } from '../../shared/scoring.ts'
 import { drawBadge } from './badge.ts'
-import { add, cone, cyl, rng } from './kit.ts'
+import { add, cone, cyl, outline, rng } from './kit.ts'
 
 const LEN = 9.4
 const SLOTS = 31
@@ -35,6 +35,7 @@ export class StickScene {
     add(this.stick, new THREE.SphereGeometry(0.265, 16, 12), 0xa8733e, [1.44, LEN / 2, 0], s)
     add(this.stick, cone(0.22, 0.7, 18), 0x9aa3ab, [0, -LEN / 2 - 0.3, 0], { ...s, rot: [Math.PI, 0, 0] })
     add(this.stick, cyl(0.255, 0.245, 0.3, 24), 0x7d868c, [0, -LEN / 2 + 0.1, 0], s)
+    outline(this.stick)
     this.stick.add(this.badges)
     this.scene.add(this.stick)
     canvas.addEventListener('pointerdown', this.down)
@@ -45,7 +46,7 @@ export class StickScene {
   }
 
   show(results: DayResult[]) {
-    for (const b of this.badges.children) { const m = b as THREE.Mesh; m.geometry.dispose(); const x = m.material as THREE.MeshLambertMaterial; x.map?.dispose(); x.dispose() }
+    for (const b of this.badges.children) { const m = b as THREE.Mesh; m.geometry.dispose(); const x = m.material as THREE.MeshBasicMaterial; x.map?.dispose(); x.dispose() }
     this.badges.clear()
     const few = results.length <= 6
     const w = few ? 1.55 : 1.05, h = w * 1.2, rad = 0.31
@@ -58,7 +59,7 @@ export class StickScene {
       const g = new THREE.PlaneGeometry(w, h, 12, 1), p = g.attributes.position!
       for (let i = 0; i < p.count; i++) { const a = p.getX(i) / 0.9; p.setXYZ(i, Math.sin(a) * 0.9, p.getY(i), Math.cos(a) * 0.9 - 0.9 + rad) }
       g.computeVertexNormals()
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }))
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }))
       const pivot = few ? [0, 0.42, -0.42][slot % 3]! : ((slot % 3) * Math.PI * 2) / 3
       m.position.y = few ? LEN / 2 - 1.15 - slot * 1.34 : LEN / 2 - 1.1 - slot * ((LEN - 2.2) / SLOTS)
       m.rotation.y = pivot
