@@ -71,7 +71,7 @@ npm run video -- hrensko         # konkrétní obec (id nebo název)
 npm run video -- hrensko --snimek 0.85   # jen přehled scén v jednom obrázku
 ```
 
-Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi minutu a půl, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
+Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
 
 - `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/places.ts`, nová obec tak má video bez další práce.
 - `video/film.ts` a `film.css` – kamera, titulky a karty nad 3D světem ze hry. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.

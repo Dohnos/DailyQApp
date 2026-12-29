@@ -114,7 +114,7 @@ const open = async () => {
   const shot = async (i: number, quality = 93) => {
     await page.evaluate(`show(${i})`)
     if (failed) throw new Error(failed)
-    return Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality, optimizeForSpeed: true })).data, 'base64')
+    return Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 540, height: 960, scale: 2 } })).data, 'base64')
   }
   return { browser, page, shot }
 }
@@ -145,6 +145,8 @@ try {
     writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'))
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-f', 'f32le', '-ar', String(rate), '-ac', '2', '-i', wavFile, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out])
     ;[...parts, list, wavFile].forEach((p) => rmSync(p))
+    const size = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', out]).toString().trim()
+    if (size !== '1080,1920') throw new Error(`Video má špatný rozměr: ${size}`)
     writeFileSync(join(OUT, `${place.id}.txt`), caption(place))
     log(`hotovo: video/hotovo/${place.id}.mp4 (${(readFileSync(out).length / 1e6).toFixed(1)} MB) a popisek ${place.id}.txt`)
   }
