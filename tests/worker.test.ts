@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
+import { heading } from '../shared/route.ts'
 import type { AnswerRecord, DayView } from '../shared/types.ts'
 
 // Tenká náhrada D1 nad skutečným SQLite: běží proti ní pravé migrace i seed.
@@ -46,7 +47,16 @@ describe('API', () => {
     const { status, data } = await call(url)
     expect(status).toBe(200)
     expect((data as DayView).place.name).toBe(p.name)
+    expect((data as DayView).heading).toBeNull()
     expect(JSON.stringify(data)).not.toMatch(/"(correct|answer|accept|explain|lat|lon)"/)
+  })
+
+  it('druhý den pošle směr z včerejší obce do dnešní', async () => {
+    const date = addDays(START_DATE, 1)
+    vi.setSystemTime(new Date(date + 'T12:00:00Z'))
+    const { data } = await call(`/day/${date}`)
+    expect((data as DayView).place.name).toBe(PLACES[1]!.name)
+    expect((data as DayView).heading).toBe(heading(PLACES[0]!, PLACES[1]!))
   })
 
   it('celý den: body počítá server a výsledek je v historii i průměru', async () => {

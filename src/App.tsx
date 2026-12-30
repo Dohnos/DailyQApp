@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { addDays, gameDate, msToNextDay, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import { dayCoins, streaks, type Me } from '../shared/players.ts'
+import { walkOf, WINDS } from '../shared/route.ts'
 import { REGIONS } from '../shared/regions.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
 import type { Gear } from '../shared/shop.ts'
@@ -18,7 +19,7 @@ import { ProfilePage } from './ui/Account.tsx'
 import { BoardPage } from './ui/Board.tsx'
 import { Badge, CollectionPage } from './ui/Collection.tsx'
 import { CoinRules } from './ui/Coins.tsx'
-import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon } from './ui/icons.tsx'
+import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon, WindIcon } from './ui/icons.tsx'
 import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
 import { coinsWord, ShopPage } from './ui/Shop.tsx'
@@ -116,7 +117,7 @@ export function App() {
     void Promise.all(['600', '700'].map((w) => document.fonts.load(`${w} 40px "Signika Variable"`, 'VÍTÁ VÁS ŘĚŠ'))).catch(() => {}).then(() => {
       if (off || !canvas.current) return
       try {
-        world.current = new World(canvas.current, season, place, gear.current)
+        world.current = new World(canvas.current, season, place, gear.current, walkOf(day!.heading, day!.number))
         setPortraitSource((l, bare) => world.current?.portrait(l, bare))
         if (import.meta.env.DEV) Object.assign(window, { world: world.current })
         setFlat(false)
@@ -245,7 +246,7 @@ export function App() {
             <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
-              : <><p className="hello">„{place.hello}“</p>{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
+              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {PREVIEW && (
               <details><summary>Vyzkoušet jiný den</summary>
                 <p className="note">Zkušební dny se nepočítají a neukládají.</p>

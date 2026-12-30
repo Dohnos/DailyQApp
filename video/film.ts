@@ -3,6 +3,7 @@ import '@fontsource/sansita/800.css'
 import '@fontsource-variable/sansita-swashed'
 import '../src/styles.css'
 import type * as THREE from 'three'
+import type { Walk } from '../shared/route.ts'
 import { PLACES } from '../shared/places.ts'
 import type { Scope } from '../shared/types.ts'
 import { drawBadge, setPortraitSource } from '../src/scene/badge.ts'
@@ -13,9 +14,9 @@ import { FINISH, SKY, World, type Frame } from '../src/scene/World.ts'
 import { WEB, type Line, type Scene } from './scenar.ts'
 
 /** Časový plán od vyrob.ts: kdy která věta začíná a končí a jak je hlas v každém snímku silný (pohyb pusy). */
-export interface Plan { place: string; season: Season; total: number; lines: (Line & { from: number; to: number })[]; mouth: number[] }
+export interface Plan { place: string; season: Season; walk: Walk; total: number; lines: (Line & { from: number; to: number })[]; mouth: number[] }
 /** Kamera a krok světa se tu řídí po snímcích, ne podle hodin. */
-interface Rig { step(dt: number): void; look: THREE.Vector3; need: THREE.Vector2; frame: Frame; first: boolean; angle: number; goal: number; turn: number; arrived?: () => void; pepik: { update(dt: number): void; mouth: THREE.Object3D; head: THREE.Object3D }; renderer: THREE.WebGLRenderer }
+interface Rig { step(dt: number): void; frame: Frame; first: boolean; angle: number; goal: number; turn: number; arrived?: () => void; pepik: { update(dt: number): void; mouth: THREE.Object3D; head: THREE.Object3D }; renderer: THREE.WebGLRenderer }
 
 const FPS = 30
 const seeded = (seed: number) => () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x80000000 }
@@ -31,7 +32,7 @@ root.setProperty('--sky1', SKY[season][0]); root.setProperty('--sky2', SKY[seaso
 root.setProperty('--ground', { zima: '#fafdfe', jaro: '#86c65a', leto: '#79bb4c', podzim: '#b0b04c' }[season])
 await Promise.all(['600 40px "Signika Variable"', '700 40px "Signika Variable"', '800 40px "Sansita"', '800 40px "Sansita Swashed Variable"'].map((f) => document.fonts.load(f, 'VÍTÁ VÁS ŘĚŠ český')))
 
-const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place)
+const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place, {}, plan.walk)
 world.sleep(true)
 const rig = world as unknown as Rig
 setPortraitSource((l, bare) => world.portrait(l, bare))
@@ -57,7 +58,7 @@ $('.write2').style.top = `${$('.card').getBoundingClientRect().bottom + 14}px`
 const move = rig.pepik.update.bind(rig.pepik)
 let voice = 0, mouth = 0
 rig.pepik.update = (dt) => { move(dt); mouth += (voice - mouth) * 0.6; rig.pepik.mouth.scale.set(1.15 + mouth * 0.25, 1 + mouth * 1.05, 1.1); rig.pepik.head.rotation.x -= mouth * 0.05 }
-const view = (x: number, y: number, w: number, h: number, frame: Frame, snap = false) => { rig.look.set(x, y, 0); rig.need.set(w, h); rig.frame = frame; if (snap) rig.first = true }
+const view = (x: number, y: number, w: number, h: number, frame: Frame, snap = false, lean = 0.45) => { world.view(x, y, w, h, lean); rig.frame = frame; if (snap) rig.first = true }
 const stand = (stop: number) => { void world.goTo(stop, false); rig.arrived = undefined }
 const mood = (m: Mood) => world.mood(m)
 const FULL = { x: 0, y: 170, w: 540, h: 510 }, HIGH = { x: 0, y: 168, w: 540, h: 208 }
@@ -68,11 +69,11 @@ const joinLine = lines.find((l) => l.scene === 'ucet')!, third = (joinLine.to - 
 const events: [number, () => void][] = [
   [0, () => { stand(0); view(0.05, 1.95, 2.5, 2.6, FULL, true) }],
   [at('cedule') - 0.15, () => { view(1.95, 2.6, 6.4, 7, FULL); mood('wave') }],
-  [walk, () => { stand(4); rig.turn = 1.2; view(1.2, 2.6, 6.4, 6, FULL, true); void world.goTo(FINISH) }],
+  [walk, () => { stand(4); rig.turn = 1.2 * plan.walk.side; view(1.2, 2.6, 6.4, 6, FULL, true, 1); void world.goTo(FINISH) }],
   [Math.min(walk + 3.6, walkEnd - 0.4), () => { stand(FINISH); mood('plant') }],
   [at('otazka') - 0.25, () => { view(1.1, 2.2, 6, 4.6, HIGH); mood('shrug') }],
   [at('b'), () => mood('shrug')], [at('komentar'), () => mood('wave')],
-  [more, () => { stand(1); rig.turn = 1.2; view(0.8, 1.9, 5.2, 4.2, HIGH, true); void world.goTo(5) }],
+  [more, () => { stand(1); rig.turn = 1.2 * plan.walk.side; view(0.8, 1.9, 5.2, 4.2, HIGH, true, 1); void world.goTo(5) }],
   [join, () => { stand(FINISH); view(1.1, 2.2, 6, 4.6, HIGH, true) }],
   [joinLine.from + third, () => { mood('joy'); world.confetti() }],
   [end, () => { stand(0); view(1.95, 2.6, 6.6, 6, { x: 0, y: 290, w: 540, h: 260 }, true); mood('wave') }],

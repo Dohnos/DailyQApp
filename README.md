@@ -32,11 +32,12 @@ npm run build    # výsledek v dist/
 - `shared/shop.ts` – zboží, ceny a měsíce prodeje. Vzhled věcí je v `src/scene/pepik.ts`.
 - `shared/players.ts` – groše, série, žebříček, pravidla přezdívek. `shared/secret.ts` – otisky hesel.
 - `src/lib/tune.ts` – hudba, vlastní skladba počítaná přímo v prohlížeči (žádný zvukový soubor).
+- `shared/route.ts` – kterým směrem Pepík dnes jde a jak jeho cesta vypadá. Počítá se z polohy včerejší a dnešní obce.
 - `src/scene/` – 3D svět (Three.js): Pepík, cedule, dominanty obcí, štítky, hůl.
 - `src/lib/backend.ts` – rozhraní `Backend`. Teď se používá `LocalBackend` (localStorage), připravený je `ApiBackend`.
 - `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
 
-Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **14 míst, jedno z každého kraje**. `npm test` hlídá, že obec leží ve svém kraji, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
+Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **15 míst, z každého kraje aspoň jedno**. `npm test` hlídá, že obec leží ve svém kraji, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
 
 V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají vyčíst. V režimu API je server posílá až po odpovědi a body počítá sám.
 

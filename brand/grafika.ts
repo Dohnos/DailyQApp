@@ -4,6 +4,7 @@ import '@fontsource-variable/sansita-swashed'
 import '../src/styles.css'
 import type * as THREE from 'three'
 import { PLACES } from '../shared/places.ts'
+import type { Walk } from '../shared/route.ts'
 import { REGIONS } from '../shared/regions.ts'
 import type { LandmarkId, Scope } from '../shared/types.ts'
 import { drawBadge, drawShadow, setPortraitSource } from '../src/scene/badge.ts'
@@ -15,8 +16,8 @@ import { WEB } from '../video/scenar.ts'
 import logo from './logo/logo.svg?raw'
 
 /** Zadání od vyrob.ts: který obrázek a u denní sady která obec. */
-export interface Job { id: string; season: Season; place?: string; tomorrow?: string; number?: number }
-interface Rig { scene: THREE.Scene; step(dt: number): void; look: THREE.Vector3; need: THREE.Vector2; frame: Frame; first: boolean; turn: number; goal: number; angle: number; pepik: { update(dt: number): void } }
+export interface Job { id: string; walk?: Walk; season: Season; place?: string; tomorrow?: string; number?: number }
+interface Rig { scene: THREE.Scene; step(dt: number): void; frame: Frame; first: boolean; turn: number; goal: number; angle: number; pepik: { update(dt: number): void } }
 
 let seed = 7
 Math.random = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x80000000 }
@@ -29,15 +30,15 @@ body.className = `f-${job.id} ${job.id.split('-')[0]}`
 await Promise.all(['600 40px "Signika Variable"', '700 40px "Signika Variable"', '800 40px "Sansita"', '800 40px "Sansita Swashed Variable"'].map((f) => document.fonts.load(f, 'VÍTÁ VÁS ŘĚŠ český')))
 
 const place = today ?? { id: 'brand', name: 'Česko', landmark: 'hrad' as LandmarkId }
-const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place), rig = world as unknown as Rig
+const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place, {}, job.walk), rig = world as unknown as Rig
 world.sleep(true)
 // vzdálená kamera by jinak scénu utopila v mlze
 if (rig.scene.fog) Object.assign(rig.scene.fog, { near: 45, far: 150 })
 setPortraitSource((l, bare) => world.portrait(l, bare))
 /** Postaví scénu: zastávka, záběr v metrech, místo na obrazovce a nálada. */
 function scene(stop: number, view: [x: number, y: number, w: number, h: number], frame: Frame, mood: Mood, seconds = 0.9) {
-  void world.goTo(stop, false); rig.turn = 0.32
-  rig.look.set(view[0], view[1], 0); rig.need.set(view[2], view[3]); rig.frame = frame; rig.first = true
+  void world.goTo(stop, false); rig.turn = 0.32 * world.walk.side
+  world.view(...view, 0.45); rig.frame = frame; rig.first = true
   world.mood(mood)
   for (let t = 0; t < seconds; t += 1 / 30) rig.step(1 / 30)
 }

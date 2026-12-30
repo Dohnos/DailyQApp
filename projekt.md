@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.1.0 |
+| **Aktuální verze** | 0.2.0 |
 | **Stav** | hotovo k nasazení, veřejně zatím neběží |
 | **Adresa** | ceskypepik.cz |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
 | **První den cesty** | 29. 12. 2026 (`START_DATE` v `shared/calendar.ts`) |
-| **Obsah** | 14 obcí, jedna z každého kraje, 70 otázek. Pak cesta začne znovu. |
+| **Obsah** | 15 obcí, z každého kraje aspoň jedna, 75 otázek. Pak cesta začne znovu. |
 | **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
 | **Kde jsou data** | zatím jen v prohlížeči hráče, server je připravený |
 
@@ -37,6 +37,16 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
 
+### 0.2.0 (30. 12. 2026)
+
+**Hra**
+- Pepík jde každé ráno jinudy: doleva nebo doprava podle toho, kde dnešní obec leží na mapě od té včerejší. Každý den se mění i zákruty, kopce a natočení pohledu.
+- Na úvodu je věta „Dnes jdeme na severozápad“ se střelkou kompasu
+- Nová obec Moravičany s jezerem a volavkou, 4. 1. 2027 hned po Lošticích. Obce od Prahy dál se posunuly o den.
+
+**Propagace**
+- Směr dne platí i ve videu a v grafice
+
 ### 0.1.0 (29. 12. 2026)
 
 **Hra**
@@ -60,7 +70,7 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 - [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
 - [ ] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
 - [ ] Prověřit, že názvu „Český Pepík“ nebrání cizí ochranná známka a že vzhled pásových značek nevadí Klubu českých turistů
-- [ ] Přidat další obce, ať se cesta po 14 dnech neopakuje
+- [ ] Přidat další obce, ať se cesta po 15 dnech neopakuje
 
 ## Nápady na později
 

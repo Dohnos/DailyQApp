@@ -2,6 +2,7 @@ import { addDays, dayNumber, gameDate, itineraryIndex } from '../../shared/calen
 import { earned, nickError, nickKey, passwordError, rangeStart, streaks, toBoard, toProfile, type Board, type BoardRow, type Me, type Profile, type Range } from '../../shared/players.ts'
 import { PLACES } from '../../shared/places.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../../shared/scoring.ts'
+import { headingOn } from '../../shared/route.ts'
 import { hashPassword, randomHex, sameHash } from '../../shared/secret.ts'
 import { cleanGear, itemById, onSale, type Gear } from '../../shared/shop.ts'
 import type { AnswerRecord, DayResult, DayStats, DayView, RawAnswer, RegionId } from '../../shared/types.ts'
@@ -55,6 +56,7 @@ class LocalDays implements DayBackend {
     return {
       date, number: dayNumber(date), place: toPublicPlace(p), questions: allQuestions(p).map(toPublicQuestion),
       answers: saved?.answers ?? [], tomorrow: { region: next.region, landmark: next.landmark },
+      heading: headingOn(date, PLACES),
     }
   }
 

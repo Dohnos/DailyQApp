@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { createServer } from 'vite'
 import { addDays, dayNumber, gameDate, itineraryIndex } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
+import { walkOn } from '../shared/route.ts'
 import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
 import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
@@ -101,7 +102,7 @@ try { playwright = need('playwright') } catch { playwright = need(join(execFileS
 const server = await createServer({ root: join(HERE, '..'), logLevel: 'error', server: { port: 5199, hmr: false } })
 await server.listen()
 const url = `${server.resolvedUrls!.local[0]}video/film.html`
-const plan: Plan = { place: place.id, season: seasonOf(date), total, mouth, lines: said.map(({ wav: _, ...l }) => l) }
+const plan: Plan = { place: place.id, season: seasonOf(date), walk: walkOn(date, PLACES), total, mouth, lines: said.map(({ wav: _, ...l }) => l) }
 const open = async () => {
   const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })

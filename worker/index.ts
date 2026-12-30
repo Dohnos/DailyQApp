@@ -1,6 +1,7 @@
 import { addDays, dayNumber, gameDate, isDate, itineraryIndex, START_DATE } from '../shared/calendar.ts'
 import { earned, nickError, nickKey, passwordError, RANGES, rangeStart, streaks, toProfile, type Board, type BoardRow, type Me, type Profile, type Range, type RegionRow } from '../shared/players.ts'
 import { REGIONS } from '../shared/regions.ts'
+import { heading } from '../shared/route.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
 import { hashPassword, randomHex, sameHash, sha256 } from '../shared/secret.ts'
 import { cleanGear, itemById, onSale } from '../shared/shop.ts'
@@ -69,13 +70,15 @@ function playable(date: string) {
 async function day(db: D1Database, player: string, date: string): Promise<DayView> {
   playable(date)
   const mine = await answersOf(db, player, date)
-  const [place, tomorrow] = await Promise.all([
-    mine[0] ? placeById(db, mine[0].place_id) : stopOn(db, date).then((s) => placeById(db, s.id)),
-    stopOn(db, addDays(date, 1)),
+  const at = (d: string) => stopOn(db, d).then((s) => placeById(db, s.id))
+  const [place, tomorrow, yesterday, planned] = await Promise.all([
+    mine[0] ? placeById(db, mine[0].place_id) : at(date),
+    stopOn(db, addDays(date, 1)), date > START_DATE ? at(addDays(date, -1)) : null, at(date),
   ])
   return {
     date, number: dayNumber(date), place: toPublicPlace(place), questions: allQuestions(place).map(toPublicQuestion),
     answers: mine.map((a) => JSON.parse(a.record) as AnswerRecord), tomorrow: { region: tomorrow.region, landmark: tomorrow.landmark },
+    heading: yesterday && heading(yesterday, planned),
   }
 }
 

@@ -96,6 +96,21 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    id: 'moravicany', name: 'Moravičany', where: 'v Moravičanech', region: 'OLK', lat: 49.7569, lon: 16.9606, landmark: 'jezero',
+    hello: 'Volavka tu stojí na jedné noze. Zkusil jsem to taky a mám mokrou botu.',
+    advice: 'Na chvíli se dnes zastav venku a poslouchej. Kolik různých ptáků uslyšíš?',
+    questions: [
+      { kind: 'ab', text: 'Které jezero je nejhlubší na světě?', options: ['Bajkal', 'Tanganika'], correct: 0,
+        explain: 'Bajkal na Sibiři je hluboký přes 1600 metrů. Africká Tanganika je hned druhá.' },
+      { kind: 'write', text: 'Který pták musí na Hromnice vrznout, i kdyby měl zmrznout?', answer: 'skřivan', accept: ['skřivánek', 'skřivan polní'],
+        explain: 'Říká to stará pranostika. Hromnice jsou 2. února a skřivan se k nám vrací z teplých krajů jako jeden z prvních.' },
+      { kind: 'choice', text: 'Který hrad si zahrál v pohádce O princezně Jasněnce a létajícím ševci?', options: ['Šternberk', 'Helfštýn', 'Bouzov', 'Úsov'], correct: 2,
+        explain: 'Bouzov stojí nedaleko odsud. Na jeho věž přilétal za Jasněnkou švec Jíra. Pohádka je z roku 1987.' },
+      { kind: 'slider', text: 'Ze kterého roku je první písemná zmínka o Moravičanech?', min: 1100, max: 1600, answer: 1249, unit: '', full: 5, zero: 150,
+        explain: 'Psalo se o nich v roce 1249. Lidé tu ale žili už v pravěku, archeologové tu našli přes 1200 hrobů.' },
+    ],
+  },
+  {
     id: 'praha', name: 'Praha', where: 'v Praze', region: 'PHA', lat: 50.0875, lon: 14.4213, landmark: 'orloj',
     hello: 'Stojím pod orlojem s hlavou nahoře. Už mě bolí krk, ale ještě chvilku!',
     advice: 'Dej si dnes deset minut bez telefonu. Orloj to vydržel přes šest set let.',

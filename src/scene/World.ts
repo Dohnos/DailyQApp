@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import type { LandmarkId } from '../../shared/types.ts'
 import type { Gear } from '../../shared/shop.ts'
-import { add, bake, BASE, box, cone, cyl, height, outline, plant, R, rng, toon, type Season } from './kit.ts'
+import { STRAIGHT, type Walk } from '../../shared/route.ts'
+import { add, bake, BASE, box, cone, cyl, height, outline, plant, R, rng, smooth, toon, type Season } from './kit.ts'
 import { Pepik, type Mood } from './pepik.ts'
 import { church, cloud, flowers, HORIZON, house, LANDMARKS, mountains, pine, tree } from './props.ts'
 
@@ -24,16 +25,27 @@ function groundColors(season: Season): number[] {
   }[season]
 }
 
-function planet(season: Season) {
-  const seg = 380, rows = 52, z0 = -24, z1 = 15
+/** Dnešní cesta: zákruty do stran a kopce. Měří se od cedule ve směru chůze, u cedule je vždy rovno. */
+interface Trail { side: 1 | -1; wind(s: number): number; rise(s: number): number; ground(theta: number, z: number): number }
+function trail({ side, seed }: Walk): Trail {
+  if (!seed) return { side, wind: () => 0, rise: () => 0, ground: height }
+  const r = rng(`cesta ${seed}`), sway = 1 + r() * 0.9, bends = (5 + r() * 2.6) * (r() > 0.5 ? 1 : -1), hill = 0.35 + r() * 0.5, waves = (4 + r() * 3) * (r() > 0.5 ? 1 : -1)
+  const wind = (s: number) => smooth(0.2, 0.7, s) * sway * Math.sin((s - 0.2) * bends), rise = (s: number) => smooth(0.2, 0.7, s) * hill * Math.sin((s - 0.2) * waves)
+  return { side, wind, rise, ground: (th, z) => height(th, z - wind(th * side)) + rise(th * side) }
+}
+
+function planet(season: Season, { side, wind, ground }: Trail) {
+  const seg = 380, rows = 54, z0 = -24, z1 = 16.5
   const pos: number[] = [], col: number[] = []
   const pal = groundColors(season).map((c) => new THREE.Color(c))
   const path = new THREE.Color(season === 'zima' ? 0xd3dfe6 : 0xe3cfa0)
+  // řady trojúhelníků kopírují cestu, aby měla v zákrutách hladký okraj
   const v = (i: number, j: number) => {
-    const th = (i / seg) * Math.PI * 2, z = z0 + ((z1 - z0) * j) / rows, h = R + height((th * R) / BASE, z), p = z / R
+    const th = (i / seg) * Math.PI * 2, z = z0 + ((z1 - z0) * j) / rows + wind((th * R * side) / BASE), h = R + ground((th * R) / BASE, z), p = z / R
     return [h * Math.cos(p) * Math.sin(th), h * Math.cos(p) * Math.cos(th), h * Math.sin(p)]
   }
-  for (let i = 0; i < seg; i++) for (let j = 0; j < rows; j++) {
+  // šev je na odvrácené straně planety, aby Pepík mohl jít na obě strany
+  for (let i = -seg / 2; i < seg / 2; i++) for (let j = 0; j < rows; j++) {
     const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1)
     pos.push(...a, ...c, ...b, ...a, ...d, ...c)
     const z = z0 + ((z1 - z0) * (j + 0.5)) / rows
@@ -104,12 +116,12 @@ function sign(name: string, season: Season) {
   return g
 }
 
-function signpost(color: number, season: Season) {
+function signpost(color: number, season: Season, side: 1 | -1) {
   const g = new THREE.Group()
   add(g, cyl(0.07, 0.09, 2.5, 8), 0x8a5e35, [0, 1.25, 0])
-  const s = new THREE.Shape([[-0.75, -0.24], [0.6, -0.24], [0.95, 0], [0.6, 0.24], [-0.75, 0.24]].map(([x, y]) => new THREE.Vector2(x, y)))
-  add(g, new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false }), color, [0.2, 2.05, 0.06])
-  add(g, box(1.05, 0.09, 0.02), 0xffffff, [0.08, 2.05, 0.15])
+  const s = new THREE.Shape([[-0.75, -0.24], [0.6, -0.24], [0.95, 0], [0.6, 0.24], [-0.75, 0.24]].map(([x, y]) => new THREE.Vector2(x! * side, y)))
+  add(g, new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false }), color, [0.2 * side, 2.05, 0.06])
+  add(g, box(1.05, 0.09, 0.02), 0xffffff, [0.08 * side, 2.05, 0.15])
   add(g, cone(0.16, 0.2, 6), season === 'zima' ? 0xffffff : 0x6b4226, [0, 2.6, 0])
   return g
 }
@@ -124,6 +136,11 @@ export class World {
   private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 140)
   private spin = new THREE.Group()
   private far = new THREE.Group()
+  /** Obzor a mraky se točí s kamerou, aby za krajinou nikdy nekončily. */
+  private back = new THREE.Group()
+  private trail: Trail
+  private yaw = 0
+  private yawTo = 0
   private clouds: THREE.Object3D[] = []
   private pepik: Pepik
   private holder = new THREE.Group()
@@ -147,7 +164,9 @@ export class World {
   private readonly onMove = (e: PointerEvent) => this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
   private readonly onShow = () => { this.last = 0; if (!document.hidden && !this.asleep && !this.raf) this.raf = requestAnimationFrame(this.tick) }
 
-  constructor(canvas: HTMLCanvasElement, season: Season, place: { id: string; name: string; landmark: LandmarkId }, gear: Gear = {}) {
+  constructor(canvas: HTMLCanvasElement, season: Season, place: { id: string; name: string; landmark: LandmarkId }, gear: Gear = {}, readonly walk: Walk = STRAIGHT) {
+    this.trail = trail(walk)
+    const { side } = walk
     this.season = season
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -164,20 +183,21 @@ export class World {
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -11, near: 1, far: 46 })
     sun.shadow.bias = -0.0006
     sun.shadow.normalBias = 0.04
-    this.scene.add(sun, sun.target, this.spin, this.far)
+    this.back.add(this.far)
+    this.scene.add(sun, sun.target, this.spin, this.back)
 
     const r = rng(place.id)
-    this.spin.add(planet(season), this.village(r, place.landmark))
+    this.spin.add(planet(season, this.trail), this.village(r, place.landmark))
     const board = outline(sign(place.name, season))
-    this.spin.add(plant(board, 0.135, -1.7, -0.06))
-    board.rotateZ((0.135 * BASE) / R)
+    this.spin.add(this.put(board, 0.135, -1.7, -0.06 * side))
+    board.rotateZ((0.135 * side * BASE) / R)
     const mark = outline(bake(LANDMARKS[place.landmark](season)), 'fine')
     // u cedule stojí na kopečku, aby vykukovala nad ní
     const mound = new THREE.Group()
     add(mound, cone(9, 4.6, 14), groundColors(season)[0]!, [0, -0.6, 0])
-    this.spin.add(plant(bake(mound), 0.09, -13, 0, -1.4), (() => { const m = plant(mark, 0.09, -12.6, -0.05, 0.2); m.scale.setScalar(1.35); return m })())
-    this.spin.add(plant(mark.clone(), STEP * FINISH + 0.1, -5.2, -0.1, -0.1))
-    STOP_COLORS.forEach((c, i) => this.spin.add(plant(outline(bake(signpost(c, season))), STEP * (i + 1) + 0.085, -1.35, -0.12)))
+    this.spin.add(this.put(bake(mound), 0.09, -13, 0, -1.4), (() => { const m = this.put(mark, 0.09, -12.6, -0.05, 0.2); m.scale.setScalar(1.35); return m })())
+    this.spin.add(this.put(mark.clone(), STEP * FINISH + 0.1, -5.2, -0.1, -0.1))
+    STOP_COLORS.forEach((c, i) => this.spin.add(this.put(outline(bake(signpost(c, season, side))), STEP * (i + 1) + 0.085, -1.35, -0.12 * side)))
 
     const hills = bake(mountains(season, r, HORIZON[place.landmark] ?? 3.6))
     hills.position.set(0, R - 1.5, -40)
@@ -186,7 +206,7 @@ export class World {
       const c = cloud()
       c.position.set(-20 + i * 8 + r() * 3, R + 10.5 + r() * 5, -24 - r() * 9)
       c.scale.setScalar(1 + r() * 0.9)
-      this.clouds.push(c); this.scene.add(c)
+      this.clouds.push(c); this.back.add(c)
     }
 
     this.pepik = new Pepik(season, gear)
@@ -200,9 +220,14 @@ export class World {
     this.raf = requestAnimationFrame(this.tick)
   }
 
+  /** Postaví věc k dnešní cestě: `s` je vzdálenost od cedule ve směru chůze, `z` odstup od cesty. */
+  private put<T extends THREE.Object3D>(o: T, s: number, z: number, turn = 0, lift = 0): T {
+    return plant(o, s * this.trail.side, z + this.trail.wind(s), turn, lift, this.trail.ground)
+  }
+
   private village(r: () => number, landmark: LandmarkId) {
     const g = new THREE.Group(), s = this.season
-    const put = (o: THREE.Object3D, th: number, z: number, turn = r() * 6) => g.add(plant(o, th, z, turn, -0.05))
+    const put = (o: THREE.Object3D, th: number, z: number, turn = r() * 6) => g.add(this.put(o, th, z, turn, -0.05))
     const free = (th: number, z: number, d: number) => {
       const x = th * BASE
       if (z > -15 && Math.abs(x - 2) < 6 + d) return false
@@ -223,7 +248,7 @@ export class World {
     for (let i = 0; i < 70; i++) put(flowers(s, r), -0.5 + r() * 3.4, r() > 0.45 ? 1.2 + r() * 2.4 : -1.2 - r() * 1.4)
     for (let i = 0; i < 40; i++) {
       const p = new THREE.Group()
-      add(p, cyl(0.05, 0.06, 0.7, 6), 0x8a5e35, [0, 0.35, 0]); add(p, box(1.05, 0.07, 0.05), 0x9c6c3e, [0.5, 0.5, 0])
+      add(p, cyl(0.05, 0.06, 0.7, 6), 0x8a5e35, [0, 0.35, 0]); add(p, box(1.05, 0.07, 0.05), 0x9c6c3e, [0.5 * this.trail.side, 0.5, 0])
       const th = 0.36 + i * 0.043
       if (i % 11 < 7) put(p, th, -2.5, 0)
     }
@@ -247,13 +272,20 @@ export class World {
   /** Volné místo obrazovky v px, do kterého se má vejít Pepík. */
   setFrame(f: Frame, view: 'domu' | 'cesta' | 'cil') {
     this.frame = f
-    const v = { domu: [1.95, 3.1, 7, 7.4], cesta: [0.75, 1.75, 4.9, 4], cil: [1.2, 2.3, 6.4, 5] }[view]
-    this.look.set(v[0]!, v[1]!, 0)
-    this.need.set(v[2]!, v[3]!)
+    const v = { domu: [1.95, 3.1, 7, 7.4], cesta: [0.85, 1.75, 5.1, 4], cil: [1.2, 2.3, 6.4, 5] }[view]
+    this.view(v[0]!, v[1]!, v[2]!, v[3]!, view === 'cesta' ? 1 : 0.45, view === 'cil' ? 5.5 : 1.35)
+  }
+
+  /** Záběr v metrech kolem Pepíka, x ve směru chůze. `lean` říká, jak moc se kamera natočí podle světové strany, `deep` jak daleko za cestou stojí to hlavní. */
+  view(x: number, y: number, w: number, h: number, lean: number, deep = 1.35) {
+    this.yawTo = -this.walk.side * this.walk.tilt * 0.5 * lean
+    // věci za cestou se při natočení kamery posunou do strany, záběr jde s nimi
+    this.look.set(x * this.walk.side + Math.sin(this.yawTo) * deep * 0.8, y, 0)
+    this.need.set(w, h)
   }
 
   goTo(stop: number, animate = true): Promise<void> {
-    this.goal = stop * STEP
+    this.goal = stop * STEP * this.walk.side
     this.arrived?.()
     if (!animate || this.calm || Math.abs(this.goal - this.angle) < 0.001) { this.angle = this.goal; return Promise.resolve() }
     this.pepik.set('walk')
@@ -302,7 +334,9 @@ export class World {
       this.pepik.set('idle')
       const done = this.arrived; this.arrived = undefined; done()
     }
-    this.turn += ((walking ? 1.2 : 0.32) - this.turn) * Math.min(1, dt * 7)
+    const { side, wind, rise } = this.trail, s = this.angle * side, slope = (wind(s + 0.02) - wind(s - 0.02)) / (0.04 * BASE)
+    this.turn += ((walking ? side * (1.2 - slope) : side * 0.32 + this.yaw) - this.turn) * Math.min(1, dt * 7)
+    this.holder.position.set(0, R + rise(s), wind(s))
     this.pepik.root.rotation.y = this.turn
     this.spin.rotation.z = (this.angle * BASE) / R
     this.far.position.x = -this.angle * 3.4
@@ -343,9 +377,12 @@ export class World {
     const v = this.camera.view
     const cx = v && !this.first ? v.offsetX + (ox - v.offsetX) * k : ox, cy = v && !this.first ? v.offsetY + (oy - v.offsetY) * k : oy
     this.camera.setViewOffset(W, H, cx, cy, W, H)
-    const px = this.calm ? 0 : this.pointer.x * 0.5
-    this.camera.position.set(this.cam.x + px, R + this.cam.y + this.cam.d * 0.1, this.cam.d)
-    this.camera.lookAt(this.cam.x, R + this.cam.y, 0)
+    this.yaw += (this.yawTo - this.yaw) * k
+    this.back.rotation.y = this.yaw
+    const px = this.calm ? 0 : this.pointer.x * 0.5, sin = Math.sin(this.yaw), cos = Math.cos(this.yaw), { x, y, d: far } = this.cam, foot = this.holder.position
+    const tx = x * cos, tz = foot.z - x * sin
+    this.camera.position.set(tx + px * cos + far * sin, foot.y + y + far * 0.1, tz - px * sin + far * cos)
+    this.camera.lookAt(tx, foot.y + y, tz)
     this.first = false
   }
 

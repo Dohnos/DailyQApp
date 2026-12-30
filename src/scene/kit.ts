@@ -141,7 +141,7 @@ export function rng(seed: string) {
   }
 }
 
-const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+export const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 /** Výška terénu. Kolem cesty (z = 0) je rovno, dozadu se zvedají kopce. */
 export function height(theta: number, z: number) {
@@ -150,8 +150,8 @@ export function height(theta: number, z: number) {
 }
 
 /** Umístí objekt na povrch planety. */
-export function plant<T extends THREE.Object3D>(o: T, theta: number, z: number, turn = 0, lift = 0): T {
-  const phi = z / R, h = R + height(theta, z) + lift
+export function plant<T extends THREE.Object3D>(o: T, theta: number, z: number, turn = 0, lift = 0, ground = height): T {
+  const phi = z / R, h = R + ground(theta, z) + lift
   theta *= BASE / R
   o.position.set(h * Math.cos(phi) * Math.sin(theta), h * Math.cos(phi) * Math.cos(theta), h * Math.sin(phi))
   o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -theta)

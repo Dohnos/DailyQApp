@@ -286,6 +286,27 @@ export const LANDMARKS: Record<LandmarkId, (s: Season) => THREE.Group> = {
     g.add(d)
     return g
   },
+  jezero(s) {
+    const g = G(), ice = s === 'zima', body = 0x8fa3b3, dark = 0x4c5f72, reed = ice ? 0xc9a869 : s === 'podzim' ? 0xc08a3c : 0x6f9a3f
+    add(g, cyl(3.5, 3.6, 0.16, 36), ice ? 0xf1f7fa : 0xd9c08c, [0, 0.06, 0], { scale: [1, 1, 0.72] }); add(g, cyl(3.15, 3.15, 0.1, 36), ice ? 0xb9ddea : 0x4f9fcf, [0, 0.13, 0], { scale: [1, 1, 0.7] })
+    for (const [x, z, r] of [[0.1, 0.5, 0.75], [0.1, 0.5, 1.1], [-1.9, 0.9, 0.4]] as const) add(g, new THREE.TorusGeometry(r, 0.03, 5, 30), 0xffffff, [x, 0.2, z], { rot: [Math.PI / 2, 0, 0], scale: [1, 0.55, 1] })
+    // volavka na jedné noze
+    add(g, cyl(0.075, 0.075, 2.3, 8), 0xe0a23a, [0.1, 1.3, 0.5]); add(g, cyl(0.07, 0.07, 0.95, 8), 0xe0a23a, [0.42, 2.05, 0.6], { rot: [0, 0, 0.9] }); add(g, cyl(0.06, 0.06, 0.7, 8), 0xe0a23a, [0.55, 1.6, 0.6], { rot: [0, 0, -0.75] })
+    add(g, ball(0.78, 18, 12), body, [-0.05, 2.85, 0.5], { scale: [1.5, 0.82, 0.8], rot: [0, 0, 0.28], smooth: true }); add(g, ball(0.6, 16, 10), dark, [-0.42, 2.78, 0.62], { scale: [1.75, 0.6, 0.95], rot: [0, 0, 0.34], smooth: true }); add(g, cone(0.3, 0.95, 8), dark, [-1.35, 2.38, 0.5], { rot: [0, 0, 1.95], scale: [1, 1, 0.6] })
+    const neck = new THREE.CatmullRomCurve3([[0.75, 3.05], [1.3, 3.5], [0.98, 4.15], [0.85, 4.7], [1.15, 5.15]].map(([x, y]) => new THREE.Vector3(x, y, 0.5)))
+    add(g, new THREE.TubeGeometry(neck, 26, 0.19, 10), 0xf2f0e8, [0, 0, 0], { smooth: true })
+    add(g, ball(0.34, 16, 12), 0xf2f0e8, [1.25, 5.3, 0.5], { scale: [1.25, 0.85, 0.8], smooth: true }); add(g, cone(0.15, 1.25, 8), 0xf0a93a, [2.15, 5.2, 0.5], { rot: [0, 0, -Math.PI / 2 - 0.08] })
+    add(g, cone(0.1, 1, 6), 0x1d2438, [0.62, 5.42, 0.5], { rot: [0, 0, 1.9] }); for (const z of [0.76, 0.24]) { add(g, ball(0.15, 12, 8), 0x1d2438, [1.18, 5.42, z], { scale: [1.5, 0.5, 0.4], smooth: true }); add(g, ball(0.06, 8, 6), 0x1d1a18, [1.42, 5.3, z + (z > 0.5 ? 0.02 : -0.02)]) }
+    // rákosí s doutníky
+    for (const [x, z, h] of [[-2.7, 0.7, 2.3], [-2.35, 1, 1.7], [-2.95, 0.2, 1.9], [-2.1, -1.1, 2.6], [-2.5, -0.8, 2.1], [2.6, -0.6, 2.2], [2.9, 0.1, 1.7], [2.25, -1.1, 2.7], [2.65, 0.7, 1.5]] as const) {
+      add(g, cyl(0.035, 0.05, h, 5), reed, [x, h / 2, z]); add(g, cyl(0.105, 0.105, 0.5, 8), 0x7a4a25, [x, h, z], { smooth: true })
+      for (const k of [-1, 1]) add(g, cone(0.09, h * 0.75, 4), reed, [x + k * 0.16, h * 0.36, z + 0.05], { rot: [0, 0, -k * 0.2] })
+      if (ice) add(g, ball(0.12, 8, 6), SNOW, [x, h + 0.27, z], { scale: [1, 0.6, 1] })
+    }
+    // kachna
+    add(g, ball(0.3, 12, 8), 0x8a6a4a, [-1.75, 0.36, 0.95], { scale: [1.5, 0.75, 0.9], smooth: true }); add(g, ball(0.18, 12, 8), 0x2f7a4a, [-1.38, 0.72, 0.95], { smooth: true }); add(g, box(0.2, 0.06, 0.13), 0xf0a93a, [-1.15, 0.69, 0.95])
+    return g
+  },
 }
 /** Měřítko pohoří na obzoru podle krajiny. */
 export const HORIZON: Partial<Record<LandmarkId, number>> = { sklo: 11, tezni: 9, brana: 8, truba: 8, zirafa: 6 }

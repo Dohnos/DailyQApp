@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createServer } from 'vite'
 import { addDays, dayNumber, gameDate, itineraryIndex } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
+import { walkOn } from '../shared/route.ts'
 import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
 import { DAILY, STATIC, WEBSITE, type Format } from './formaty.ts'
@@ -66,7 +67,7 @@ try {
     let date = day
     while (at(date) !== place) date = addDays(date, 1)
     const out = join(HERE, 'hotovo', place.id); mkdirSync(out, { recursive: true })
-    const job = { season: seasonOf(date), place: place.id, tomorrow: at(addDays(date, 1)).id, number: dayNumber(date) }
+    const job = { walk: walkOn(date, PLACES), season: seasonOf(date), place: place.id, tomorrow: at(addDays(date, 1)).id, number: dayNumber(date) }
     await all(DAILY.map((f) => () => paint(f, { id: f.id, ...job }, join(out, `${place.id}-${f.id}.png`))))
     console.log(`${place.name}, ${date}: brand/hotovo/${place.id}/ (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
   } else {

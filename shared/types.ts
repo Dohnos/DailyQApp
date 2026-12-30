@@ -4,7 +4,7 @@ export type RegionId =
 
 export type LandmarkId =
   | 'rondel' | 'cukr' | 'zirafa' | 'kun' | 'tezni' | 'brana' | 'sklo'
-  | 'zamek' | 'orloj' | 'hrad' | 'syr' | 'mrakodrap' | 'truba' | 'vez'
+  | 'zamek' | 'orloj' | 'hrad' | 'syr' | 'mrakodrap' | 'truba' | 'vez' | 'jezero'
 
 /** Odkud otázka je. Pořadí v poli = pořadí ve hře. */
 export const SCOPES = ['svet', 'cesko', 'kraj', 'obec', 'mapa'] as const
@@ -68,6 +68,7 @@ export interface DayView {
   place: PublicPlace
   questions: PublicQuestion[]
   answers: AnswerRecord[]
+  /** Světová strana, kterou Pepík dnes jde (viz shared/route.ts). První den null. */ heading: number | null
   /** Ochutnávka: kraj a obrys dominanty, jméno obce se neprozrazuje. */
   tomorrow: { region: RegionId; landmark: LandmarkId }
 }

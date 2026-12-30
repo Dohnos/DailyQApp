@@ -53,7 +53,7 @@ header.solid { background: var(--paper); border-bottom: 3px solid var(--ink); }
 .sheet h1 { font-size: 25px; }
 .meta { display: flex; justify-content: space-between; gap: 10px; margin: -18px -18px 14px; padding: 7px 18px; border-bottom: 3px solid var(--ink); background: var(--obec); font-size: 16px; }
 .hello { margin: 0 0 14px; font: 700 21px/1.25 var(--head); text-wrap: balance; } .home .hello { font-weight: 800; }
-.run { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px; font-weight: 600; } .run svg { color: var(--cesko); }
+.run { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px; font-weight: 600; } .run svg { color: var(--cesko); } .way svg { fill: currentColor; }
 
 /* smaltovaná směrovka: plocha, bílá linka, plocha */
 .go { --f: var(--cesko); --k: #fff; --p: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 38px 8px 24px; background: var(--f); color: #fff; font: 700 19px/1.15 "Signika Variable", sans-serif; clip-path: var(--p); transition: translate .15s; }
