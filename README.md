@@ -43,7 +43,11 @@ V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají
 
 ## Nasazení na Cloudflare
 
-Hra běží na https://ceskypepik.cz (zkušební adresa https://cesky-pepik.j-dohnos-3c4.workers.dev vede na totéž), účet a databáze jsou nastavené ve `wrangler.jsonc`. Nová verze:
+Hra běží na https://ceskypepik.cz (zkušební adresa https://cesky-pepik.j-dohnos-3c4.workers.dev vede na totéž), účet a databáze jsou nastavené ve `wrangler.jsonc`.
+
+**Nová verze se nasadí sama**, jakmile se změna dostane do větve `main` (Cloudflare → Workers & Pages → cesky-pepik → Settings → Builds). Sestavuje se příkazem `npm run build -- --mode api` a nasazuje `npx wrangler deploy`. Obsah databáze se takhle nemění, po nových obcích je potřeba spustit `npm run db:remote`.
+
+Ručně z počítače:
 
 ```sh
 npx wrangler whoami                  # musí to být účet, pod kterým hra běží
