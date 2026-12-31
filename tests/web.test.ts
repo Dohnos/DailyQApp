@@ -4,7 +4,7 @@ import pkg from '../package.json'
 import { PLACES } from '../shared/places.ts'
 import { FINISH_COINS, POINTS_PER_COIN, STREAK_CAP, STREAK_COINS } from '../shared/players.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
-import { INVITE, LINK, shareText } from '../src/lib/share.ts'
+import { ABOUT, INVITE, LINK, shareText } from '../src/lib/share.ts'
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), exists = (p: string) => existsSync(new URL(`../${p}`, import.meta.url))
 const ORIGIN = 'https://ceskypepik.cz', meta = (h: string, n: string) => new RegExp(`<meta (?:name|property)="${n}" content="([^"]*)"`).exec(h)?.[1] ?? ''
@@ -39,6 +39,16 @@ describe('vyhledávače', () => {
     const shown = [...h.slice(h.indexOf('Časté otázky</h2>')).matchAll(/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/g)].map((m) => [m[1], plain(m[2]!)])
     expect(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(shown)
   })
+
+  it('náhled odkazu nezačíná názvem webu, iPhone by ho z titulku vystřihl', () => {
+    for (const f of ['index.html', 'o-hre/index.html', 'osobni-udaje/index.html']) {
+      const h = read(f), t = meta(h, 'og:title')
+      expect(t.startsWith(meta(h, 'og:site_name')), f).toBe(false)
+      expect(t.length).toBeGreaterThan(20); expect(t.length).toBeLessThanOrEqual(60); expect(meta(h, 'og:description').length).toBeGreaterThan(40)
+    }
+  })
+
+  it('popis hry je stejný před spuštěním i po něm', () => { expect(read('index.html')).toContain(`<p>${ABOUT}</p>`) })
 
   it('sdílený text vede na hru', () => {
     expect(LINK).toBe(ORIGIN)

@@ -47,6 +47,8 @@ Hra běží na https://ceskypepik.cz (zkušební adresa https://cesky-pepik.j-do
 
 **Nová verze se nasadí sama**, jakmile se změna dostane do větve `main` (Cloudflare → Workers & Pages → cesky-pepik → Settings → Builds). Sestavuje se příkazem `npm run build -- --mode api` a nasazuje `npx wrangler deploy`. Obsah databáze se takhle nemění, po nových obcích je potřeba spustit `npm run db:remote`.
 
+Vyhledávačům jde změnu ohlásit otevřením adresy `https://search.seznam.cz/indexnow?url=https://ceskypepik.cz/&key=8d89955b40d9af10115249a87c5bf67d` (Seznam) nebo stejné adresy na `https://www.bing.com/indexnow` (Bing). Klíč je v souboru `public/8d89955b40d9af10115249a87c5bf67d.txt`, není tajný.
+
 Ručně z počítače:
 
 ```sh

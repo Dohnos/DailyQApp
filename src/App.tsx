@@ -10,7 +10,7 @@ import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } f
 import { play } from './lib/audio.ts'
 import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
 import { music } from './lib/music.ts'
-import { INVITE, share, shareText } from './lib/share.ts'
+import { ABOUT, INVITE, share, shareText } from './lib/share.ts'
 import logo from '../brand/logo/logo.svg'
 import { settings, store } from './lib/storage.ts'
 import { setPortraitSource, TIER_NAME } from './scene/badge.ts'
@@ -241,6 +241,12 @@ export function App() {
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
 
+  const about = (
+    <details><summary>Co je Český Pepík</summary>
+      <p className="note">{ABOUT}</p>
+      {!PREVIEW && <p className="version"><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Osobní údaje</a></p>}
+    </details>
+  )
   const tryout = PREVIEW && (
     <details><summary>Vyzkoušet jiný den</summary>
       <p className="note">Zkušební dny se nepočítají a neukládají.</p>
@@ -285,6 +291,7 @@ export function App() {
             <p className="hello">„Batoh mám sbalený. Kudy půjdu, to ti povím až o půlnoci!“</p>
             {!me.nick && <button className="go big" onClick={() => go('profil')}>Založit si účet</button>}
             {tryout}
+            {about}
           </section>
         )}
 
@@ -292,12 +299,13 @@ export function App() {
 
         {day && place && screen === 'domu' && (
           <section ref={sheet} className="sheet home">
-            <h1 className="sr">Vítá vás {place.name}</h1>
+            <h1 className="sr">Vítá vás {place.name}. Český Pepík, denní kvíz o Česku</h1>
             <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
               : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {tryout}
+            {about}
           </section>
         )}
 
