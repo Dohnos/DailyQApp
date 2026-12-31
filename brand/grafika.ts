@@ -15,6 +15,7 @@ import { FINISH, SKY, World, type Frame } from '../src/scene/World.ts'
 import { WEB } from '../video/scenar.ts'
 import { journey, TOWNS, walkTo, YEARS } from './cesta.ts'
 import './cesta.css'
+import { callToPlay } from './vyzva.ts'
 import logo from './logo/logo.svg?raw'
 
 /** Zadání od vyrob.ts: který obrázek a u denní sady která obec. */
@@ -93,7 +94,7 @@ const draw: Record<string, () => void> = {
   },
   'start-2'() { o.innerHTML = `${sign}<h1>Jednou dojdu i k tobě</h1><div class="write2">Odkud jsi? Napiš do komentáře</div>`; scene(0, SIGN, { x: 0, y: 118, w: W, h: 322 }, 'wave') },
   prispevek() { o.innerHTML = `${sign}${day()}${question(false)}<div class="write2">Napiš do komentáře A, nebo B</div>`; scene(FINISH, CASTLE, { x: 0, y: 70, w: W, h: 216 }, 'shrug') },
-  'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${go(WEB)}`; scene(0, SIGN, { x: 0, y: 178, w: W, h: 218 }, 'wave') },
+  'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${callToPlay(WEB, { snow: season === 'zima', head: true, arrow: true })}`; head(400); scene(0, SIGN, { x: 0, y: 168, w: W, h: 170 }, 'wave') },
   'story-vecer'() {
     o.innerHTML = `${sign}${question(true)}<div class="next"><canvas class="shadow"></canvas><p><small>Zítra jdeme dál</small><b>${next ? REGIONS[next.region] : ''}</b>Poznáš podle obrysu, kam?</p></div>${go(WEB)}`
     if (next) drawShadow(document.querySelector<HTMLCanvasElement>('.shadow')!, next.landmark)
@@ -110,9 +111,9 @@ const overlaps = () => {
   const r = [...o.children].map((e) => [e.className || e.tagName, e.getBoundingClientRect()] as const).filter(([, b]) => b.width), out: string[] = []
   r.forEach(([a, p], i) => r.slice(i + 1).forEach(([b, q]) => { if (a !== 'head' && b !== 'head' && p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom + 3 && q.top < p.bottom + 3) out.push(`${a} přes ${b}`) }))
   document.querySelectorAll('.say').forEach((e) => { const k = [...e.children].map((c) => c.getBoundingClientRect()), b = e.getBoundingClientRect(); if (k.some((c, i) => c.bottom > b.bottom - 4 || c.top < b.top + 4 || (k[i + 1] && c.bottom > k[i + 1]!.top))) out.push('text v tabuli') })
-  if (job.id === 'story-rano' && document.querySelector('.go')!.getBoundingClientRect().top - document.querySelector('.card')!.getBoundingClientRect().bottom < 95) out.push('místo na anketu')
+  if (job.id === 'story-rano' && document.querySelector('.deska')!.getBoundingClientRect().top - document.querySelector('.card')!.getBoundingClientRect().bottom < 95) out.push('místo na anketu')
   return out
 }
 /** Co přetéká z obrázku nebo ze svého rámečku. */
-const spill = () => [...document.querySelectorAll<HTMLElement>('#o *')].filter((e) => { const r = e.getBoundingClientRect(); return !e.closest('svg, .ring, .fan3, .head') && !e.classList.contains('mapa') && r.width > 0 && (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1 || (e instanceof HTMLElement && e.tagName !== 'CANVAS' && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline')) }).map((e) => e.className || e.tagName).concat(overlaps())
+const spill = () => [...document.querySelectorAll<HTMLElement>('#o *')].filter((e) => { const r = e.getBoundingClientRect(); return !e.closest('svg, .ring, .fan3, .head, .vyzva') && !e.classList.contains('mapa') && r.width > 0 && (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1 || (e instanceof HTMLElement && e.tagName !== 'CANVAS' && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline')) }).map((e) => e.className || e.tagName).concat(overlaps())
 Object.assign(window, { spill, ready: true })

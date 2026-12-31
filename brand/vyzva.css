@@ -1,0 +1,12 @@
+/* Výzva ke hře: naklopená červená cedule, na ní Pepík a pod ní žlutá cedulka s adresou. */
+.vyzva { left: 34px; right: 34px; height: 160px; } .vyzva > * { position: absolute; }
+.deska { inset: 8px 6px auto; display: flex; align-items: center; justify-content: center; height: 98px; border: 4px solid var(--ink); border-radius: 12px; background: var(--cesko); box-shadow: inset 0 0 0 5px var(--cesko), inset 0 0 0 8px #fff, 0 8px 0 #8d1715, 0 8px 0 4px var(--ink); rotate: -2deg; }
+#o .deska b { flex: none; padding-bottom: 6px; color: #fff; font: 800 60px/1 "Sansita Swashed Variable", var(--head); text-shadow: 0 4px 0 #8d1715; white-space: nowrap; }
+#o .shlavou .deska b { padding: 8px 0 4px 122px; font-size: 48px; }
+.deska .snih { position: absolute; left: -9px; top: -17px; width: calc(100% + 18px); height: 32px; overflow: visible; }
+#o .deska .head { position: absolute; left: 12px; bottom: 4px; width: 134px; height: 134px; clip-path: inset(0 0 0 0 round 0 0 0 5px); }
+.stuha { right: 40px; top: 104px; padding: 6px 20px 9px; border: 3.5px solid var(--ink); border-radius: 7px; background: var(--obec); font: 800 30px/1 var(--head); rotate: 1.5deg; } .vyzva:not(.tlacitko) .stuha { left: 50%; right: auto; translate: -50% 0; }
+/* tlačítko drží rovně a uprostřed, nálepka s odkazem pak leží přesně na něm */
+.tlacitko .deska { height: 92px; } .tlacitko .stuha { left: 86px; right: 86px; top: 128px; display: grid; place-items: center; height: 74px; padding: 0 0 4px; border-width: 4px; border-radius: 18px; box-shadow: 0 6px 0 #b98700, 0 6px 0 4px var(--ink); font-size: 36px; rotate: none; }
+.sipka { top: 111px; width: 84px; height: 84px; overflow: visible; } .vlevo { left: 3px; } .vpravo { right: 3px; scale: -1 1; }
+ .hvezdy { inset: 0; width: 100%; height: 100%; overflow: visible; }

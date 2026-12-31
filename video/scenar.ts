@@ -26,7 +26,7 @@ export function script(p: Place): Line[] {
     { scene: 'b', gap: 0.02, say: `nebo ${low1(b!)}?` },
     { scene: 'komentar', gap: 0.2, say: 'Napiš do komentáře áčko, nebo béčko!' },
     { scene: 'dalsi', gap: 0.45, say: 'Další otázky najdeš ve hře.', cap: 'Další otázky najdeš ve hře' },
-    { scene: 'ucet', gap: 0.35, say: 'Zaregistruj se, sbírej štítky a ukaž se v žebříčku.' },
+    { scene: 'ucet', gap: 0.35, say: 'Registruj se, sbírej štítky, oblékej Pepíka a umisťuj se v žebříčku!' },
     { scene: 'konec', gap: 0.4, say: 'Hraj s námi! Český Pepík, tečka, cé zet.' },
   ]
 }
@@ -100,7 +100,7 @@ ${ab.text}
 🅱️ ${ab.options[1]}
 Piš do komentářů 👇
 
-Další otázky najdeš ve hře. Zaregistruj se, sbírej štítky na hůl a ukaž se v žebříčku.
+Další otázky najdeš ve hře. Registruj se, sbírej štítky, oblékej Pepíka a umisťuj se v žebříčku.
 Hraj s námi 👉 ${WEB}
 
 #ceskypepik #${tag(p.name)} #${tag(REGIONS[p.region])} #cestujemepocesku #kviz #vylety

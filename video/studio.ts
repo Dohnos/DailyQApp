@@ -5,6 +5,7 @@ import '../src/styles.css'
 import './film.css'
 import type * as THREE from 'three'
 import type { Walk } from '../shared/route.ts'
+import type { Gear } from '../shared/shop.ts'
 import type { LandmarkId, Scope } from '../shared/types.ts'
 import { setPortraitSource } from '../src/scene/badge.ts'
 import type { Season } from '../src/scene/kit.ts'
@@ -40,15 +41,21 @@ export async function studio(place: { id: string; name: string; landmark: Landma
   const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place, {}, plan.walk), rig = world as unknown as Rig
   world.sleep(true)
   setPortraitSource((l, bare) => world.portrait(l, bare))
-  const move = rig.pepik.update.bind(rig.pepik), render = rig.renderer.render.bind(rig.renderer), skip = () => {}
+  const render = rig.renderer.render.bind(rig.renderer), skip = () => {}
   let voice = 0, mouth = 0, next = 0, done = 0
-  rig.pepik.update = (dt) => { move(dt); mouth += (voice - mouth) * 0.6; rig.pepik.mouth.scale.set(1.15 + mouth * 0.25, 1 + mouth * 1.05, 1.1); rig.pepik.head.rotation.x -= mouth * 0.05 }
+  /** Převlečený Pepík je nová postavička, mluvit se musí naučit znovu. */
+  const talk = () => {
+    const p = rig.pepik, move = p.update.bind(p)
+    p.update = (dt) => { move(dt); mouth += (voice - mouth) * 0.6; p.mouth.scale.set(1.15 + mouth * 0.25, 1 + mouth * 1.05, 1.1); p.head.rotation.x -= mouth * 0.05 }
+  }
+  talk()
   const stand = (stop: number) => { void world.goTo(stop, false); rig.arrived = undefined }
   return {
     world, stand,
     view: (x: number, y: number, w: number, h: number, frame: Frame, snap = false, lean = 0.45) => { world.view(x, y, w, h, lean); rig.frame = frame; if (snap) rig.first = true },
     walk: (from: number, to: number) => { stand(from); rig.turn = 1.2 * plan.walk.side; void world.goTo(to) },
     mood: (m: Mood) => world.mood(m),
+    dress: (gear: Gear, then: Mood) => { world.dress(gear); talk(); world.mood(then) },
     /** Spustí film: události v čase, místa střihu, konec hlavičky a kreslení karet. */
     roll(events: [number, () => void][], cuts: number[], end: number, draw: (t: number) => void, sizes: string[]) {
       events.sort((a, b) => a[0] - b[0])
