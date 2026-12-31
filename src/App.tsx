@@ -249,7 +249,6 @@ export function App() {
   const about = (
     <details onToggle={unroll}><summary>Co je Český Pepík</summary>
       <p className="note">{ABOUT}</p>
-      {!PREVIEW && <p className="version"><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Osobní údaje</a></p>}
     </details>
   )
   const tryout = PREVIEW && (
@@ -296,8 +295,6 @@ export function App() {
             <p className="hello">„Batoh mám sbalený. Kudy půjdu, to ti povím až o půlnoci!“</p>
             {!me.nick && <button className="go big" onClick={() => go('profil')}>Založit si účet</button>}
             {tryout}
-            {onHome}
-            {about}
           </section>
         )}
 
@@ -311,8 +308,6 @@ export function App() {
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
               : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {tryout}
-            {onHome}
-            {about}
           </section>
         )}
 
@@ -368,6 +363,7 @@ export function App() {
         <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
         <button className="quiet invite" onClick={() => void invite()}><ShareIcon />{invited || 'Poslat hru dál'}</button>
         {onHome}
+        {about}
         <p className="version">{!PREVIEW && <><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Provozovatel a osobní údaje</a></>}<span>Verze {__VERSION__}</span></p>
       </dialog>
       <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">

@@ -5,6 +5,8 @@ import type { RegionId } from '../../shared/types.ts'
 import { Refused, type Backend } from '../lib/backend.ts'
 import type { Season } from '../scene/kit.ts'
 import { Badge, czDate } from './Collection.tsx'
+import { offerInstall } from '../lib/install.ts'
+import { Install } from './Install.tsx'
 import { Journey } from './Journey.tsx'
 import { Stage } from './Picture.tsx'
 
@@ -27,7 +29,7 @@ export function AuthForm({ backend, onDone }: { backend: Backend; onDone: (me: M
   return (
     <form className="auth" onSubmit={(e) => void send(e)} noValidate>
       <div className="switch" role="group" aria-label="Účet"><button type="button" aria-pressed={mode === 'novy'} onClick={() => { setMode('novy'); setError('') }}>Nový účet</button><button type="button" aria-pressed={mode === 'znam'} onClick={() => { setMode('znam'); setError('') }}>Přihlásit se</button></div>
-      <label htmlFor="prezdivka">Přezdívka</label><input id="prezdivka" name="username" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} autoComplete="username" autoCapitalize="words" spellCheck={false} />
+      <label htmlFor="prezdivka">Přezdívka</label><input id="prezdivka" name="username" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} enterKeyHint="next" autoComplete="username" autoCapitalize="words" spellCheck={false} />
       <label htmlFor="heslo">Heslo</label>
       <span className="secret"><input id="heslo" name="password" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} maxLength={100} autoComplete={mode === 'novy' ? 'new-password' : 'current-password'} /><button type="button" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Skrýt' : 'Ukázat'}</button></span>
       {mode === 'novy' && <><label htmlFor="kraj">Za který kraj hraješ</label><RegionSelect id="kraj" value={home} onChange={setHome} /></>}
@@ -58,8 +60,8 @@ export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backe
   const act = async (f: () => Promise<Me>) => { setError(''); try { onMe(await f()); setLeaving(false); setPassword('') } catch (e) { setError(said(e)) } }
 
   if (!who) return (
-    <div className="page profile"><div className="window"><Stage gear={me.gear} season={season} /></div>
-      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem se dostaneš do tabulky a hraješ za svůj kraj. Co už máš jako host, si vezmeš s sebou.</p><AuthForm backend={backend} onDone={onMe} /><h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
+    <div className="page profile guest"><div className="window"><Stage gear={me.gear} season={season} /></div>
+      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem budeš v žebříčku a hraješ za svůj kraj. Štítky a groše ti zůstanou.</p><AuthForm backend={backend} onDone={onMe} />{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (
