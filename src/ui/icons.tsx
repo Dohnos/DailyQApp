@@ -18,6 +18,10 @@ export const BackIcon = () => <I><path d="M22 10v4H11v5L2 12l9-7v5z" /></I>
 export const CheckIcon = () => <I><path d="m5 12.500 4.500 4.500L19 7" {...line} strokeWidth="3.600" /></I>
 export const CrossIcon = () => <I><path d="m7 7 10 10M17 7 7 17" {...line} strokeWidth="3.600" /></I>
 export const ShareIcon = () => <I><path d="M2 4h20v16H2zm2.500 2.500 7.500 6 7.500-6z" fillRule="evenodd" /></I>
+/** Sdílení, jak ho kreslí iPhone. */
+export const SendIcon = () => <I><path d="M12 15V2.800M7.500 7 12 2.500 16.500 7M8 10.500H5v11h14v-11h-3" {...line} strokeWidth="2.200" /></I>
+export const AddIcon = () => <I><path d="M3.500 3.500h17v17h-17zM12 7.500v9M7.500 12h9" {...line} strokeWidth="2.200" /></I>
+export const DotsIcon = () => <I><path d="M10 3h4v4h-4zM10 10h4v4h-4zM10 17h4v4h-4z" /></I>
 export const BulbIcon = () => <I size={22}><path d="M12 1.500a7 7 0 0 0-4 12.800V17h8v-2.700a7 7 0 0 0-4-12.800zM8.500 18.500h7V20l-1.500 2h-4l-1.500-2z" /></I>
 export const FlameIcon = () => <I size={20}><path d="M12.500 1c.8 4 5.900 6.200 5.900 12.200A6.600 6.600 0 0 1 12 20a6.600 6.600 0 0 1-6.400-6.800c0-2.700 1.300-4.500 2.500-5.700.2 1.700.9 2.700 1.900 3.100C9.700 6.900 10.400 3.300 12.500 1zM3 21h18v2H3z" /></I>
 /** Střelka kompasu, sever je nahoře. */

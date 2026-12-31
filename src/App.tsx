@@ -10,6 +10,7 @@ import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } f
 import { play } from './lib/audio.ts'
 import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
 import { music } from './lib/music.ts'
+import { offerInstall } from './lib/install.ts'
 import { ABOUT, INVITE, share, shareText } from './lib/share.ts'
 import logo from '../brand/logo/logo.svg'
 import { settings, store } from './lib/storage.ts'
@@ -24,6 +25,7 @@ import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIc
 import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
 import { coinsWord, ShopPage } from './ui/Shop.tsx'
+import { Install } from './ui/Install.tsx'
 import { Rules, Welcome } from './ui/Welcome.tsx'
 
 type Screen = 'domu' | 'hra' | 'vysledek' | 'hul' | 'zebricek' | 'obchod' | 'profil'
@@ -31,6 +33,8 @@ const TABS = [['domu', 'Cesta', PathIcon], ['hul', 'Hůl', StickIcon], ['zebrice
 const PREVIEW = import.meta.env.VITE_PREVIEW === '1'
 const real = createBackend()
 const history_ = window.history
+/** Rozbalený text se posune do záběru, karta na telefonu je nízká. */
+const unroll = (e: { currentTarget: HTMLDetailsElement }) => { if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' }) }
 const SEASONS: [Season, string][] = [['zima', 'Zima'], ['jaro', 'Jaro'], ['leto', 'Léto'], ['podzim', 'Podzim']]
 const HOST: Me = { nick: null, home: null, since: START_DATE, gear: {}, owned: [], coins: 0, streak: 0 }
 
@@ -241,8 +245,9 @@ export function App() {
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
 
+  const onHome = offerInstall && <details onToggle={unroll}><summary>Dej si hru na plochu</summary><Install /></details>
   const about = (
-    <details><summary>Co je Český Pepík</summary>
+    <details onToggle={unroll}><summary>Co je Český Pepík</summary>
       <p className="note">{ABOUT}</p>
       {!PREVIEW && <p className="version"><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Osobní údaje</a></p>}
     </details>
@@ -291,6 +296,7 @@ export function App() {
             <p className="hello">„Batoh mám sbalený. Kudy půjdu, to ti povím až o půlnoci!“</p>
             {!me.nick && <button className="go big" onClick={() => go('profil')}>Založit si účet</button>}
             {tryout}
+            {onHome}
             {about}
           </section>
         )}
@@ -305,6 +311,7 @@ export function App() {
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
               : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {tryout}
+            {onHome}
             {about}
           </section>
         )}
@@ -360,6 +367,7 @@ export function App() {
         <CoinRules />
         <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
         <button className="quiet invite" onClick={() => void invite()}><ShareIcon />{invited || 'Poslat hru dál'}</button>
+        {onHome}
         <p className="version">{!PREVIEW && <><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Provozovatel a osobní údaje</a></>}<span>Verze {__VERSION__}</span></p>
       </dialog>
       <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">

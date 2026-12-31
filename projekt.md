@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.4.5 |
+| **Aktuální verze** | 0.5.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -58,6 +58,14 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.5.0 (31. 12. 2026)
+
+**Hra jako aplikace**
+- Průvodce má na telefonu nový krok „Dej si mě na plochu“ s postupem pro iPhone a Android
+- Na Androidu stačí jedno tlačítko, když ho prohlížeč nabídne
+- V prohlížeči uvnitř Instagramu hra poradí, že je potřeba ji nejdřív otevřít v Safari nebo Chromu
+- Stejný postup je na úvodní obrazovce, v nápovědě a v častých otázkách. Kdo už hru na ploše má, návod nevidí.
 
 ### 0.4.5 (31. 12. 2026)
 
