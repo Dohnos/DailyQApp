@@ -37,17 +37,23 @@
   ]
 }
 </script>
+<link rel="preload" href="./node_modules/@fontsource/sansita/files/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./node_modules/@fontsource/sansita/files/sansita-latin-ext-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./node_modules/@fontsource-variable/signika/files/signika-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./node_modules/@fontsource-variable/signika/files/signika-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = 'js'</script>
 </head>
 <body>
 <div id="app">
-<main><section class="sheet home">
-<p><img src="./brand/logo/logo.svg" alt="Český Pepík" width="246" height="60"></p>
+<!-- Než se hra spustí, je vidět jen logo na svém místě. Text je pro vyhledávače a pro prohlížeče bez JavaScriptu, viz .uvod ve stylech. -->
+<header><a class="brand" href="/"><img src="./brand/logo/logo.svg" alt="Český Pepík" width="168" height="41"></a></header>
+<main><section class="sheet home uvod">
 <h1>Český Pepík, denní kvíz o Česku</h1>
 <p>Denní kvíz o Česku i o světě, zdarma a bez stahování. Pepík se každý den probudí v jiné české obci a ty mu pomůžeš s pěti otázkami. Na konci zapíchneš hůl do mapy a dostaneš turistický štítek.</p>
 <p><a href="/o-hre/">Jak se hraje a časté otázky</a> · <a href="/osobni-udaje/">Provozovatel a osobní údaje</a></p>
+<noscript><p><b>Hra potřebuje zapnutý JavaScript.</b></p></noscript>
 </section></main>
 </div>
-<noscript>Hra potřebuje zapnutý JavaScript.</noscript>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

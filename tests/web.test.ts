@@ -50,6 +50,11 @@ describe('vyhledávače', () => {
 
   it('popis hry je stejný před spuštěním i po něm', () => { expect(read('index.html')).toContain(`<p>${ABOUT}</p>`) })
 
+  it('popis pro vyhledávače při načítání hry neproblikne', () => {
+    expect(read('index.html')).toMatch(/<script>document\.documentElement\.className = 'js'<\/script>\s*<\/head>/)
+    expect(read('index.html')).toContain('class="sheet home uvod"'); expect(read('src/styles.css')).toContain('.js .uvod { display: none; }')
+  })
+
   it('sdílený text vede na hru', () => {
     expect(LINK).toBe(ORIGIN)
     for (const t of [INVITE, shareText(1, 'Krásná', [100, 0, 50, 80, 70], 12)]) expect(t.endsWith(LINK)).toBe(true)
