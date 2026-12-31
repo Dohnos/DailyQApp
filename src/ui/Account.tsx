@@ -61,7 +61,7 @@ export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backe
 
   if (!who) return (
     <div className="page profile guest"><div className="window"><Stage gear={me.gear} season={season} /></div>
-      <section><h1>Kdo jde s Pepíkem?</h1><p className="lead">S účtem budeš v žebříčku a hraješ za svůj kraj. Štítky a groše ti zůstanou.</p><AuthForm backend={backend} onDone={onMe} />{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
+      <section><h1>Kdo jde s Pepíkem?</h1><AuthForm backend={backend} onDone={onMe} /><p className="note">S účtem budeš v žebříčku a hraješ za svůj kraj. Štítky a groše ti zůstanou.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (
