@@ -1,4 +1,4 @@
-// Vyrobí video na Instagram pro jednu obec: npm run video -- hrensko
+// Vyrobí video na Instagram pro jednu obec: npm run video -- krasna
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

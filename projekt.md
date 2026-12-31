@@ -8,11 +8,33 @@
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
 | **První den cesty** | 1. 1. 2027 od půlnoci (`START_DATE` v `shared/calendar.ts`) |
-| **Obsah** | 15 obcí, z každého kraje aspoň jedna, 75 otázek. Pak cesta začne znovu. |
+| **Obsah** | 10 obcí Karlovarského kraje, 50 otázek. Pak cesta začne znovu, dokud nepřibudou další. |
 | **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
 | **Kde jsou data** | zatím jen v prohlížeči hráče, server je připravený |
 
 Jak projekt spustit a kde co je, popisuje `README.md`. Vzhled a hlas značky popisuje `brand/manual.pdf`.
+
+## Plán cesty
+
+Pepík projde **všechny obce v Česku**, jednu za druhou, každý den jednu. Obcí je 6 258, cesta potrvá zhruba 17 let.
+
+- Začíná v nejzápadnější obci **Krásná** a končí v **Bukovci**, kde je nejvýchodnější bod republiky.
+- Další obec je vždy nejbližší vhodná neprojitá. Žádná se nepřeskočí a žádná se neopakuje.
+- Kraj opustí, až když má všechny jeho obce.
+- Pořadí krajů: Karlovarský, Plzeňský, Jihočeský, Středočeský s Prahou, Ústecký, Liberecký, Královéhradecký, Pardubický, Vysočina, Jihomoravský, Zlínský, Olomoucký, Moravskoslezský.
+
+| Den | Obec | Kraj |
+|---|---|---|
+| 1. 1. 2027 | Krásná | Karlovarský |
+| 2. 1. 2027 | Hranice | Karlovarský |
+| 3. 1. 2027 | Podhradí | Karlovarský |
+| 4. 1. 2027 | Aš | Karlovarský |
+| 5. 1. 2027 | Hazlov | Karlovarský |
+| 6. 1. 2027 | Libá | Karlovarský |
+| 7. 1. 2027 | Poustka | Karlovarský |
+| 8. 1. 2027 | Vojtanov | Karlovarský |
+| 9. 1. 2027 | Plesná | Karlovarský |
+| 10. 1. 2027 | Skalná | Karlovarský |
 
 ## Jak se číslují verze
 
@@ -70,7 +92,7 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 - [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
 - [ ] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
 - [ ] Prověřit, že názvu „Český Pepík“ nebrání cizí ochranná známka a že vzhled pásových značek nevadí Klubu českých turistů
-- [ ] Přidat další obce, ať se cesta po 15 dnech neopakuje
+- [ ] Přidat další obce podle plánu cesty, ať se 11. 1. 2027 nezačne znovu od Krásné
 
 ## Nápady na později
 

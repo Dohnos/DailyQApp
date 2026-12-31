@@ -5,6 +5,7 @@ export type RegionId =
 export type LandmarkId =
   | 'rondel' | 'cukr' | 'zirafa' | 'kun' | 'tezni' | 'brana' | 'sklo'
   | 'zamek' | 'orloj' | 'hrad' | 'syr' | 'mrakodrap' | 'truba' | 'vez' | 'jezero'
+  | 'meznik' | 'konik' | 'skalnivez' | 'rozhledna' | 'krystal' | 'vezzamku' | 'hradmost' | 'vlak' | 'pramen' | 'hradmic'
 
 /** Odkud otázka je. Pořadí v poli = pořadí ve hře. */
 export const SCOPES = ['svet', 'cesko', 'kraj', 'obec', 'mapa'] as const

@@ -37,7 +37,7 @@ npm run build    # výsledek v dist/
 - `src/lib/backend.ts` – rozhraní `Backend`. Teď se používá `LocalBackend` (localStorage), připravený je `ApiBackend`.
 - `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
 
-Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **15 míst, z každého kraje aspoň jedno**. `npm test` hlídá, že obec leží ve svém kraji, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
+Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **10 obcí Karlovarského kraje**, plán celé cesty je v `projekt.md`. `npm test` hlídá, že obec leží ve svém kraji, obce se neopakují, sousední dny jsou od sebe nejvýš 25 km, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
 
 V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají vyčíst. V režimu API je server posílá až po odpovědi a body počítá sám.
 
@@ -70,8 +70,8 @@ Hranice krajů a souřadnice obcí © přispěvatelé [OpenStreetMap](https://ww
 ```
 npm run video                    # dnešní obec
 npm run video -- zitra           # zítřejší obec
-npm run video -- hrensko         # konkrétní obec (id nebo název)
-npm run video -- hrensko --snimek 0.85   # jen přehled scén v jednom obrázku
+npm run video -- krasna          # konkrétní obec (id nebo název)
+npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 ```
 
 Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
@@ -84,7 +84,7 @@ Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Tr
 
 ```
 npm run grafika                  # loga, ikony, bannery, příspěvky a manuál
-npm run grafika -- hrensko       # denní sada pro obec do brand/hotovo/ (také: dnes, zitra)
+npm run grafika -- krasna        # denní sada pro obec do brand/hotovo/ (také: dnes, zitra)
 npm run grafika -- manual        # jen manuál
 ```
 

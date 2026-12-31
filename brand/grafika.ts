@@ -85,7 +85,7 @@ const draw: Record<string, () => void> = {
   prispevek() { o.innerHTML = `${sign}${day()}${question(false)}<div class="write2">Napiš do komentáře A, nebo B</div>`; scene(FINISH, CASTLE, { x: 0, y: 70, w: W, h: 216 }, 'shrug') },
   'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${go(WEB)}`; scene(0, SIGN, { x: 0, y: 178, w: W, h: 218 }, 'wave') },
   'story-vecer'() {
-    o.innerHTML = `${sign}${question(true)}<div class="next"><canvas class="shadow"></canvas><p><small>Zítra jedeme jinam</small><b>${next ? REGIONS[next.region] : ''}</b>Poznáš podle obrysu, kam?</p></div>${go(WEB)}`
+    o.innerHTML = `${sign}${question(true)}<div class="next"><canvas class="shadow"></canvas><p><small>Zítra jdeme dál</small><b>${next ? REGIONS[next.region] : ''}</b>Poznáš podle obrysu, kam?</p></div>${go(WEB)}`
     if (next) drawShadow(document.querySelector<HTMLCanvasElement>('.shadow')!, next.landmark)
     // obrys kreslí stejné plátno, proto až po něm scéna
     scene(FINISH, CASTLE, { x: 0, y: 160, w: W, h: 146 }, 'wave')

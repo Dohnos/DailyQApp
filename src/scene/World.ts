@@ -234,13 +234,13 @@ export class World {
       if (z > -8.5 && Math.abs(x - (STEP * FINISH + 0.1) * BASE) < 5.4 + d) return false
       return !(z > -4.6 && th > -0.08 && th < 0.26)
     }
-    const homes = ['orloj', 'mrakodrap', 'vez'].includes(landmark) ? 26 : 15
+    const homes = ['orloj', 'mrakodrap', 'vez', 'rozhledna'].includes(landmark) ? 26 : 15
     for (let i = 0; i < homes; i++) {
       const th = -0.75 + r() * 3.9, z = -4.4 - r() * 8
       if (free(th, z, 1)) put(house(s, WALLS[Math.floor(r() * WALLS.length)]!, r() > 0.4 ? 0xb5452f : 0x8a4a3a), th, z, (r() - 0.5) * 0.9)
     }
     put(church(s), 0.62, -8.5, -0.3)
-    const woods = ['sklo', 'brana', 'tezni', 'truba'].includes(landmark) ? 0.8 : 0.35
+    const woods = ['sklo', 'brana', 'tezni', 'truba', 'meznik', 'skalnivez'].includes(landmark) ? 0.8 : 0.35
     for (let i = 0; i < 130; i++) {
       const th = -0.9 + r() * 4.2, z = i % 5 ? -5 - r() * 12 : -2.9 - r() * 1.5
       if (free(th, z, 0)) put(r() < woods ? pine(s, 0.8 + r() * 0.6) : tree(s, r, 0.8 + r() * 0.5), th, z)

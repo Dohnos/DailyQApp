@@ -67,7 +67,7 @@ function StartCountdown({ onZero }: { onZero: () => void }) {
 function Ticket({ day, onZero }: { day: DayView; onZero: () => void }) {
   return (
     <div className="ticket"><Shadow landmark={day.tomorrow.landmark} />
-      <div><small>Zítra jedeme jinam</small><b>{REGIONS[day.tomorrow.region]}</b><p>Poznáš podle obrysu, kam?</p></div>
+      <div><small>Zítra jdeme dál</small><b>{REGIONS[day.tomorrow.region]}</b><p>Poznáš podle obrysu, kam?</p></div>
       <p className="when">Odjezd v 6:00, <b>za <Countdown onZero={onZero} /></b></p>
     </div>
   )

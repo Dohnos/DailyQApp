@@ -13,7 +13,7 @@ describe('scénář videa', () => {
   it('popisek neprozradí správnou odpověď a má adresu hry', () => {
     const c = caption(PLACES[0]!)
     expect(c).toContain(WEB)
-    expect(c).toContain('#kyjovice')
+    expect(c).toContain('#krasna')
     expect(c).not.toContain(PLACES[0]!.questions[0].explain)
   })
 })

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PLACES } from '../shared/places.ts'
-import { REGIONS } from '../shared/regions.ts'
-import { allQuestions, grade, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
+import { allQuestions, grade, kmBetween, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
 import regions from '../shared/regions.geo.json'
 
 const inside = ([x, y]: [number, number], ring: number[][]) => {
@@ -14,9 +13,14 @@ const inside = ([x, y]: [number, number], ring: number[][]) => {
 }
 
 describe('obsah', () => {
-  it('první kolo projde všech 14 krajů a místa se neopakují', () => {
-    expect(new Set(PLACES.map((p) => p.region)).size).toBe(Object.keys(REGIONS).length)
+  it('obce ani otázky se neopakují', () => {
     expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length)
+    expect(new Set(PLACES.map((p) => `${p.lat},${p.lon}`)).size).toBe(PLACES.length)
+    expect(new Set(PLACES.flatMap((p) => p.questions.map((q) => q.text))).size).toBe(PLACES.length * 4)
+  })
+
+  it('Pepík jde pěšky: sousední dny jsou od sebe nejvýš 25 km', () => {
+    PLACES.slice(1).forEach((p, i) => expect(kmBetween(PLACES[i]!.lat, PLACES[i]!.lon, p.lat, p.lon), `${PLACES[i]!.name} – ${p.name}`).toBeLessThanOrEqual(25))
   })
 
   it.each(PLACES.map((p) => [p.name, p] as const))('%s má správnou stavbu a řešení', (_, p) => {

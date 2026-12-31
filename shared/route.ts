@@ -20,6 +20,6 @@ export const STRAIGHT: Walk = { side: 1, tilt: 0, seed: 0 }
 /** Na mapě je východ vpravo a sever nahoře, tedy dál od nás. Liché a sudé dny se liší, i když jde Pepík dvakrát stejným směrem. */
 export function walkOf(to: number | null, day: number): Walk {
   const a = ((to ?? 2) * Math.PI) / 4, x = Math.sin(a), odd = day % 2 ? 1 : -1
-  return { side: Math.abs(x) < 0.01 ? odd : x > 0 ? 1 : -1, tilt: Math.max(-1, Math.min(1, Math.cos(a) * 0.75 + odd * 0.25)), seed: day }
+  return { side: Math.abs(x) < 0.01 ? odd : x > 0 ? 1 : -1, tilt: Math.max(-1, Math.min(1, Math.cos(a) + odd * 0.25)), seed: day }
 }
 export const walkOn = (date: string, places: readonly Spot[]) => walkOf(headingOn(date, places), dayNumber(date))

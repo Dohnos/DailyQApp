@@ -8,8 +8,8 @@ const days = Array.from({ length: PLACES.length * 2 }, (_, i) => addDays(START_D
 
 describe('směr cesty', () => {
   it('odpovídá skutečné mapě', () => {
-    expect(WINDS[heading(spot('kyjovice'), spot('hrensko'))]).toBe('severozápad')
-    expect(WINDS[heading(spot('praha'), spot('jachymov'))]).toBe('západ')
+    expect(WINDS[heading(spot('krasna'), spot('hranice'))]).toBe('sever')
+    expect(WINDS[heading(spot('as'), spot('hazlov'))]).toBe('jihovýchod')
     expect(WINDS[heading({ lat: 50, lon: 15 }, { lat: 51, lon: 15 })]).toBe('sever')
     expect(WINDS[heading({ lat: 50, lon: 15 }, { lat: 49, lon: 15 })]).toBe('jih')
   })

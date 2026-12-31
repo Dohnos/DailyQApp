@@ -1,4 +1,4 @@
-// Vyrobí grafiku značky. Bez zadání celou stálou sadu, s obcí denní sadu: npm run grafika -- hrensko
+// Vyrobí grafiku značky. Bez zadání celou stálou sadu, s obcí denní sadu: npm run grafika -- krasna
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
