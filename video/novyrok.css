@@ -1,0 +1,4 @@
+/* Novoroční ráno: velký letopočet nad Pepíkem, zbytek je ve film.css a start.css. */
+.rok27 { inset: 186px 20px auto; display: grid; justify-items: center; } .rok27 i { padding: 6px 18px 9px; border: 3.5px solid var(--ink); border-radius: 5px; background: #fff; font: 800 34px/1 var(--head); }
+#o .rok27 b { margin-top: -4px; color: var(--cesko); font-size: 200px; line-height: 1; -webkit-text-stroke: 16px #fff; paint-order: stroke fill; filter: drop-shadow(0 0 1.5px var(--ink)) drop-shadow(0 0 1.5px var(--ink)); }
+body > .ground { top: 540px; }

@@ -3,7 +3,7 @@ import { REGIONS } from '../shared/regions.ts'
 
 export const WEB = 'ceskypepik.cz'
 export type Scene = 'hadej' | 'cedule' | 'cesta' | 'otazka' | 'a' | 'b' | 'komentar' | 'dalsi' | 'ucet' | 'konec'
-  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'odpocet' | 'rok'
+  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'rok'
 /** Co Pepík říká (say) a co je u toho v titulku (cap). gap = ticho před větou v sekundách. */
 export interface Line { scene: Scene; say: string; cap?: string; gap: number }
 
@@ -71,22 +71,22 @@ export const STORY_NOTE = `Story na představení hry
 3. Ulož story do výběru „Jak hrát“, ať ji najdou i noví sledující.
 `
 
-/** Silvestrovské reels ke startu, bez odpočtu, aby platilo kdykoliv: npm run video -- silvestr */
+/** Novoroční reels, první den cesty: npm run video -- novyrok */
 export const newYear = (): Line[] => [
-  { scene: 'odpocet', gap: 0.2, say: 'Startujeme prvního ledna, hned po půlnoci!' },
-  { scene: 'rok', gap: 0.3, say: 'Ať žije rok dva tisíce dvacet sedm!' },
-  { scene: 'denne', gap: 0.35, say: 'Každý den jiná obec a pět otázek.', cap: 'Každý den jiná obec a 5 otázek' },
-  { scene: 'konec', gap: 0.35, say: 'Hraj s námi! Odkaz je v profilu a v popisku.' },
+  { scene: 'rok', gap: 0.2, say: 'Šťastný nový rok!' },
+  { scene: 'cedule', gap: 0.35, say: 'Cesta začala! Jsem v Krásné, úplně na západě Česka.', cap: 'Cesta začala! Jsem v Krásné.' },
+  { scene: 'otazky', gap: 0.35, say: 'Mám tu pro tebe pět otázek.', cap: '' },
+  { scene: 'konec', gap: 0.8, say: 'Hraj s námi! Odkaz je v profilu.' },
 ]
-export const NEW_YEAR_CAPTION = `Nový rok, nová cesta! 🎆
+export const NEW_YEAR_CAPTION = `Šťastný nový rok! Pepík právě vyrazil. 🥾
 
-Pepík vyráží 1. 1. 2027 hned po půlnoci a jde pěšky přes celé Česko. Každý den jiná obec, 5 otázek a štítek na hůl.
+První zastávka je Krásná, nejzápadnější obec Česka. Čeká tě 5 otázek a první štítek na hůl.
 
-Hraj s námi 👉 ${WEB} (odkaz je i v profilu)
+Hraj zdarma na ${WEB}, odkaz je v profilu 👆
 
-Šťastný nový rok! 🥂 S kým půjdeš? Označ ho 👇
+Kolik bodů dáš? Napiš do komentářů 👇
 
-#ceskypepik #silvestr #novyrok #novyrok2027 #kviz #cestujemepocesku
+#ceskypepik #novyrok2027 #krasna #kviz #cestujemepocesku
 `
 
 const tag = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')

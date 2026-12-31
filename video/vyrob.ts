@@ -23,7 +23,7 @@ const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = 
 const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
 const voice = option('hlas', 5), speed = option('tempo', 1.08), onlyAt = option('snimek', -1), wish = args.join(' ')
 /** Filmy, které nejsou k jedné obci. */
-const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, silvestr: { title: 'Silvestrovské reels', lines: newYear, text: NEW_YEAR_CAPTION } }
+const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION } }
 const special = wish in EXTRA ? EXTRA[wish as keyof typeof EXTRA] : undefined
 
 const today = gameDate()
@@ -92,11 +92,9 @@ const hit = (at: number, hz: number, sec: number, vol: number) => { for (let i =
 const at = (s: Scene) => said.find((l) => l.scene === s)!.from
 if (special) {
   if (wish === 'start') hit(at('pocet') + 1.6, 988, 0.4, 0.12)
-  if (wish === 'silvestr') [523, 659, 784, 1047].forEach((hz, k) => hit(at('rok') + k * 0.09, hz, 0.6, 0.09))
-  else {
-    [0, 1, 2, 3, 4].forEach((k) => hit(at('otazky') + k * 0.3, 520 + k * 70, 0.12, 0.1))
-    ;[0, 1, 2].forEach((k) => hit(at('stitek') + k * 0.35, 784 + k * 200, 0.3, 0.09))
-  }
+  if (wish === 'novyrok') [523, 659, 784, 1047].forEach((hz, k) => hit(at('rok') + k * 0.09, hz, 0.6, 0.09))
+  ;[0, 1, 2, 3, 4].forEach((k) => hit(at('otazky') + k * 0.3, 520 + k * 70, 0.12, 0.1))
+  if (wish !== 'novyrok') [0, 1, 2].forEach((k) => hit(at('stitek') + k * 0.35, 784 + k * 200, 0.3, 0.09))
 } else {
   hit(at('a') - 0.05, 520, 0.12, 0.13); hit(at('b') - 0.05, 660, 0.12, 0.13); hit(at('komentar') - 0.05, 780, 0.14, 0.12)
   ;[0, 1, 2, 3].forEach((k) => hit(at('dalsi') + k * 0.3, 520 + k * 90, 0.12, 0.1))

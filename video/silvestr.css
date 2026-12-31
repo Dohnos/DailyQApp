@@ -1,7 +1,0 @@
-/* Noc: obloha je tmavá, svět o něco tmavší a za kopci létá ohňostroj. */
-#ohne { position: fixed; inset: 0; width: 100%; height: 100%; } body::after { content: ""; position: fixed; inset: 0; z-index: 4; background: #a9b9ee; mix-blend-mode: multiply; }
-#o .za { inset: 180px 50px auto; padding: 8px 14px 12px; } #o .za i { font-size: 32px; line-height: 1.15; } #o .za b { font-size: 84px; }
-.rok27 { inset: 180px 20px auto; display: grid; justify-items: center; } .rok27 i { padding: 6px 18px 9px; border: 3.5px solid var(--ink); border-radius: 5px; background: #fff; font: 800 31px/1 var(--head); }
-#o .rok27 b { margin-top: -4px; color: #ffd23c; font-size: 208px; line-height: 1; -webkit-text-stroke: 14px var(--ink); paint-order: stroke fill; }
-#o > .logo { color: #fff; -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; } #o > .logo span { color: #ff5a4e; }
-#o > .go.web { font-size: 36px; }

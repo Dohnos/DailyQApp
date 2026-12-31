@@ -21,7 +21,7 @@ describe('scénář videa', () => {
     expect(story().at(-1)!.scene).toBe('konec')
     expect(STORY_NOTE).toContain(WEB)
   })
-  it('silvestrovské reels má krátké titulky a v popisku adresu', () => {
+  it('novoroční reels má krátké titulky a v popisku adresu', () => {
     for (const l of newYear()) expect((l.cap ?? '').length).toBeLessThanOrEqual(75)
     expect(NEW_YEAR_CAPTION).toContain(WEB)
   })
