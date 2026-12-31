@@ -85,9 +85,11 @@ try {
         ...WEBSITE.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(PUBLIC, `${f.id}.jpg`))),
         ...readdirSync(LOGO).filter((n) => n.endsWith('.svg')).map((n) => async () => { await raster(svg(n.slice(0, -4)), n.startsWith('znacka') ? 1024 : n.includes('vysku') ? 1200 : 2000, join(PNG, n.replace('.svg', '.png'))) }),
       ])
-      writeFileSync(join(PUBLIC, 'favicon.svg'), svg('znacka-mala'))
+      // stránky odkazují na pepik*, favicon.* a apple-touch-icon jsou pro ty, kdo si je berou bez odkazu; při změně loga soubory přejmenuj, prohlížeče si staré pamatují
+      for (const n of ['favicon', 'pepik']) writeFileSync(join(PUBLIC, `${n}.svg`), svg('znacka-mala'))
+      await raster(svg('znacka-mala'), 96, join(PUBLIC, 'pepik-96.png'))
       writeFileSync(join(PUBLIC, 'favicon.ico'), ico(await Promise.all([16, 32, 48].map(async (s) => [s, await raster(svg('znacka-mala'), s)] as [number, Buffer]))))
-      for (const [n, s] of [['ikona-512', 512], ['ikona-maska-512', 512], ['ikona-192', 192], ['apple-touch-icon', 180]] as const) await raster(svg('znacka'), s, join(PUBLIC, `${n}.png`))
+      for (const [n, s] of [['ikona-512', 512], ['ikona-maska-512', 512], ['ikona-192', 192], ['apple-touch-icon', 180], ['pepik-180', 180]] as const) await raster(svg('znacka'), s, join(PUBLIC, `${n}.png`))
       await raster(svg('znacka'), 1080, join(SITE, 'profilovka.png'))
     }
     const page = await browser.newPage({ viewport: { width: 1123, height: 794 } })

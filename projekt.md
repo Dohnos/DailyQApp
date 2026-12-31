@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.4.4 |
+| **Aktuální verze** | 0.4.5 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -58,6 +58,10 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.4.5 (31. 12. 2026)
+
+- Favicona a ikona na plochu mají nové názvy souborů, aby prohlížeče přestaly ukazovat starou hlavu v klobouku
 
 ### 0.4.4 (31. 12. 2026)
 
