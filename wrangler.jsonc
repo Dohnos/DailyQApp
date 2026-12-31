@@ -1,10 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cesky-pepik",
+  "account_id": "3c4ee8a58e911bfa0b9fccf6cbafcafb",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "404-page" },
-  // database_id doplň podle výpisu příkazu: npx wrangler d1 create cesky-pepik
-  "d1_databases": [{ "binding": "DB", "database_name": "cesky-pepik", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "cesky-pepik", "database_id": "5e088e63-64e6-4517-b57f-4017f7e6611c", "migrations_dir": "migrations" }],
   "observability": { "enabled": true }
 }
