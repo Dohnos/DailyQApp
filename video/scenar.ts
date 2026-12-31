@@ -3,7 +3,7 @@ import { REGIONS } from '../shared/regions.ts'
 
 export const WEB = 'ceskypepik.cz'
 export type Scene = 'hadej' | 'cedule' | 'cesta' | 'otazka' | 'a' | 'b' | 'komentar' | 'dalsi' | 'ucet' | 'konec'
-  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud'
+  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'odpocet' | 'rok'
 /** Co Pepík říká (say) a co je u toho v titulku (cap). gap = ticho před větou v sekundách. */
 export interface Line { scene: Scene; say: string; cap?: string; gap: number }
 
@@ -69,6 +69,24 @@ export const STORY_NOTE = `Story na představení hry
    Text nálepky: Hrát s Pepíkem
 2. Polož ji dole do volného místa pod šipku, objeví se v posledních vteřinách.
 3. Ulož story do výběru „Jak hrát“, ať ji najdou i noví sledující.
+`
+
+/** Silvestrovské reels dvě hodiny před startem: npm run video -- silvestr */
+export const newYear = (): Line[] => [
+  { scene: 'odpocet', gap: 0.2, say: 'Za dvě hodiny startujeme!' },
+  { scene: 'rok', gap: 0.3, say: 'Ať žije rok dva tisíce dvacet sedm!' },
+  { scene: 'denne', gap: 0.35, say: 'Každý den jiná obec a pět otázek.', cap: 'Každý den jiná obec a 5 otázek' },
+  { scene: 'konec', gap: 0.35, say: 'Hraj s námi! Odkaz je v profilu a v popisku.' },
+]
+export const NEW_YEAR_CAPTION = `Za 2 hodiny startujeme! 🎆
+
+O půlnoci začíná rok 2027 a Pepík vyráží pěšky přes celé Česko. Každý den jiná obec, 5 otázek a štítek na hůl.
+
+Hraj s námi 👉 ${WEB} (odkaz je i v profilu)
+
+Šťastný nový rok! 🥂 S kým půjdeš? Označ ho 👇
+
+#ceskypepik #silvestr #novyrok #novyrok2027 #kviz #cestujemepocesku
 `
 
 const tag = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')

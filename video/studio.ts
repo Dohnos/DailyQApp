@@ -5,6 +5,7 @@ import '../src/styles.css'
 import './film.css'
 import type * as THREE from 'three'
 import type { Walk } from '../shared/route.ts'
+import type { Gear } from '../shared/shop.ts'
 import type { LandmarkId, Scope } from '../shared/types.ts'
 import { setPortraitSource } from '../src/scene/badge.ts'
 import type { Season } from '../src/scene/kit.ts'
@@ -32,12 +33,12 @@ const COLOR: Record<Scope, string> = { svet: '#1c5fa8', cesko: '#cf2a27', kraj: 
 export const mark = (s: Scope, size: number) => `<svg width="${size}" height="${size}" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" fill="#fff" stroke="#1d2438" stroke-width="2"/>${s === 'mapa' ? '<path d="M13 6l7 13H6z" fill="#8a5a2b"/>' : `<rect x="2" y="9" width="22" height="8" fill="${COLOR[s]}"/>`}</svg>`
 
 /** Postaví svět, naučí Pepíka mluvit a vrátí ovládání kamery. */
-export async function studio(place: { id: string; name: string; landmark: LandmarkId }) {
+export async function studio(place: { id: string; name: string; landmark: LandmarkId }, gear: Gear = {}) {
   const root = document.documentElement.style
   root.setProperty('--sky1', SKY[season][0]); root.setProperty('--sky2', SKY[season][1])
   root.setProperty('--ground', { zima: '#fafdfe', jaro: '#86c65a', leto: '#79bb4c', podzim: '#b0b04c' }[season])
   await Promise.all(['600 40px "Signika Variable"', '700 40px "Signika Variable"', '800 40px "Sansita"', '800 40px "Sansita Swashed Variable"'].map((f) => document.fonts.load(f, 'VÍTÁ VÁS ŘĚŠ český')))
-  const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place, {}, plan.walk), rig = world as unknown as Rig
+  const world = new World(document.getElementById('svet') as HTMLCanvasElement, season, place, gear, plan.walk), rig = world as unknown as Rig
   world.sleep(true)
   setPortraitSource((l, bare) => world.portrait(l, bare))
   const move = rig.pepik.update.bind(rig.pepik), render = rig.renderer.render.bind(rig.renderer), skip = () => {}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PLACES } from '../shared/places.ts'
 import { TOWNS } from '../brand/cesta.ts'
-import { caption, script, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
+import { caption, NEW_YEAR_CAPTION, newYear, script, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
 
 describe('scénář videa', () => {
   it.each(PLACES.map((p) => [p.name, p] as const))('%s má všechny scény a titulky, které se vejdou', (_, p) => {
@@ -20,6 +20,10 @@ describe('scénář videa', () => {
     for (const l of story()) expect((l.cap ?? '').length).toBeLessThanOrEqual(75)
     expect(story().at(-1)!.scene).toBe('konec')
     expect(STORY_NOTE).toContain(WEB)
+  })
+  it('silvestrovské reels má krátké titulky a v popisku adresu', () => {
+    for (const l of newYear()) expect((l.cap ?? '').length).toBeLessThanOrEqual(75)
+    expect(NEW_YEAR_CAPTION).toContain(WEB)
   })
   it('popisek neprozradí správnou odpověď a má adresu hry', () => {
     const c = caption(PLACES[0]!)

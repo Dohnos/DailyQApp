@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.3.2 |
+| **Aktuální verze** | 0.3.3 |
 | **Stav** | běží na zkušební adrese, chybí vlastní doména |
 | **Adresa** | zatím https://cesky-pepik.j-dohnos-3c4.workers.dev, cílová ceskypepik.cz |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -58,6 +58,11 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.3.3 (31. 12. 2026)
+
+**Propagace**
+- Silvestrovské reels před startem s ohňostrojem (`npm run video -- silvestr`)
 
 ### 0.3.2 (31. 12. 2026)
 
