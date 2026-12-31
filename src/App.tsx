@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { addDays, gameDate, msToNextDay, START_DATE } from '../shared/calendar.ts'
+import { addDays, gameDate, hasStarted, msToNextDay, msToStart, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import { dayCoins, streaks, type Me } from '../shared/players.ts'
-import { walkOf, WINDS } from '../shared/route.ts'
+import { STRAIGHT, walkOf, WINDS } from '../shared/route.ts'
 import { REGIONS } from '../shared/regions.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
 import type { Gear } from '../shared/shop.ts'
@@ -33,6 +33,9 @@ const history_ = window.history
 const SEASONS: [Season, string][] = [['zima', 'Zima'], ['jaro', 'Jaro'], ['leto', 'Léto'], ['podzim', 'Podzim']]
 const HOST: Me = { nick: null, home: null, since: START_DATE, gear: {}, owned: [], coins: 0, streak: 0 }
 
+/** Než Pepík vyrazí, stojí u cedule Česko. První obec se tu nesmí prozradit. */
+const GATE = { id: 'brand', name: 'Česko', landmark: 'hrad' } as const
+
 function verdict(p: number) {
   return p === 100 ? 'Výborně!' : p >= 60 ? 'Dobrá trefa!' : p > 0 ? 'Aspoň kousek.' : 'Tentokrát vedle.'
 }
@@ -46,6 +49,18 @@ function Countdown({ onZero }: { onZero: () => void }) {
   }, [onZero])
   const m = Math.ceil(ms / 60_000), h = Math.floor(m / 60)
   return <>{h > 0 && `${h}\u00a0h\u00a0`}{m % 60}{'\u00a0'}min</>
+}
+
+/** Odpočet do první cesty. Po půlnoci pustí hráče do hry. */
+function StartCountdown({ onZero }: { onZero: () => void }) {
+  const [ms, setMs] = useState(msToStart)
+  useEffect(() => {
+    const t = setInterval(() => { setMs(msToStart()); if (hasStarted()) onZero() }, 1000)
+    return () => clearInterval(t)
+  }, [onZero])
+  if (!ms) return <p className="hello">Pepík si zavazuje boty…</p>
+  const s = Math.ceil(ms / 1000), parts = [[Math.floor(s / 86_400), 'd'], [Math.floor(s / 3600) % 24, 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']] as const
+  return <p className="count" role="timer">{parts.filter(([n, u]) => u !== 'd' || n > 0).map(([n, u]) => <span key={u}><b>{u === 'd' ? n : String(n).padStart(2, '0')}</b>{u}</span>)}</p>
 }
 
 /** Jízdenka na zítřek: kraj a obrys, jméno obce zůstává překvapením. */
@@ -62,6 +77,8 @@ export function App() {
   const [date, setDate] = useState(gameDate)
   const [trial, setTrial] = useState<{ backend: DayBackend; season: Season } | null>(null)
   const backend = trial?.backend ?? real
+  const [started, setStarted] = useState(hasStarted)
+  const waiting = !started && !trial
   const [me, setMe] = useState<Me>(HOST)
   const [who, setWho] = useState<string | null>(null)
   const [welcome, setWelcome] = useState(() => !settings.welcomed.get())
@@ -88,12 +105,21 @@ export function App() {
 
   const load = useCallback(async () => {
     setError('')
+    if (waiting) { setDay(null); try { setMe(await real.me()) } catch { /* odpočet běží i bez serveru */ } return }
     try {
       const [d, h, m] = await Promise.all([backend.loadDay(date), backend.history(), real.me()])
       setMe(m); setDay(d); setHistory(h); setPos(Math.min(d.answers.length, 4)); setShared('')
     } catch { setError('Dnešní cestu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.') }
-  }, [backend, date])
+  }, [backend, date, waiting])
   useEffect(() => { void load() }, [load])
+
+  /** O půlnoci otevře hru, až ji pustí i server. Hodiny v telefonu můžou jít napřed, proto to zkouší znovu. */
+  const opening = useRef(false)
+  const open = useCallback(() => {
+    if (opening.current) return
+    opening.current = true
+    real.loadDay(START_DATE).then(() => setStarted(true), () => setTimeout(() => { opening.current = false }, 4000))
+  }, [])
 
   /** Po přihlášení, odhlášení a dalších změnách účtu. Jiný hráč má i jiný postup dne. */
   const onMe = useCallback((m: Me) => { setMe(m); setWho(null); if (!trial) void load() }, [load, trial])
@@ -108,21 +134,22 @@ export function App() {
   }, [date, nextDay, screen, trial])
 
   const place = day?.place
-  const placeId = place?.id
+  const stage = place ?? (waiting ? GATE : undefined), placeId = stage?.id
   useEffect(() => {
-    if (!place) return
+    if (!stage) return
     let off = false
     document.documentElement.style.setProperty('--sky1', SKY[season][0])
     document.documentElement.style.setProperty('--sky2', SKY[season][1])
     void Promise.all(['600', '700'].map((w) => document.fonts.load(`${w} 40px "Signika Variable"`, 'VÍTÁ VÁS ŘĚŠ'))).catch(() => {}).then(() => {
       if (off || !canvas.current) return
       try {
-        world.current = new World(canvas.current, season, place, gear.current, walkOf(day!.heading, day!.number))
+        world.current = new World(canvas.current, season, stage, gear.current, day ? walkOf(day.heading, day.number) : STRAIGHT)
         setPortraitSource((l, bare) => world.current?.portrait(l, bare))
         if (import.meta.env.DEV) Object.assign(window, { world: world.current })
         setFlat(false)
-        world.current.goTo(day!.answers.length < 5 ? day!.answers.length : FINISH, false).then(() => measure.current())
-        if (day!.answers.length === 0) world.current.mood('wave')
+        const stop = day?.answers.length ?? 0
+        world.current.goTo(stop < 5 ? stop : FINISH, false).then(() => measure.current())
+        if (stop === 0) world.current.mood('wave')
       } catch { setFlat(true) }
     })
     return () => { off = true; world.current?.dispose(); world.current = null }
@@ -211,6 +238,15 @@ export function App() {
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
 
+  const tryout = PREVIEW && (
+    <details><summary>Vyzkoušet jiný den</summary>
+      <p className="note">Zkušební dny se nepočítají a neukládají.</p>
+      <div className="trial">{PLACES.map((p, i) => <button key={p.id} onClick={() => tryDay(i)}>{p.name}</button>)}</div>
+      {place && <div className="trial">{SEASONS.map(([s, n]) => <button key={s} aria-pressed={s === season} onClick={() => tryDay(PLACES.findIndex((p) => p.id === place.id), s)}>{n}</button>)}</div>}
+      {trial && <button className="quiet" onClick={endTrial}>Zpět na dnešek</button>}
+    </details>
+  )
+
   const overlay = !['domu', 'hra', 'vysledek'].includes(screen)
   useEffect(() => { world.current?.sleep(overlay) }, [overlay, placeId])
   const run = streaks(history.map((r) => r.date), date).now, coins = today && dayCoins(today.total, Math.max(1, run))
@@ -233,12 +269,23 @@ export function App() {
       </header>
       {screen !== 'hra' && <nav className="tabbar" aria-label="Hlavní nabídka">{TABS.map(([s, n, Icon]) => { const on = s === screen || (s === 'domu' && screen === 'vysledek'); return <button key={s} aria-current={on ? 'page' : undefined} onClick={() => go(s)}><Icon /><span>{n}</span></button> })}</nav>}
 
-      {flat && !overlay && place && <div className="cedule" aria-hidden="true"><small>Vítá vás</small>{signLines(place.name).map((l) => <b key={l}>{l}</b>)}</div>}
+      {flat && !overlay && stage && <div className="cedule" aria-hidden="true"><small>Vítá vás</small>{signLines(stage.name).map((l) => <b key={l}>{l}</b>)}</div>}
 
       <main>
         {error && !day && <section ref={sheet} className="sheet"><p role="alert">{error}</p><button className="go" onClick={() => void load()}>Zkusit znovu</button></section>}
 
-        {!day && !error && !overlay && <section className="sheet home wait"><p className="hello">Pepík si zavazuje boty…</p></section>}
+        {waiting && screen === 'domu' && (
+          <section ref={sheet} className="sheet home">
+            <p className="meta"><b>Vyrážíme na Nový rok</b><span>1. ledna 2027</span></p>
+            <h1>Pepík vyrazí na cestu přesně o půlnoci</h1>
+            <StartCountdown onZero={open} />
+            <p className="hello">„Batoh mám sbalený. Kudy půjdu, to ti povím až o půlnoci!“</p>
+            {!me.nick && <button className="go big" onClick={() => go('profil')}>Založit si účet</button>}
+            {tryout}
+          </section>
+        )}
+
+        {!day && !error && !overlay && !waiting && <section className="sheet home wait"><p className="hello">Pepík si zavazuje boty…</p></section>}
 
         {day && place && screen === 'domu' && (
           <section ref={sheet} className="sheet home">
@@ -247,14 +294,7 @@ export function App() {
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
               : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
-            {PREVIEW && (
-              <details><summary>Vyzkoušet jiný den</summary>
-                <p className="note">Zkušební dny se nepočítají a neukládají.</p>
-                <div className="trial">{PLACES.map((p, i) => <button key={p.id} onClick={() => tryDay(i)}>{p.name}</button>)}</div>
-                <div className="trial">{SEASONS.map(([s, n]) => <button key={s} aria-pressed={s === season} onClick={() => tryDay(PLACES.findIndex((p) => p.id === place.id), s)}>{n}</button>)}</div>
-                {trial && <button className="quiet" onClick={endTrial}>Zpět na dnešek</button>}
-              </details>
-            )}
+            {tryout}
           </section>
         )}
 

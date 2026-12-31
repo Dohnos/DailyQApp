@@ -1,6 +1,6 @@
-/** První den Pepíkovy cesty. */
-export const START_DATE = '2026-12-29'
-/** Nové kolo začíná v 6 ráno pražského času. */
+/** První den Pepíkovy cesty. Začíná výjimečně o půlnoci a trvá do 6 ráno druhého dne. */
+export const START_DATE = '2027-01-01'
+/** Každé další kolo začíná v 6 ráno pražského času. */
 export const NEW_DAY_HOUR = 6
 
 const DAY = 86_400_000
@@ -28,13 +28,17 @@ export function gameDate(now = new Date()): string {
 export const dayNumber = (date: string) => diffDays(date, START_DATE) + 1
 export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s
 
-/** Kolik milisekund zbývá do dalšího kola. */
-export function msToNextDay(now = new Date()): number {
-  const p = pragueParts(now)
-  const s = p.hour * 3600 + p.minute * 60 + p.second
-  const target = NEW_DAY_HOUR * 3600
-  return ((s < target ? target - s : 86_400 - s + target) * 1000)
+/** Kdy kolo začíná (ms od roku 1970). Praha je před UTC o hodinu, v létě o dvě. */
+export function roundStart(date: string): number {
+  const hour = date === START_DATE ? 0 : NEW_DAY_HOUR, utc = Date.parse(date + 'T00:00:00Z') + hour * 3_600_000
+  const winter = utc - 3_600_000
+  return pragueParts(new Date(winter)).hour === hour ? winter : utc - 7_200_000
 }
+/** Už Pepík vyrazil? Do té doby se nedá hrát ani ve hře, ani přes server. */
+export const hasStarted = (now = new Date()) => +now >= roundStart(START_DATE)
+export const msToStart = (now = new Date()) => Math.max(0, roundStart(START_DATE) - +now)
+/** Kolik milisekund zbývá do dalšího kola. */
+export const msToNextDay = (now = new Date()): number => roundStart(addDays(gameDate(now), 1)) - +now
 
 /** Pořadí místa v itineráři pro daný den. Po posledním místě začíná cesta znovu. */
 export const itineraryIndex = (date: string, count: number) => (((dayNumber(date) - 1) % count) + count) % count

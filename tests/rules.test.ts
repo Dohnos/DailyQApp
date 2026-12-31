@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayNumber, gameDate, isDate, itineraryIndex, msToNextDay, START_DATE } from '../shared/calendar.ts'
+import { addDays, dayNumber, gameDate, hasStarted, isDate, itineraryIndex, msToNextDay, msToStart, roundStart, START_DATE } from '../shared/calendar.ts'
 import { falloff, grade, kmBetween, matches, tierOf } from '../shared/scoring.ts'
 
 describe('kalendář', () => {
@@ -13,6 +13,28 @@ describe('kalendář', () => {
     const now = new Date('2027-01-15T04:00:00Z')
     expect(msToNextDay(now)).toBe(3_600_000)
     expect(msToNextDay(new Date('2027-01-15T05:00:00Z'))).toBe(86_400_000)
+  })
+  it('cesta začíná 1. 1. 2027 o půlnoci pražského času', () => {
+    expect(roundStart(START_DATE)).toBe(Date.parse('2026-12-31T23:00:00Z'))
+    expect(hasStarted(new Date('2026-12-31T22:59:59.999Z'))).toBe(false)
+    expect(hasStarted(new Date('2026-12-31T23:00:00Z'))).toBe(true)
+    expect(msToStart(new Date('2026-12-31T21:30:00Z'))).toBe(5_400_000)
+    expect(msToStart(new Date('2027-01-05T12:00:00Z'))).toBe(0)
+  })
+  it('první kolo trvá do 2. 1. 6:00, další začínají každý den v 6', () => {
+    expect(gameDate(new Date('2026-12-31T23:00:00Z'))).toBe('2027-01-01')
+    expect(msToNextDay(new Date('2026-12-31T23:00:00Z'))).toBe(30 * 3_600_000)
+    // 1. 1. v 6 ráno se nic nemění
+    expect(msToNextDay(new Date('2027-01-01T04:59:00Z'))).toBe(24 * 3_600_000 + 60_000)
+    expect(msToNextDay(new Date('2027-01-01T05:00:00Z'))).toBe(24 * 3_600_000)
+    expect(gameDate(new Date('2027-01-02T04:59:59Z'))).toBe('2027-01-01')
+    expect(gameDate(new Date('2027-01-02T05:00:00Z'))).toBe('2027-01-02')
+    expect(msToNextDay(new Date('2027-01-02T05:00:00Z'))).toBe(24 * 3_600_000)
+  })
+  it('odpočet sedí i v noci, kdy se mění čas', () => {
+    // 28. 3. 2027 se ve 2:00 posouvá na 3:00, 31. 10. 2027 zpátky
+    expect(msToNextDay(new Date('2027-03-28T00:00:00Z'))).toBe(4 * 3_600_000)
+    expect(msToNextDay(new Date('2027-10-30T22:00:00Z'))).toBe(7 * 3_600_000)
   })
   it('čísluje dny a po konci itineráře začne znovu', () => {
     expect(dayNumber(START_DATE)).toBe(1)

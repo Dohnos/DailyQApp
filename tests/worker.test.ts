@@ -90,6 +90,23 @@ describe('API', () => {
   })
 })
 
+describe('před začátkem cesty', () => {
+  it('server do půlnoci nepustí hru ani neprozradí obec, účet ale založí', async () => {
+    vi.setSystemTime(new Date('2026-12-31T22:59:59Z'))
+    for (const r of [await call(url), await call(url + '/answer', { body: { position: 0, raw: right[0] } }), await call(`/day/${addDays(START_DATE, 1)}`)]) {
+      expect(r.status).toBe(404)
+      expect(JSON.stringify(r.data)).not.toContain(p.name)
+    }
+    expect((await reg('Bára')).status).toBe(200)
+    expect((await call('/login', { token: B, body: { nick: 'Bára', password: HESLO } })).status).toBe(200)
+    vi.setSystemTime(new Date('2026-12-31T23:00:00Z'))
+    expect((await call(url, { token: B })).data.place.name).toBe(p.name)
+    vi.setSystemTime(new Date('2027-01-02T04:59:59Z'))
+    expect((await call(url, { token: B })).status).toBe(200)
+    expect((await call(`/day/${addDays(START_DATE, 1)}`, { token: B })).status).toBe(404)
+  })
+})
+
 const HESLO = 'tajneheslo1'
 const reg = (nick: string, token = A, home = 'JHM') => call('/register', { token, body: { nick, password: HESLO, home } })
 const finish = async (token = A, date = START_DATE) => { for (const [position, raw] of right.entries()) await call(`/day/${date}/answer`, { token, body: { position, raw } }) }

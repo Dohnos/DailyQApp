@@ -12,7 +12,7 @@ Denní hra o Česku. Pepík je každý den v jiné obci, hráč odpoví na pět 
 | 4 | přímo z obce | posuvník, čím blíž, tím víc bodů |
 | 5 | mapa | zapíchnout hůl tam, kde obec leží |
 
-Za otázku je až 100 bodů. Štítek je bronzový, od 250 bodů stříbrný, od 400 zlatý. Nové kolo začíná v 6 ráno pražského času, na každý den je jeden pokus.
+Za otázku je až 100 bodů. Štítek je bronzový, od 250 bodů stříbrný, od 400 zlatý. Cesta začíná 1. 1. 2027 o půlnoci, do té doby hra ukazuje jen odpočet. První kolo trvá do 2. 1. 6:00, každé další začíná v 6 ráno pražského času. Na každý den je jeden pokus.
 
 Za dohranou cestu jsou **groše** (10 + desetina bodů + 5 za každý další den v řadě, nejvýš 30). V obchodě se za ně kupuje výbava pro Pepíka, část věcí jen v některých měsících. Pravidla grošů vysvětluje hra v krámě, v nápovědě i u výsledku. Profil ukazuje mapu a seznam navštívených obcí. S **účtem** je hráč v žebříčku a hraje za svůj kraj; bez účtu hraje jako host a při registraci si postup vezme s sebou.
 

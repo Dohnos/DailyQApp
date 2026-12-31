@@ -1,4 +1,4 @@
-import { addDays, dayNumber, gameDate, isDate, itineraryIndex, START_DATE } from '../shared/calendar.ts'
+import { addDays, dayNumber, gameDate, hasStarted, isDate, itineraryIndex, START_DATE } from '../shared/calendar.ts'
 import { earned, nickError, nickKey, passwordError, RANGES, rangeStart, streaks, toProfile, type Board, type BoardRow, type Me, type Profile, type Range, type RegionRow } from '../shared/players.ts'
 import { REGIONS } from '../shared/regions.ts'
 import { heading } from '../shared/route.ts'
@@ -62,6 +62,7 @@ const answersOf = async (db: D1Database, player: string, date: string) =>
 
 /** Hrát jde dnešek a včerejšek (kvůli hře rozehrané přes 6. hodinu ranní). Budoucnost je tajná. */
 function playable(date: string) {
+  if (!hasStarted()) throw new HttpError(404, 'Cesta ještě nezačala')
   const today = gameDate()
   if (!isDate(date) || date < START_DATE || date > today) throw new HttpError(404, 'Tento den ještě není')
   if (date < addDays(today, -1)) throw new HttpError(410, 'Tento den už skončil')

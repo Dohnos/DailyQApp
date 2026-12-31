@@ -7,7 +7,7 @@
 | **Adresa** | ceskypepik.cz |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
-| **První den cesty** | 29. 12. 2026 (`START_DATE` v `shared/calendar.ts`) |
+| **První den cesty** | 1. 1. 2027 od půlnoci (`START_DATE` v `shared/calendar.ts`) |
 | **Obsah** | 15 obcí, z každého kraje aspoň jedna, 75 otázek. Pak cesta začne znovu. |
 | **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
 | **Kde jsou data** | zatím jen v prohlížeči hráče, server je připravený |
