@@ -62,7 +62,7 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 ### 0.3.3 (31. 12. 2026)
 
 **Propagace**
-- Silvestrovské reels před startem s ohňostrojem (`npm run video -- silvestr`)
+- Silvestrovské reels ke startu s ohňostrojem (`npm run video -- silvestr`)
 
 ### 0.3.2 (31. 12. 2026)
 

@@ -73,7 +73,7 @@ npm run video -- zitra           # zítřejší obec
 npm run video -- krasna          # konkrétní obec (id nebo název)
 npm run video -- start           # upoutávka na celou cestu
 npm run video -- story           # story na představení hry s místem na odkaz
-npm run video -- silvestr        # silvestrovské reels před startem
+npm run video -- silvestr        # silvestrovské reels ke startu
 npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 ```
 

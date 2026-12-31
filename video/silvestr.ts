@@ -7,7 +7,7 @@ const { world, stand, view, mood, walk: go, roll } = await studio({ id: 'silvest
 const night = document.documentElement.style
 night.setProperty('--sky1', '#141b3f'); night.setProperty('--sky2', '#26336b')
 $('#o').innerHTML = `<div class="top"><span>Český</span> Pepík</div><div class="cap"><b></b></div>
-<div class="pocet za"><i>Startujeme za</i><b>2 hodiny</b></div>
+<div class="pocet za"><i>Startujeme</i><b>1. 1. 2027</b><i>hned po půlnoci</i></div>
 <div class="rok27"><i>Šťastný nový rok</i><b>2027</b></div>
 <div class="logo"><span>Český</span><br>Pepík</div><div class="slogan">Hraj s námi!</div><div class="go web">Odkaz v profilu a popisku</div><div class="wipe"></div>`
 

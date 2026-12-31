@@ -71,16 +71,16 @@ export const STORY_NOTE = `Story na představení hry
 3. Ulož story do výběru „Jak hrát“, ať ji najdou i noví sledující.
 `
 
-/** Silvestrovské reels dvě hodiny před startem: npm run video -- silvestr */
+/** Silvestrovské reels ke startu, bez odpočtu, aby platilo kdykoliv: npm run video -- silvestr */
 export const newYear = (): Line[] => [
-  { scene: 'odpocet', gap: 0.2, say: 'Za dvě hodiny startujeme!' },
+  { scene: 'odpocet', gap: 0.2, say: 'Startujeme prvního ledna, hned po půlnoci!' },
   { scene: 'rok', gap: 0.3, say: 'Ať žije rok dva tisíce dvacet sedm!' },
   { scene: 'denne', gap: 0.35, say: 'Každý den jiná obec a pět otázek.', cap: 'Každý den jiná obec a 5 otázek' },
   { scene: 'konec', gap: 0.35, say: 'Hraj s námi! Odkaz je v profilu a v popisku.' },
 ]
-export const NEW_YEAR_CAPTION = `Za 2 hodiny startujeme! 🎆
+export const NEW_YEAR_CAPTION = `Nový rok, nová cesta! 🎆
 
-O půlnoci začíná rok 2027 a Pepík vyráží pěšky přes celé Česko. Každý den jiná obec, 5 otázek a štítek na hůl.
+Pepík vyráží 1. 1. 2027 hned po půlnoci a jde pěšky přes celé Česko. Každý den jiná obec, 5 otázek a štítek na hůl.
 
 Hraj s námi 👉 ${WEB} (odkaz je i v profilu)
 
