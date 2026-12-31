@@ -34,6 +34,7 @@ export function AuthForm({ backend, onDone }: { backend: Backend; onDone: (me: M
       {error && <p role="alert">{error}</p>}
       <button className="go" disabled={busy}>{busy ? 'Moment…' : mode === 'novy' ? 'Založit účet' : 'Přihlásit se'}</button>
       <p className="note">{mode === 'novy' ? 'E-mail nechceme. Heslo si ale dobře zapamatuj, bez něj se k účtu nedostaneš.' : 'Host a účet mají každý svůj postup.'}{!backend.online && ' Účet zatím platí jen v tomto prohlížeči.'}</p>
+      {mode === 'novy' && import.meta.env.VITE_PREVIEW !== '1' && <p className="note"><a href="/osobni-udaje/" target="_blank">Co si hra ukládá a kdo ji provozuje</a></p>}
     </form>
   )
 }

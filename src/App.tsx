@@ -348,7 +348,7 @@ export function App() {
         <h3>Za co jsou groše</h3>
         <CoinRules />
         <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
-        <p className="version">{!PREVIEW && <a href="/o-hre/">Pravidla a časté otázky</a>}<span>Verze {__VERSION__}</span></p>
+        <p className="version">{!PREVIEW && <><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Provozovatel a osobní údaje</a></>}<span>Verze {__VERSION__}</span></p>
       </dialog>
       <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">
         <h2 id="zvuk">Hudba a zvuky</h2>
