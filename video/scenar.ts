@@ -55,6 +55,22 @@ Jednou dojdu i k tobě. Odkud jsi? Napiš do komentářů 👇
 #ceskypepik #cestujemepocesku #ceskarepublika #kviz #vylety
 `
 
+/** Story na představení hry: npm run video -- story. Na konci nechává místo na nálepku s odkazem. */
+export const story = (): Line[] => [
+  { scene: 'napad', gap: 0.2, say: 'Ahoj! Já jsem Pepík a jdu pěšky přes celé Česko.', cap: 'Jsem Pepík a jdu pěšky přes celé Česko' },
+  { scene: 'otazky', gap: 0.35, say: 'Každý den jiná obec a pět otázek.', cap: '' },
+  { scene: 'stitek', gap: 0.3, say: 'Za odpovědi sbíráš štítky na hůl.' },
+  { scene: 'ucet', gap: 0.35, say: 'Zaregistruj se, stačí přezdívka a heslo.' },
+  { scene: 'konec', gap: 0.4, say: 'Pojď se mnou! Český Pepík, tečka, cé zet.' },
+]
+export const STORY_NOTE = `Story na představení hry
+
+1. Přidej nálepku Odkaz: https://${WEB}
+   Text nálepky: Hrát s Pepíkem
+2. Polož ji dole do volného místa pod šipku, objeví se v posledních vteřinách.
+3. Ulož story do výběru „Jak hrát“, ať ji najdou i noví sledující.
+`
+
 const tag = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 /** Text pod příspěvek na Instagram. */
 export function caption(p: Place): string {

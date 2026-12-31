@@ -1,4 +1,4 @@
-// Vyrobí video na Instagram pro jednu obec: npm run video -- krasna. Upoutávka na celou cestu: npm run video -- start
+// Vyrobí video na Instagram pro jednu obec: npm run video -- krasna. Upoutávka na celou cestu: npm run video -- start. Story na představení hry: npm run video -- story
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -13,7 +13,7 @@ import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
 import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
 import type { Plan } from './studio.ts'
-import { caption, script, trailer, TRAILER_CAPTION, type Scene } from './scenar.ts'
+import { caption, script, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Scene } from './scenar.ts'
 
 const VOICE_SHA = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
 const SHERPA = 'sherpa-onnx-node@2.0.4'
@@ -21,20 +21,23 @@ const MODEL = 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11'
 const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = join(HERE, 'hotovo')
 
 const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
-const voice = option('hlas', 5), speed = option('tempo', 1.08), onlyAt = option('snimek', -1), wish = args.join(' '), start = wish === 'start'
+const voice = option('hlas', 5), speed = option('tempo', 1.08), onlyAt = option('snimek', -1), wish = args.join(' ')
+/** Filmy, které nejsou k jedné obci. */
+const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE } }
+const special = wish === 'start' || wish === 'story' ? EXTRA[wish] : undefined
 
 const today = gameDate()
 const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
-const place = !wish || start || day !== today ? PLACES[itineraryIndex(day, PLACES.length)]! : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+const place = !wish || special || day !== today ? PLACES[itineraryIndex(day, PLACES.length)]! : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
 if (!place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
 /** Nejbližší den, kdy v obci Pepík je. Podle něj má video roční období. */
 let date = day
 while (PLACES[itineraryIndex(date, PLACES.length)] !== place) date = addDays(date, 1)
 
 const t0 = Date.now(), log = (s: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(3)} s  ${s}`)
-if (start) date = START_DATE
-const name = start ? 'start' : place.id
-log(start ? 'Upoutávka na celou cestu' : `${place.name}, ${dayNumber(date)}. den cesty (${date})`)
+if (special) date = START_DATE
+const name = special ? wish : place.id
+log(special ? special.title : `${place.name}, ${dayNumber(date)}. den cesty (${date})`)
 
 // 1. hlas: model se stáhne jen jednou
 interface Sherpa { OfflineTts: new (c: object) => { sampleRate: number; generate(r: object): { samples: Float32Array; sampleRate: number } } }
@@ -67,7 +70,7 @@ function speak(text: string) {
   return cut.map((x) => Math.tanh(x * k))
 }
 let t = 0
-const said = (start ? trailer() : script(place)).map((l) => { const wav = speak(l.say), from = t + l.gap; t = from + wav.length / rate; return { ...l, from, to: t, wav } })
+const said = (special ? special.lines() : script(place)).map((l) => { const wav = speak(l.say), from = t + l.gap; t = from + wav.length / rate; return { ...l, from, to: t, wav } })
 const total = Math.ceil((t + 1.5) * FPS), n = Math.ceil((total / FPS) * rate)
 log(`hlas ${voice} namluvil ${said.length} vět, video bude mít ${(total / FPS).toFixed(1)} s`)
 
@@ -87,8 +90,8 @@ for (let i = 0; i < n; i++) {
 }
 const hit = (at: number, hz: number, sec: number, vol: number) => { for (let i = 0, a = Math.floor(at * rate); i < sec * rate && a + i < n; i++) { const q = i / rate, v = Math.sin(2 * Math.PI * hz * q) * Math.exp((-6 * q) / sec) * vol; pcm[(a + i) * 2]! += v; pcm[(a + i) * 2 + 1]! += v } }
 const at = (s: Scene) => said.find((l) => l.scene === s)!.from
-if (start) {
-  hit(at('pocet') + 1.6, 988, 0.4, 0.12)
+if (special) {
+  if (wish === 'start') hit(at('pocet') + 1.6, 988, 0.4, 0.12)
   ;[0, 1, 2, 3, 4].forEach((k) => hit(at('otazky') + k * 0.3, 520 + k * 70, 0.12, 0.1))
   ;[0, 1, 2].forEach((k) => hit(at('stitek') + k * 0.35, 784 + k * 200, 0.3, 0.09))
 } else {
@@ -109,7 +112,7 @@ let playwright: { chromium: { launch(o: object): Promise<Browser> } }
 try { playwright = need('playwright') } catch { playwright = need(join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright')) }
 const server = await createServer({ root: join(HERE, '..'), logLevel: 'error', server: { port: 5199, hmr: false } })
 await server.listen()
-const url = `${server.resolvedUrls!.local[0]}video/${start ? 'start' : 'film'}.html`
+const url = `${server.resolvedUrls!.local[0]}video/${special ? wish : 'film'}.html`
 const plan: Plan = { place: name, season: seasonOf(date), walk: walkOn(date, PLACES), total, mouth, lines: said.map(({ wav: _, ...l }) => l) }
 const open = async () => {
   const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
@@ -156,7 +159,7 @@ try {
     ;[...parts, list, wavFile].forEach((p) => rmSync(p))
     const size = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', out]).toString().trim()
     if (size !== '1080,1920') throw new Error(`Video má špatný rozměr: ${size}`)
-    writeFileSync(join(OUT, `${name}.txt`), start ? TRAILER_CAPTION : caption(place))
+    writeFileSync(join(OUT, `${name}.txt`), special ? special.text : caption(place))
     log(`hotovo: video/hotovo/${name}.mp4 (${(readFileSync(out).length / 1e6).toFixed(1)} MB) a popisek ${name}.txt`)
   }
 } finally { await server.close() }

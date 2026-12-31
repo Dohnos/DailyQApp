@@ -1,0 +1,6 @@
+/* Story má nahoře jméno profilu a dole pole pro odpověď, proto je logo níž a spodek zůstává volný na nálepku s odkazem. */
+#o > .top { top: 128px; } #o > .logo { top: 134px; font-size: 84px; }
+.ucet { inset: 356px 46px auto; display: grid; padding: 14px 20px 20px; border: 3.5px solid var(--ink); border-radius: 6px; background: #fff; } #o .ucet b { font-size: 36px; } .ucet i { margin: 8px 0 4px; font-style: normal; font-size: 21px; font-weight: 700; }
+.ucet p { height: 54px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 5px; font-size: 27px; font-weight: 600; line-height: 47px; } #o .ucet .go { margin-top: 16px; font: 800 30px/1 var(--head); }
+#o > .go.web { top: 556px; min-height: 84px; }
+.klepni { inset: 652px 0 auto; display: grid; justify-items: center; gap: 3px; } #o .klepni b { font-size: 30px; line-height: 1.1; }
