@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.2.0 |
-| **Stav** | hotovo k nasazení, veřejně zatím neběží |
-| **Adresa** | ceskypepik.cz |
+| **Aktuální verze** | 0.3.0 |
+| **Stav** | běží na zkušební adrese, chybí vlastní doména |
+| **Adresa** | zatím https://cesky-pepik.j-dohnos-3c4.workers.dev, cílová ceskypepik.cz |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
 | **První den cesty** | 1. 1. 2027 od půlnoci (`START_DATE` v `shared/calendar.ts`) |
 | **Obsah** | 10 obcí Karlovarského kraje, 50 otázek. Pak cesta začne znovu, dokud nepřibudou další. |
 | **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
-| **Kde jsou data** | zatím jen v prohlížeči hráče, server je připravený |
+| **Kde jsou data** | na serveru v databázi `cesky-pepik` (Cloudflare D1, EU), v prohlížeči jen klíč hráče a nastavení |
 
 Jak projekt spustit a kde co je, popisuje `README.md`. Vzhled a hlas značky popisuje `brand/manual.pdf`.
 
@@ -59,6 +59,18 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
 
+### 0.3.0 (31. 12. 2026)
+
+**Hra**
+- Cesta začíná 1. 1. 2027 o půlnoci pražského času. Do té doby je místo hry odpočet a server žádný den nevydá. První kolo trvá do 2. 1. 6:00.
+- Nová trasa: Pepík projde všechny obce v Česku, začíná v Krásné. Prvních deset obcí Karlovarského kraje má nové otázky a vlastní 3D dominanty, 15 původních obcí skončilo.
+- „Zítra jdeme dál“ místo „Zítra jedeme jinam“
+- Dva dny po sobě se vždy liší sklonem cesty, i když jde Pepík podobným směrem
+
+**Web a server**
+- Hra běží na zkušební adrese Cloudflare se společnými účty a žebříčkem
+- Stránka `/osobni-udaje/` s provozovatelem, kontaktem a tím, co hra ukládá
+
 ### 0.2.0 (30. 12. 2026)
 
 **Hra**
@@ -87,10 +99,11 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Co zbývá do 1.0.0
 
-- [ ] Nasadit hru na ceskypepik.cz a připojit databázi (postup je v `README.md`)
+- [x] Nasadit hru na zkušební adresu a připojit databázi
+- [ ] Připojit doménu ceskypepik.cz
 - [ ] Přesměrovat `www.ceskypepik.cz` na `ceskypepik.cz`
 - [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
-- [ ] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
+- [x] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
 - [ ] Prověřit, že názvu „Český Pepík“ nebrání cizí ochranná známka a že vzhled pásových značek nevadí Klubu českých turistů
 - [ ] Přidat další obce podle plánu cesty, ať se 11. 1. 2027 nezačne znovu od Krásné
 

@@ -34,24 +34,24 @@ npm run build    # výsledek v dist/
 - `src/lib/tune.ts` – hudba, vlastní skladba počítaná přímo v prohlížeči (žádný zvukový soubor).
 - `shared/route.ts` – kterým směrem Pepík dnes jde a jak jeho cesta vypadá. Počítá se z polohy včerejší a dnešní obce.
 - `src/scene/` – 3D svět (Three.js): Pepík, cedule, dominanty obcí, štítky, hůl.
-- `src/lib/backend.ts` – rozhraní `Backend`. Teď se používá `LocalBackend` (localStorage), připravený je `ApiBackend`.
+- `src/lib/backend.ts` – rozhraní `Backend`. Nasazená hra používá `ApiBackend` (server), `npm run dev` a ukázka `LocalBackend` (localStorage).
 - `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
 
 Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **10 obcí Karlovarského kraje**, plán celé cesty je v `projekt.md`. `npm test` hlídá, že obec leží ve svém kraji, obce se neopakují, sousední dny jsou od sebe nejvýš 25 km, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
 
 V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají vyčíst. V režimu API je server posílá až po odpovědi a body počítá sám.
 
-## Přechod na Cloudflare
+## Nasazení na Cloudflare
 
-Bez databáze stačí `npx wrangler login` a `npm run deploy`. S databází:
+Hra běží na https://cesky-pepik.j-dohnos-3c4.workers.dev, účet a databáze jsou nastavené ve `wrangler.jsonc`. Nová verze:
 
 ```sh
-npx wrangler d1 create cesky-pepik   # vypsané database_id vlož do wrangler.jsonc
+npx wrangler whoami                  # musí to být účet, pod kterým hra běží
 npm run db:remote                    # tabulky a obsah
 npm run deploy:api                   # hra, která ukládá na server
 ```
 
-Lokálně: `npm run db:local` a `npm run worker:dev`. Po změně obsahu spusť znovu `npm run db:remote`.
+Lokálně: `npm run db:local` a `npm run worker:dev`. Po změně obsahu spusť znovu `npm run db:remote`, účty a výsledky hráčů zůstanou. `npm run deploy` nepoužívej, nasadil by hru bez serveru.
 
 ### Účty
 
