@@ -4,6 +4,7 @@ import pkg from '../package.json'
 import { PLACES } from '../shared/places.ts'
 import { FINISH_COINS, POINTS_PER_COIN, STREAK_CAP, STREAK_COINS } from '../shared/players.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
+import { INVITE, LINK, shareText } from '../src/lib/share.ts'
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), exists = (p: string) => existsSync(new URL(`../${p}`, import.meta.url))
 const ORIGIN = 'https://ceskypepik.cz', meta = (h: string, n: string) => new RegExp(`<meta (?:name|property)="${n}" content="([^"]*)"`).exec(h)?.[1] ?? ''
@@ -30,6 +31,18 @@ describe('vyhledávače', () => {
     let i = 2
     while (b[i + 1]! < 0xc0 || b[i + 1]! > 0xc3) i += 2 + b.readUInt16BE(i + 2)
     expect([b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]).toEqual([1200, 630])
+  })
+
+  it('časté otázky pro vyhledávače jsou stejné jako na stránce', () => {
+    const h = read('o-hre/index.html'), plain = (t: string) => t.replace(/<[^>]+>/g, '')
+    const faq = [...h.matchAll(/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!)).find((d) => d['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
+    const shown = [...h.slice(h.indexOf('Časté otázky</h2>')).matchAll(/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/g)].map((m) => [m[1], plain(m[2]!)])
+    expect(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(shown)
+  })
+
+  it('sdílený text vede na hru', () => {
+    expect(LINK).toBe(ORIGIN)
+    for (const t of [INVITE, shareText(1, 'Krásná', [100, 0, 50, 80, 70], 12)]) expect(t.endsWith(LINK)).toBe(true)
   })
 
   it('stránka o hře mluví o stejných číslech jako hra', () => {

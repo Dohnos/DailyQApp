@@ -2,7 +2,7 @@
 #o { position: fixed; inset: 0; z-index: 5; } #o > * { position: absolute; }
 .ground { position: fixed; inset: 640px 0 0; background: var(--ground); }
 #o b, #o h1 { font-family: var(--head); font-weight: 800; }
-.top { left: 50%; translate: -50% 0; top: 108px; padding: 7px 16px 9px; border: 3.5px solid var(--ink); border-radius: 5px; background: #fff; font: 800 31px/1 "Sansita Swashed Variable", var(--head); white-space: nowrap; } .top span, .logo span { color: #b51f1d; }
+.top { left: 50%; translate: -50% 0; top: 108px; padding: 5px 14px; border: 3.5px solid var(--ink); border-radius: 5px; background: #fff; } .top svg { display: block; height: 44px; }
 .cap { inset: 688px 40px auto; display: grid; justify-items: center; } .cap b { padding: 9px 18px 12px; border: 3.5px solid var(--ink); border-radius: 5px; background: #fff; font-size: 33px; line-height: 1.12; text-align: center; text-wrap: balance; } .cap .long { font-size: 28px; }
 .card { inset: 384px 34px auto; padding: 18px; border: 3.5px solid var(--ink); border-radius: 6px; background: #fff; } .card .tag { font-size: 21px; } .card h1 { font-size: 33px; } .card .arrow { min-height: 76px; font-size: 24px; } .card .arrow b { font-size: 34px; }
 .tall h1 { font-size: 31px; } .card.tall .arrow { min-height: 66px; } .card.tall .arrows { margin-top: 12px; }
@@ -12,7 +12,7 @@
 .ctyri div { position: relative; display: flex; align-items: center; justify-content: center; height: 118px; overflow: hidden; } .ctyri li:nth-child(1) div { background: #f1a39a; } .ctyri li:nth-child(2) div { background: #9fd0e6; } .ctyri li:nth-child(3) div { background: #8fcb9d; } .ctyri li:nth-child(4) div { background: #fff; }
 .ctyri .nick { width: 184px; height: 56px; padding: 0 14px; border: 3.5px solid var(--ink); border-radius: 6px; background: #fff; font-size: 27px; font-weight: 700; line-height: 47px; } .ctyri .bdg { width: 74px; height: auto; margin: 0 -2px; } .ctyri .tvar { position: absolute; left: 50%; bottom: 0; width: 128px; height: 128px; margin-left: -64px; }
 .ctyri .hrac { position: absolute; left: 10px; right: 10px; top: 7px; height: 32px; padding: 0 12px; border: 3px solid transparent; border-radius: 6px; font-size: 22px; font-weight: 700; line-height: 25px; } .hrac i { display: inline-block; width: 30px; font-style: normal; } .ctyri .hrac:nth-child(3) { z-index: 1; border-color: var(--ink); background: var(--obec); }
-.logo { inset: 116px 0 auto; text-align: center; font: 800 88px/.95 "Sansita Swashed Variable", var(--head); }
+.logo { inset: 124px 26px auto; } .logo svg { display: block; width: 100%; }
 .slogan { inset: 632px 0 auto; text-align: center; font: 800 42px/1 var(--head); }
 #o .web { left: 26px; right: 26px; top: 688px; display: flex; min-height: 92px; padding: 0 44px 5px 22px; font: 800 46px/1 var(--head); }
 .wipe { inset: -10% auto auto 0; width: 180%; height: 120%; background: linear-gradient(90deg, var(--ink) 0 1%, #fff 1% 33%, var(--cesko) 33% 67%, #fff 67% 99%, var(--ink) 99%); }

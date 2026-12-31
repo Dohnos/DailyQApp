@@ -43,7 +43,7 @@ V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají
 
 ## Nasazení na Cloudflare
 
-Hra běží na https://cesky-pepik.j-dohnos-3c4.workers.dev, účet a databáze jsou nastavené ve `wrangler.jsonc`. Nová verze:
+Hra běží na https://ceskypepik.cz (zkušební adresa https://cesky-pepik.j-dohnos-3c4.workers.dev vede na totéž), účet a databáze jsou nastavené ve `wrangler.jsonc`. Nová verze:
 
 ```sh
 npx wrangler whoami                  # musí to být účet, pod kterým hra běží
@@ -92,10 +92,10 @@ npm run grafika -- start         # dva příspěvky ke startu profilu
 npm run grafika -- manual        # jen manuál
 ```
 
-- `brand/logo/` – loga a značky v SVG (nápis je převedený na křivky) a PNG. `brand/site/` – hotová stálá sada.
+- `brand/logo/` – loga a značky v SVG (nápis je převedený na křivky) a PNG. Odtud si logo berou hra, stránky, grafika i videa, ikony a profilovka vznikají ze `znacka.svg`, favicona ze `znacka-mala.svg`. `brand/site/` – hotová stálá sada.
 - `brand/formaty.ts` – seznam obrázků a rozměrů, `brand/grafika.ts` a `grafika.css` – jak vypadají. `brand/manual.html` – zdroj manuálu.
 - Výroba hlásí `!!`, když se něco překrývá nebo přetéká.
 
 ## Vyhledávače
 
-Metadata jsou v `index.html` a `o-hre/index.html`, zbytek v `public/` (`robots.txt`, `sitemap.xml`, `_headers`). Nová stránka patří i do `sitemap.xml` a `vite.config.ts`. Všechno hlídá `tests/web.test.ts`. Kdyby se měnila doména, přepiš `ceskypepik.cz` v těchto souborech a ve `video/scenar.ts`.
+Metadata jsou v `index.html` a `o-hre/index.html`, zbytek v `public/` (`robots.txt`, `sitemap.xml`, `_headers`). Nová stránka patří i do `sitemap.xml` a `vite.config.ts`. Všechno hlídá `tests/web.test.ts`. Kdyby se měnila doména, přepiš `ceskypepik.cz` v těchto souborech ve `video/scenar.ts` a v `src/lib/share.ts`.

@@ -1,3 +1,4 @@
+import logo from '../brand/logo/logo.svg?raw'
 import { callToPlay } from '../brand/vyzva.ts'
 import { PLACES } from '../shared/places.ts'
 import type { Gear } from '../shared/shop.ts'
@@ -14,12 +15,12 @@ const [ab, write, choice, slider] = place.questions
 const teasers: [Scope, string][] = [['cesko', write.text], ['kraj', choice.text], ['obec', slider.text], ['mapa', `Kde leží ${place.name}? Zapíchni hůl do mapy.`]]
 /** Převleky z obchodu ve hře, které se v kartě střídají. V posledním Pepík dojde do konce scény. */
 const OUTFITS: Gear[] = [{}, { hlava: 'ksiltovka', kosile: 'dres' }, { hlava: 'helma', kosile: 'modra' }, { hlava: 'koruna', kosile: 'kroj', zada: 'kytara' }], NICK = 'Turista27'
-$('#o').innerHTML = `<div class="top"><span>Český</span> Pepík</div><div class="cap"><b></b></div>
+$('#o').innerHTML = `<div class="top">${logo}</div><div class="cap"><b></b></div>
 <div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(ab.text)}</h1><div class="arrows"><div class="arrow left"><b>A</b>${esc(ab.options[0]!)}</div><div class="arrow right"><b>B</b>${esc(ab.options[1]!)}</div></div></div>
 <div class="write2">Napiš do komentáře A, nebo B</div>
 <ul class="more">${teasers.map(([s, t]) => `<li>${mark(s, 46)}<span>${esc(t)}</span></li>`).join('')}</ul>
 <ul class="ctyri"><li><div><p class="nick"></p></div><b>Registruj se</b></li><li><div>${'<canvas class="bdg" width="600" height="720"></canvas>'.repeat(3)}</div><b>Sbírej štítky</b></li><li><div>${'<canvas class="tvar" width="300" height="300"></canvas>'.repeat(OUTFITS.length)}</div><b>Oblékej Pepíka</b></li><li><div>${['Bára', 'Franta', 'Ty'].map((n) => `<p class="hrac"><i></i>${n}</p>`).join('')}</div><b>Umisťuj se</b></li></ul>
-<div class="logo"><span>Český</span><br>Pepík</div>${callToPlay(WEB, { snow: season === 'zima' })}<div class="wipe"></div>`
+<div class="logo">${logo}</div>${callToPlay(WEB, { snow: season === 'zima' })}<div class="wipe"></div>`
 document.querySelectorAll<HTMLCanvasElement>('.bdg').forEach((c, i) => drawBadge(c, place.name, place.landmark, (['bronz', 'stribro', 'zlato'] as const)[i]!))
 document.querySelectorAll<HTMLCanvasElement>('.tvar').forEach((c, i) => { const p = snapshot(OUTFITS[i]!, season, 'tvar', 300); if (p) c.getContext('2d')!.drawImage(p, 0, 0) })
 // otázka na dva řádky potřebuje nižší směrovky, jinak by výzva spadla pod ovládání Instagramu

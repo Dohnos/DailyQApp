@@ -1,3 +1,4 @@
+import logo from '../brand/logo/logo.svg?raw'
 import '../brand/cesta.css'
 import './start.css'
 import { journey, TOWNS, walkTo, YEARS } from '../brand/cesta.ts'
@@ -8,13 +9,13 @@ import { $, at, mark, plan, pop, said, studio } from './studio.ts'
 
 const { world, stand, view, mood, walk: go, roll } = await studio({ id: 'start', name: 'Tvoje obec', landmark: 'hrad' })
 const five = [['svet', 'Ze světa'], ['cesko', 'Z Česka'], ['kraj', 'Z kraje'], ['obec', 'Přímo z obce'], ['mapa', 'Hůl do mapy']] as const
-$('#o').innerHTML = `<div class="top"><span>Český</span> Pepík</div><div class="cap"><b></b></div>
+$('#o').innerHTML = `<div class="top">${logo}</div><div class="cap"><b></b></div>
 <div class="pocet"><b>0</b><i>obcí v Česku</i></div>
 <div class="mapa">${journey()}<canvas class="hlava" width="180" height="180"></canvas></div><div class="rok"><b>2027</b><i>každý den jedna obec</i></div>
 <ul class="more pet">${five.map(([s, t]) => `<li>${mark(s, 46)}<span>${t}</span></li>`).join('')}</ul>
 <div class="odznaky">${'<canvas width="600" height="720"></canvas>'.repeat(3)}</div>
 <div class="write2 odkud">Odkud jsi? Napiš do komentáře</div>
-<div class="logo"><span>Český</span><br>Pepík</div><div class="slogan">Vyrážím 1. 1. 2027</div><div class="go web">Odkaz v profilu</div><div class="wipe"></div>`
+<div class="logo">${logo}</div><div class="slogan">Vyrážím 1. 1. 2027</div><div class="go web">Odkaz v profilu</div><div class="wipe"></div>`
 document.querySelectorAll<HTMLCanvasElement>('.odznaky canvas').forEach((c, i) => drawBadge(c, 'Česko', 'hrad', (['bronz', 'zlato', 'stribro'] as const)[i]!))
 const head = $('.hlava') as HTMLCanvasElement, face = snapshot({}, plan.season, 'tvar', 180), map = $('.mapa svg') as unknown as SVGSVGElement
 if (face) head.getContext('2d')!.drawImage(face, 0, 0)

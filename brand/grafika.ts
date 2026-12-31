@@ -67,9 +67,6 @@ const picks: Record<string, [string, () => string]> = {
   zebricek: ['#f4b90a', () => '<p class="steps3"><i>2</i><i>1</i><i>3</i></p>'],
 }
 const draw: Record<string, () => void> = {
-  profilovka() { o.innerHTML = '<canvas class="head"></canvas>'; head(1080) },
-  'ikona-512'() { o.innerHTML = '<canvas class="head"></canvas>'; head(1024) },
-  'ikona-maska-512'() { o.innerHTML = '<canvas class="head"></canvas>'; head(1024) },
   og() { o.innerHTML = wide(BIG, SMALL); scene(0, SIGN, { x: W * 0.5, y: 14, w: W * 0.5, h: H - 40 }, 'wave') },
   'pepik-u-cedule'() { scene(0, SIGN, { x: W * 0.3, y: 8, w: W * 0.4, h: H - 34 }, 'wave') },
   'facebook-titulka'() { o.innerHTML = wide(BIG, SMALL); scene(0, SIGN, { x: W * 0.5, y: 10, w: W * 0.4, h: H - 30 }, 'wave') },

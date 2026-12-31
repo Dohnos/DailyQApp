@@ -10,7 +10,8 @@ import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } f
 import { play } from './lib/audio.ts'
 import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
 import { music } from './lib/music.ts'
-import { share, shareText } from './lib/share.ts'
+import { INVITE, share, shareText } from './lib/share.ts'
+import logo from '../brand/logo/logo.svg'
 import { settings, store } from './lib/storage.ts'
 import { setPortraitSource, TIER_NAME } from './scene/badge.ts'
 import { seasonOf, type Season } from './scene/kit.ts'
@@ -73,6 +74,8 @@ function Ticket({ day, onZero }: { day: DayView; onZero: () => void }) {
   )
 }
 
+const told = (r: 'shared' | 'copied' | 'failed') => r === 'copied' ? 'Zkopírováno, vlož do zprávy' : r === 'failed' ? 'Tady kopírování nejde' : ''
+
 export function App() {
   const [date, setDate] = useState(gameDate)
   const [trial, setTrial] = useState<{ backend: DayBackend; season: Season } | null>(null)
@@ -89,7 +92,7 @@ export function App() {
   const [pos, setPos] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [help, setHelp] = useState(false)
+  const [help, setHelp] = useState(false), [invited, setInvited] = useState('')
   const [sounds, setSounds] = useState(false)
   const [sound, setSound] = useState(settings.sound.get)
   const [tune, setTune] = useState(settings.music.get)
@@ -232,9 +235,9 @@ export function App() {
   const begin = (withMusic: boolean) => { settings.welcomed.set(true); setWelcome(false); setMusic(withMusic) }
   const doShare = async () => {
     if (!day || !today) return
-    const r = await share(shareText(day.number, day.place.name, today.points, today.km))
-    setShared(r === 'copied' ? 'Zkopírováno, vlož do zprávy' : r === 'failed' ? 'Tady kopírování nejde' : '')
+    setShared(told(await share(shareText(day.number, day.place.name, today.points, today.km))))
   }
+  const invite = async () => setInvited(told(await share(INVITE)))
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
 
@@ -260,7 +263,7 @@ export function App() {
           <ol className="steps" aria-label={`Otázka ${pos + 1} z 5`}>
             {SCOPES.map((s, i) => { const a = day.answers[i]; return <li key={s} className={i === pos ? 'now' : ''}>{a ? <b className={a.points >= 80 ? 'full' : a.points ? 'part' : 'zero'}>{a.points}</b> : <Mark scope={s} size={34} />}</li> })}
           </ol>
-        ) : <button className="brand" onClick={() => go('domu')} aria-label="Český Pepík, hlavní stránka"><span>Český</span> Pepík</button>}
+        ) : <button className="brand" onClick={() => go('domu')} aria-label="Český Pepík, hlavní stránka"><img src={logo} alt="" width="168" height="41" /></button>}
         <span className="tools">
           {screen !== 'hra' && <button className="wallet" onClick={() => go('obchod')} aria-label={`${me.coins} ${coinsWord(me.coins)}, do obchodu`}><Coin />{me.coins}</button>}
           <button aria-label="Hudba a zvuky" onClick={() => setSounds(true)}><SoundIcon on={sound || tune} /></button>
@@ -341,13 +344,14 @@ export function App() {
         {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} onMe={onMe} onShop={() => go('obchod')} />}
       </main>
 
-      <dialog ref={dialog} onClose={() => setHelp(false)} aria-labelledby="jak">
+      <dialog ref={dialog} onClose={() => { setHelp(false); setInvited('') }} aria-labelledby="jak">
         <h2 id="jak">Jak se hraje</h2>
         <Rules />
         <p>Na každý den máš jeden pokus a nespěcháš, čas se neměří. Od 250 bodů je štítek stříbrný, od 400 zlatý. Nová cesta začíná v 6 ráno.</p>
         <h3>Za co jsou groše</h3>
         <CoinRules />
         <button className="go big" onClick={() => setHelp(false)}>Rozumím</button>
+        <button className="quiet invite" onClick={() => void invite()}><ShareIcon />{invited || 'Poslat hru dál'}</button>
         <p className="version">{!PREVIEW && <><a href="/o-hre/">Pravidla a časté otázky</a><a href="/osobni-udaje/">Provozovatel a osobní údaje</a></>}<span>Verze {__VERSION__}</span></p>
       </dialog>
       <dialog ref={mixer} onClose={() => setSounds(false)} aria-labelledby="zvuk" className="mixer">

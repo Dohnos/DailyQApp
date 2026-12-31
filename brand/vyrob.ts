@@ -82,13 +82,13 @@ try {
       await all([
         ...START.map(start),
         ...STATIC.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(SITE, `${f.id}.png`))),
-        ...WEBSITE.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(PUBLIC, f.id === 'og' || f.id === 'pepik-u-cedule' ? `${f.id}.jpg` : `${f.id}.png`))),
+        ...WEBSITE.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(PUBLIC, `${f.id}.jpg`))),
         ...readdirSync(LOGO).filter((n) => n.endsWith('.svg')).map((n) => async () => { await raster(svg(n.slice(0, -4)), n.startsWith('znacka') ? 1024 : n.includes('vysku') ? 1200 : 2000, join(PNG, n.replace('.svg', '.png'))) }),
       ])
       writeFileSync(join(PUBLIC, 'favicon.svg'), svg('znacka-mala'))
       writeFileSync(join(PUBLIC, 'favicon.ico'), ico(await Promise.all([16, 32, 48].map(async (s) => [s, await raster(svg('znacka-mala'), s)] as [number, Buffer]))))
-      const icon = `data:image/png;base64,${readFileSync(join(PUBLIC, 'ikona-512.png')).toString('base64')}`
-      for (const [n, s] of [['ikona-192', 192], ['apple-touch-icon', 180]] as const) await raster(`<svg viewBox="0 0 ${s} ${s}"><image href="${icon}" width="${s}" height="${s}"/></svg>`, s, join(PUBLIC, `${n}.png`))
+      for (const [n, s] of [['ikona-512', 512], ['ikona-maska-512', 512], ['ikona-192', 192], ['apple-touch-icon', 180]] as const) await raster(svg('znacka'), s, join(PUBLIC, `${n}.png`))
+      await raster(svg('znacka'), 1080, join(SITE, 'profilovka.png'))
     }
     const page = await browser.newPage({ viewport: { width: 1123, height: 794 } })
     await page.goto(`${url}brand/manual.html`, { waitUntil: 'networkidle' })

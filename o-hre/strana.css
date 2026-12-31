@@ -1,6 +1,5 @@
 @import '@fontsource-variable/signika';
 @import '@fontsource/sansita/800.css';
-@import '@fontsource-variable/sansita-swashed';
 @import '../src/styles.css';
 /* obyčejná čtecí stránka: na rozdíl od hry se posouvá celá */
 html, body.text { height: auto; } body.text { overflow: visible; background: var(--paper); }

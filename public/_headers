@@ -3,3 +3,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+# stejná hra na zkušební adrese nemá ve vyhledávači soupeřit s ceskypepik.cz
+https://cesky-pepik.j-dohnos-3c4.workers.dev/*
+  X-Robots-Tag: noindex

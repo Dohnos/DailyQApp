@@ -1,3 +1,4 @@
+import logo from '../brand/logo/logo.svg?raw'
 import './start.css'
 import './novyrok.css'
 import { PLACES } from '../shared/places.ts'
@@ -6,10 +7,10 @@ import { $, at, mark, pop, said, studio } from './studio.ts'
 
 const { world, stand, view, mood, roll } = await studio(PLACES[0]!)
 const five = [['svet', 'Ze světa'], ['cesko', 'Z Česka'], ['kraj', 'Z kraje'], ['obec', 'Přímo z Krásné'], ['mapa', 'Hůl do mapy']] as const
-$('#o').innerHTML = `<div class="top"><span>Český</span> Pepík</div><div class="cap"><b></b></div>
+$('#o').innerHTML = `<div class="top">${logo}</div><div class="cap"><b></b></div>
 <div class="rok27"><i>Šťastný nový rok</i><b>2027</b></div>
 <ul class="more pet">${five.map(([s, t]) => `<li>${mark(s, 46)}<span>${t}</span></li>`).join('')}</ul>
-<div class="logo"><span>Český</span><br>Pepík</div><div class="slogan">Hraj s námi!</div><div class="go web">Odkaz v profilu</div><div class="wipe"></div>`
+<div class="logo">${logo}</div><div class="slogan">Hraj s námi!</div><div class="go web">Odkaz v profilu</div><div class="wipe"></div>`
 
 const FULL = { x: 0, y: 170, w: 540, h: 510 }, LOW = { x: 0, y: 400, w: 540, h: 360 }, HIGH = { x: 0, y: 168, w: 540, h: 170 }
 const sign = at('cedule') - 0.25, quiz = at('otazky') - 0.25, end = at('konec') - 0.25

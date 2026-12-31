@@ -1,3 +1,4 @@
+import logo from '../brand/logo/logo.svg?raw'
 import './start.css'
 import './story.css'
 import { drawBadge } from '../src/scene/badge.ts'
@@ -8,11 +9,11 @@ import { $, at, mark, pop, said, studio } from './studio.ts'
 const { world, stand, view, mood, walk: go, roll } = await studio({ id: 'story', name: 'Česko', landmark: 'hrad' })
 const five = [['svet', 'Ze světa'], ['cesko', 'Z Česka'], ['kraj', 'Z kraje'], ['obec', 'Přímo z obce'], ['mapa', 'Hůl do mapy']] as const
 const NICK = 'Turista27', PASS = '••••••••'
-$('#o').innerHTML = `<div class="top"><span>Český</span> Pepík</div><div class="cap"><b></b></div>
+$('#o').innerHTML = `<div class="top">${logo}</div><div class="cap"><b></b></div>
 <ul class="more pet">${five.map(([s, t]) => `<li>${mark(s, 46)}<span>${t}</span></li>`).join('')}</ul>
 <div class="odznaky">${'<canvas width="600" height="720"></canvas>'.repeat(3)}</div>
 <div class="ucet"><b>Nový účet</b><i>Přezdívka</i><p class="nick"></p><i>Heslo</i><p class="pass"></p><div class="go">Založit účet</div></div>
-<div class="logo"><span>Český</span><br>Pepík</div><div class="go web">${WEB}</div>
+<div class="logo">${logo}</div><div class="go web">${WEB}</div>
 <div class="klepni"><b>Klepni na odkaz</b><svg width="42" height="42" viewBox="0 0 24 24"><path d="M9 2h6v10h6l-9 10-9-10h6z" fill="#f4b90a" stroke="#1d2438" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="wipe"></div>`
 document.querySelectorAll<HTMLCanvasElement>('.odznaky canvas').forEach((c, i) => drawBadge(c, 'Česko', 'hrad', (['bronz', 'zlato', 'stribro'] as const)[i]!))
 

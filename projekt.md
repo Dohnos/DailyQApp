@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.3.4 |
-| **Stav** | běží na zkušební adrese, chybí vlastní doména |
-| **Adresa** | zatím https://cesky-pepik.j-dohnos-3c4.workers.dev, cílová ceskypepik.cz |
+| **Aktuální verze** | 0.4.0 |
+| **Stav** | běží na vlastní doméně |
+| **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
 | **První den cesty** | 1. 1. 2027 od půlnoci (`START_DATE` v `shared/calendar.ts`) |
@@ -58,6 +58,22 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.4.0 (31. 12. 2026)
+
+**Značka**
+- Nové logo: Pepík v čepici s bambulí a knírem, nápis jako vyřezaný z linolea
+- Favicona, ikona aplikace a profilovka mají stejnou hlavu na stejné žluté
+- Logo je nové ve hře, na stránkách, v grafice i ve všech dalších videích, manuál je upravený
+
+**Sdílení**
+- Sdílený výsledek obsahuje odkaz na hru
+- V nápovědě je tlačítko „Poslat hru dál“
+
+**Vyhledávače**
+- Časté otázky jsou i ve strukturovaných datech, mapa webu má data změn
+- Nový náhled odkazu, název aplikace na ploše je „Český Pepík“
+- Zkušební adresa se ve vyhledávačích neukazuje
 
 ### 0.3.4 (31. 12. 2026)
 
@@ -122,7 +138,7 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 ## Co zbývá do 1.0.0
 
 - [x] Nasadit hru na zkušební adresu a připojit databázi
-- [ ] Připojit doménu ceskypepik.cz
+- [x] Připojit doménu ceskypepik.cz
 - [ ] Přesměrovat `www.ceskypepik.cz` na `ceskypepik.cz`
 - [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
 - [x] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server

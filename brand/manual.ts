@@ -9,7 +9,7 @@ const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sor
 const INK = '#1d2438'
 const COLORS: [string, string, string, string][] = [
   ['Modrá', '#1c5fa8', '#ffffff', 'Otázka ze světa'], ['Červená', '#cf2a27', '#ffffff', 'Otázka z Česka, hlavní tlačítko'], ['Zelená', '#23804a', '#ffffff', 'Otázka z kraje, správná odpověď'], ['Žlutá', '#f4b90a', INK, 'Otázka z obce, výzvy'], ['Hnědá', '#8a5a2b', '#ffffff', 'Mapa a dřevo'],
-  ['Inkoust', INK, '#ffffff', 'Text a obrysy'], ['Bílá', '#ffffff', INK, 'Tabule a karty'], ['Obloha', '#cfe6f0', INK, 'Pozadí krajiny'], ['Louka', '#79bb4c', INK, 'Zem v létě'], ['Logo červená', '#b51f1d', '#ffffff', 'Jen slovo Český v logu'],
+  ['Inkoust', INK, '#ffffff', 'Text a obrysy'], ['Bílá', '#ffffff', INK, 'Tabule a karty'], ['Obloha', '#cfe6f0', INK, 'Pozadí krajiny'], ['Louka', '#79bb4c', INK, 'Zem v létě'], ['Bambule', '#b41f1d', '#ffffff', 'Jen bambule v logu'],
 ]
 document.getElementById('barvy')!.innerHTML = COLORS.map(([n, c, t, use], i) => `<div class="${i > 4 ? 'low' : ''}" style="background:${c};color:${t}"><b>${n}</b>${c.toUpperCase()}<br>RGB ${[1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)).join(' ')}<br>${use}<br>Kontrast ${contrast(c, t)}</div>`).join('')
 document.getElementById('znacky')!.innerHTML = COLORS.slice(0, 5).map(([, c], i) => `<svg width="58" height="58" viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="${INK}"/><path d="M1.8 1.8h20.4v20.4H1.8z" fill="#fff"/><path d="${i === 4 ? 'M12 5.5 19.5 18.5h-15z' : 'M1.8 8.4h20.4v7.2H1.8z'}" fill="${c}"/></svg>`).join('')

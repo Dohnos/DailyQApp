@@ -31,7 +31,7 @@ header { position: fixed; z-index: 4; inset: 0 0 auto; display: flex; align-item
   padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px)); pointer-events: none; }
 header > * { pointer-events: auto; }
 header.solid { background: var(--paper); border-bottom: 3px solid var(--ink); }
-.brand { font: 800 27px/1 "Sansita Swashed Variable", var(--head); white-space: nowrap; padding: 10px 0; } .brand span { color: #b51f1d; }
+.brand { flex: none; padding: 4px 0; } .brand img { display: block; width: auto; height: 41px; }
 .tools { display: flex; gap: 6px; }
 .tools button { display: grid; place-items: center; width: 44px; height: 44px; border: 2.5px solid var(--ink); border-radius: 4px; background: var(--paper); }
 .tools .wallet { display: flex; align-items: center; gap: 6px; width: auto; padding: 0 11px 0 8px; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -67,6 +67,7 @@ header.solid { background: var(--paper); border-bottom: 3px solid var(--ink); }
 details { margin-top: 10px; } summary { cursor: pointer; padding: 8px 0; text-align: center; color: var(--soft); font-size: 15px; }
 .trial { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .trial button, .quiet { min-height: 44px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; font-size: 15px; font-weight: 600; } .trial [aria-pressed=true] { background: var(--ink); color: #fff; }
 .quiet { display: inline-flex; align-items: center; gap: 6px; }
+.invite { width: 100%; justify-content: center; margin-top: 12px; }
 
 .tag { display: flex; align-items: center; gap: 10px; margin: -18px -18px 16px; padding: 7px 18px 7px 14px; border-bottom: 3px solid var(--ink); background: var(--c); color: var(--on, #fff); font-size: 18px; } .tag span { margin-left: auto; font-size: 16px; }
 .svet { --c: var(--svet); } .cesko { --c: var(--cesko); } .kraj { --c: var(--kraj); } .obec { --c: var(--obec); --on: var(--ink); } .mapa { --c: var(--mapa); }
