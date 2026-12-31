@@ -179,7 +179,6 @@ h3 { margin: 18px 0 2px; font: 800 22px/1.1 var(--head); }
 
 @media (max-width: 380px) { .steps { gap: 3px; } }
 @media (max-width: 899px) { .guest .window { display: none; } .guest h1 { margin: -18px -16px 14px; padding: 12px 16px; border-bottom: 3px solid var(--ink); background: var(--field); font-size: 27px; } }
-@media (max-width: 899px) and (max-height: 720px) { .home .count + .hello { display: none; } }
 @media (max-height: 640px) { .sheet { max-height: calc(100dvh - 130px); } .home, .result { max-height: calc(100dvh - var(--bar) - 110px); } .hello { font-size: 19px; margin-bottom: 10px; } }
 @media (min-width: 900px) {
   :root { --bar: 0px; }

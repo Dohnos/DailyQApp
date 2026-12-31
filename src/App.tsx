@@ -292,7 +292,6 @@ export function App() {
             <p className="meta"><b>Vyrážíme na Nový rok</b><span>1. ledna 2027</span></p>
             <h1>Pepík vyrazí na cestu přesně o půlnoci</h1>
             <StartCountdown onZero={open} />
-            <p className="hello">„Batoh mám sbalený. Kudy půjdu, to ti povím až o půlnoci!“</p>
             {!me.nick && <button className="go big" onClick={() => go('profil')}>Založit si účet</button>}
             {tryout}
           </section>
