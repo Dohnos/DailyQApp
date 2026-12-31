@@ -3,6 +3,7 @@ import { REGIONS } from '../shared/regions.ts'
 
 export const WEB = 'ceskypepik.cz'
 export type Scene = 'hadej' | 'cedule' | 'cesta' | 'otazka' | 'a' | 'b' | 'komentar' | 'dalsi' | 'ucet' | 'konec'
+  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud'
 /** Co Pepík říká (say) a co je u toho v titulku (cap). gap = ticho před větou v sekundách. */
 export interface Line { scene: Scene; say: string; cap?: string; gap: number }
 
@@ -29,6 +30,30 @@ export function script(p: Place): Line[] {
     { scene: 'konec', gap: 0.4, say: 'Hraj s námi! Český Pepík, tečka, cé zet.' },
   ]
 }
+
+/** Upoutávka na celou cestu: npm run video -- start. Adresu neříká, odkaz je v profilu. */
+export const trailer = (): Line[] => [
+  { scene: 'napad', gap: 0.2, say: 'Projdu pěšky celé Česko.', cap: 'Projdu pěšky celé Česko.' },
+  { scene: 'vsechny', gap: 0.15, say: 'Obec po obci. Úplně všechny!', cap: 'Obec po obci. Úplně všechny!' },
+  { scene: 'pocet', gap: 0.35, say: 'Je jich šest tisíc dvě stě padesát osm.' },
+  { scene: 'denne', gap: 0.35, say: 'Každý den dojdu do jedné.' },
+  { scene: 'roky', gap: 0.15, say: 'Potrvá mi to sedmnáct let.' },
+  { scene: 'otazky', gap: 0.4, say: 'V každé obci pro tebe mám pět otázek.', cap: '' },
+  { scene: 'stitek', gap: 0.3, say: 'A za odpovědi dostaneš štítek na hůl.' },
+  { scene: 'utebe', gap: 0.4, say: 'Jednou dojdu i k tobě!', cap: 'Jednou dojdu i k tobě!' },
+  { scene: 'odkud', gap: 0.15, say: 'Napiš mi, odkud jsi.' },
+  { scene: 'konec', gap: 0.45, say: 'Vyrážím prvního ledna. Hraj s námi! Odkaz najdeš v profilu.' },
+]
+export const TRAILER_CAPTION = `Projdu pěšky celé Česko. Obec po obci, všech 6 258. 🥾
+
+Začínám v Krásné, nejzápadnější obci republiky. Skončím v Bukovci, úplně na východě. Každý den jedna obec a v ní pro tebe pět otázek. Potrvá mi to 17 let.
+
+Vyrážím 1. 1. 2027. Hra je zdarma, odkaz najdeš v profilu.
+
+Jednou dojdu i k tobě. Odkud jsi? Napiš do komentářů 👇
+
+#ceskypepik #cestujemepocesku #ceskarepublika #kviz #vylety
+`
 
 const tag = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 /** Text pod příspěvek na Instagram. */

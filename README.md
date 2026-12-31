@@ -71,13 +71,14 @@ Hranice krajů a souřadnice obcí © přispěvatelé [OpenStreetMap](https://ww
 npm run video                    # dnešní obec
 npm run video -- zitra           # zítřejší obec
 npm run video -- krasna          # konkrétní obec (id nebo název)
+npm run video -- start           # upoutávka na celou cestu
 npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 ```
 
 Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
 
 - `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/places.ts`, nová obec tak má video bez další práce.
-- `video/film.ts` a `film.css` – kamera, titulky a karty nad 3D světem ze hry. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.
+- `video/studio.ts` – svět, mluvení a snímkování pro oba filmy. `video/film.ts` a `film.css` – denní video, `video/start.ts` a `start.css` – upoutávka. Mapu cesty kreslí `brand/cesta.ts`. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.
 - Potřebuje `ffmpeg` a Playwright s Chromiem (v projektu nebo globálně). Hlas je Supertonic 3 (váhy OpenRAIL-M) přes sherpa-onnx, běží místně a nic neposílá ven.
 
 ## Grafika a značka
@@ -85,6 +86,7 @@ Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Tr
 ```
 npm run grafika                  # loga, ikony, bannery, příspěvky a manuál
 npm run grafika -- krasna        # denní sada pro obec do brand/hotovo/ (také: dnes, zitra)
+npm run grafika -- start         # dva příspěvky ke startu profilu
 npm run grafika -- manual        # jen manuál
 ```
 

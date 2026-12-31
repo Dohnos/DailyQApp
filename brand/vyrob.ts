@@ -9,15 +9,15 @@ import { PLACES } from '../shared/places.ts'
 import { walkOn } from '../shared/route.ts'
 import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
-import { DAILY, STATIC, WEBSITE, type Format } from './formaty.ts'
+import { DAILY, START, STATIC, WEBSITE, type Format } from './formaty.ts'
 import type { Job } from './grafika.ts'
 
 const HERE = import.meta.dirname, ROOT = join(HERE, '..'), PUBLIC = join(ROOT, 'public')
 const wish = process.argv.slice(2).join(' '), today = gameDate(), t0 = Date.now()
 const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
 const at = (date: string) => PLACES[itineraryIndex(date, PLACES.length)]!
-const place = !wish || wish === 'manual' ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
-if (wish && wish !== 'manual' && !place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
+const special = wish === 'manual' || wish === 'start', place = !wish || special ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+if (wish && !special && !place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
 
 const need = createRequire(import.meta.url)
 interface Page { on(e: 'pageerror', f: (e: Error) => void): void; addInitScript(s: string): Promise<unknown>; goto(u: string, o?: object): Promise<unknown>; setContent(s: string): Promise<unknown>; waitForFunction(s: string, a: null, o: { timeout: number }): Promise<unknown>; evaluate(s: string): Promise<unknown>; screenshot(o: object): Promise<Buffer>; pdf(o: object): Promise<Buffer>; close(): Promise<void> }
@@ -61,6 +61,7 @@ function ico(images: [number, Buffer][]) {
 }
 /** Tři obrázky najednou, víc by se přetahovalo o procesor. */
 async function all(jobs: (() => Promise<void>)[]) { let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < jobs.length) await jobs[i++]!() })) }
+const start = (f: Format) => () => paint(f, { id: f.id, season: 'zima' }, join(HERE, 'site', `${f.id}.png`))
 
 try {
   if (place) {
@@ -70,12 +71,16 @@ try {
     const job = { walk: walkOn(date, PLACES), season: seasonOf(date), place: place.id, tomorrow: at(addDays(date, 1)).id, number: dayNumber(date) }
     await all(DAILY.map((f) => () => paint(f, { id: f.id, ...job }, join(out, `${place.id}-${f.id}.png`))))
     console.log(`${place.name}, ${date}: brand/hotovo/${place.id}/ (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
+  } else if (wish === 'start') {
+    await all(START.map(start))
+    console.log(`Hotovo za ${((Date.now() - t0) / 1000).toFixed(0)} s: brand/site/start-1.png a start-2.png`)
   } else {
     if (wish !== 'manual') {
       const LOGO = join(HERE, 'logo'), PNG = join(LOGO, 'png'), SITE = join(HERE, 'site')
       mkdirSync(PNG, { recursive: true }); mkdirSync(SITE, { recursive: true })
       const svg = (n: string) => readFileSync(join(LOGO, `${n}.svg`), 'utf8')
       await all([
+        ...START.map(start),
         ...STATIC.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(SITE, `${f.id}.png`))),
         ...WEBSITE.map((f) => () => paint(f, { id: f.id, season: 'leto' }, join(PUBLIC, f.id === 'og' || f.id === 'pepik-u-cedule' ? `${f.id}.jpg` : `${f.id}.png`))),
         ...readdirSync(LOGO).filter((n) => n.endsWith('.svg')).map((n) => async () => { await raster(svg(n.slice(0, -4)), n.startsWith('znacka') ? 1024 : n.includes('vysku') ? 1200 : 2000, join(PNG, n.replace('.svg', '.png'))) }),

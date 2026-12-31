@@ -1,0 +1,4 @@
+/* Mapa celé cesty, společná pro upoutávku a příspěvek. */
+.cesta { display: block; width: 100%; overflow: visible; } .cesta path { stroke-linejoin: round; stroke-linecap: round; }
+.cesta .okraj path { fill: none; stroke: var(--ink); stroke-width: 7; } .cesta .kraj { fill: #f3ead2; stroke: var(--ink); stroke-width: 1.1; } .cesta .hotovo { fill: #a9d58a; }
+.cesta .podklad path { fill: none; stroke: #fff; stroke-width: 7.500; } .cesta .cara path { fill: none; stroke: var(--cesko); stroke-width: 3.600; }

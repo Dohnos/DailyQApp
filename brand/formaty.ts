@@ -26,6 +26,11 @@ export const WEBSITE: Format[] = [
   f('ikona-512', 512, 512, 'Ikona aplikace'),
   f('ikona-maska-512', 512, 512, 'Ikona pro Android, který si ji sám ořízne'),
 ]
+/** Zimní příspěvky ke startu profilu. */
+export const START: Format[] = [
+  f('start-1', 1080, 1350, 'Start profilu: mapa celé cesty'),
+  f('start-2', 1080, 1350, 'Start profilu: odkud jsi?'),
+]
 /** Denní sada pro jednu obec. */
 export const DAILY: Format[] = [
   f('prispevek', 1080, 1350, 'Příspěvek s otázkou A/B'),

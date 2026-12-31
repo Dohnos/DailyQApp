@@ -1,0 +1,8 @@
+/* Karty jen pro upoutávku, zbytek je ve film.css. */
+.pocet, .rok { display: grid; justify-items: center; padding: 10px 20px 16px; border: 3.5px solid var(--ink); border-radius: 6px; background: #fff; } .pocet i, .rok i { font-style: normal; font-weight: 700; }
+.pocet { inset: 186px 60px auto; } .pocet b { font-size: 138px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cesko); } .pocet i { font-size: 34px; }
+.mapa { inset: 360px 24px auto; } .hlava { position: absolute; left: 0; top: 0; width: 68px; height: 68px; border: 3.5px solid var(--ink); border-radius: 50%; background: #ffe9a8; }
+.rok { inset: 672px 130px auto; padding: 4px 12px 10px; } .rok b { font-size: 62px; line-height: 1; font-variant-numeric: tabular-nums; } .rok i { font-size: 21px; white-space: nowrap; }
+#o .pet { inset: 352px 60px auto; } .pet li { font-size: 28px !important; }
+.odznaky { isolation: isolate; inset: 372px 10px auto; display: flex; justify-content: center; align-items: end; height: 270px; } .odznaky canvas { width: 166px; height: auto; margin: 0 -4px; } .odznaky canvas:nth-child(2) { width: 204px; z-index: 1; }
+#o .odkud { top: 694px; }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PLACES } from '../shared/places.ts'
-import { caption, script, WEB } from '../video/scenar.ts'
+import { TOWNS } from '../brand/cesta.ts'
+import { caption, script, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
 
 describe('scénář videa', () => {
   it.each(PLACES.map((p) => [p.name, p] as const))('%s má všechny scény a titulky, které se vejdou', (_, p) => {
@@ -9,6 +10,11 @@ describe('scénář videa', () => {
     for (const l of lines) { expect(l.say.trim()).not.toBe(''); expect((l.cap ?? '').length).toBeLessThanOrEqual(75) }
     // celý pozdrav zazní, nic se při dělení na věty neztratí
     expect(lines.filter((l) => l.scene === 'cesta').map((l) => l.say).join(' ')).toBe(p.hello)
+  })
+  it('upoutávka má titulky, které se vejdou, a mluví o stejném počtu obcí jako mapa', () => {
+    for (const l of trailer()) expect((l.cap ?? '').length).toBeLessThanOrEqual(75)
+    expect(TOWNS).toBe(6258)
+    expect(TRAILER_CAPTION).toContain('6 258')
   })
   it('popisek neprozradí správnou odpověď a má adresu hry', () => {
     const c = caption(PLACES[0]!)
