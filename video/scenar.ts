@@ -5,7 +5,7 @@ export const WEB = 'ceskypepik.cz'
 export type Scene = 'hadej' | 'cedule' | 'cesta' | 'otazka' | 'a' | 'b' | 'komentar' | 'dalsi' | 'ucet' | 'konec'
   | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'rok' | 'chlub' | 'kdo' | 'tlacitko' | 'karta' | 'kam' | 'vyzva' | 'prekonaji' | 'posli'
 /** Co Pepík říká (say) a co je u toho v titulku (cap). gap = ticho před větou v sekundách. */
-export interface Line { scene: Scene; say: string; cap?: string; gap: number }
+export interface Line { scene: Scene; say: string; cap?: string; gap: number; /** Navazuje na předchozí větu, řekne se s ní jedním dechem. */ on?: true }
 
 const cap1 = (s: string) => s.charAt(0).toLocaleUpperCase('cs') + s.slice(1)
 const low1 = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1)
@@ -20,10 +20,10 @@ export function script(p: Place): Line[] {
   return [
     { scene: 'hadej', gap: 0.25, say: 'Hádej, kde jsem se dneska probudil?', cap: 'Hádej, kde jsem se dneska probudil?' },
     { scene: 'cedule', gap: 0.3, say: `${where}!${region}`, cap: `${where}!${region}` },
-    ...sentences(p.hello).map((s, i): Line => ({ scene: 'cesta', gap: i ? 0.08 : 0.25, say: s, cap: s })),
+    ...sentences(p.hello).map((s, i): Line => ({ scene: 'cesta', gap: 0.25, say: s, cap: s, ...(i ? { on: true as const } : {}) })),
     { scene: 'otazka', gap: 0.35, say: ab.text },
-    { scene: 'a', gap: 0.1, say: `${a},` },
-    { scene: 'b', gap: 0.02, say: `nebo ${low1(b!)}?` },
+    { scene: 'a', gap: 0, say: `${a},`, on: true },
+    { scene: 'b', gap: 0, say: `nebo ${low1(b!)}?`, on: true },
     { scene: 'komentar', gap: 0.2, say: 'Napiš do komentáře áčko, nebo béčko!' },
     { scene: 'dalsi', gap: 0.45, say: 'Další otázky najdeš ve hře.', cap: 'Další otázky najdeš ve hře' },
     { scene: 'ucet', gap: 0.35, say: 'Registruj se, sbírej štítky, oblékej Pepíka a umisťuj se v žebříčku!' },

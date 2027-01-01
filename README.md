@@ -86,10 +86,10 @@ npm run video -- sdileni         # reels o sdílení výsledku a výzvě kamará
 npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 ```
 
-Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
+Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5), `--tempo 1.02`, `--pokusy 4` (kolikrát se každá věta namluví, vybere se nejživější) a `--zvuk 1` (jen MP3 na poslech, hotové za půl minuty).
 
 - `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/obce/`, nová obec tak má video bez další práce.
-- `video/studio.ts` – svět, mluvení a snímkování pro oba filmy. `video/film.ts` a `film.css` – denní video, `video/start.ts` a `start.css` – upoutávka. Mapu cesty kreslí `brand/cesta.ts`. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.
+- `video/studio.ts` – svět, mluvení a snímkování pro oba filmy. `video/film.ts` a `film.css` – denní video, `video/start.ts` a `start.css` – upoutávka. Mapu cesty kreslí `brand/cesta.ts`. `video/mluv.ts` – namluvení vět, `video/hlas.ts` – výběr nejlepšího pokusu a úprava zvuku. `video/vyrob.ts` – celá výroba, natáčení a střih.
 - Potřebuje `ffmpeg` a Playwright s Chromiem (v projektu nebo globálně). Hlas je Supertonic 3 (váhy OpenRAIL-M) přes sherpa-onnx, běží místně a nic neposílá ven.
 
 ## Grafika a značka
