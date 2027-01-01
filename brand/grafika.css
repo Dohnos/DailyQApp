@@ -36,7 +36,8 @@
 .write2 { inset: auto 34px 26px; padding: 9px; border: 3.5px solid var(--ink); border-radius: 5px; background: var(--obec); text-align: center; font: 800 30px/1.1 var(--head); }
 .day { left: 0; right: 0; text-align: center; font-size: 20px; font-weight: 600; } .day b { margin-right: 6px; }
 .f-prispevek .sign { top: 14px; padding: 4px 11px; } .f-prispevek .sign svg { height: 36px; } .f-prispevek .day { display: none; } .f-prispevek .card { top: auto; bottom: 90px; } .f-prispevek .ground { top: 300px; }
-.story .sign { top: 118px; } .story .sign svg { height: 42px; } .story #o .go { left: 34px; right: 34px; bottom: 176px; min-height: 66px; font-size: 32px; }
+/* logo vlevo, aby nezakrylo dominantu za cedulí */
+.story .sign { left: 34px; top: 118px; translate: none; } .story .sign svg { height: 42px; } .story #o .go { left: 34px; right: 34px; bottom: 176px; min-height: 66px; font-size: 32px; }
 .f-story-rano .day { top: 338px; } .f-story-rano .card { top: 374px; } .f-story-rano .card h1 { font-size: 30px; } .f-story-rano .ground { top: 335px; } .f-story-rano .vyzva { top: 630px; }
 .f-story-vecer .sign { top: 106px; } .f-story-vecer .card { top: 306px; padding: 12px 16px; } .f-story-vecer .card .tag { display: none; } .f-story-vecer .card h1 { font-size: 27px; } .f-story-vecer .card .arrow { min-height: 54px; font-size: 21px; } .f-story-vecer .card .arrow b { font-size: 27px; } .f-story-vecer .arrows { margin-top: 10px; gap: 7px; } .f-story-vecer .ground { top: 296px; }
 .why { margin-top: 14px; font-size: 18px; font-weight: 600; line-height: 1.25; } .next { inset: auto 34px 252px; display: flex; align-items: center; gap: 14px; padding: 8px 16px 8px 8px; border: 3.5px solid var(--ink); border-radius: 6px; background: #f7d774; line-height: 1.15; } .next canvas { width: 88px; height: 88px; } .next p { font-size: 18px; } .next b { display: block; margin: 3px 0; font-size: 26px; } .next small { font-size: 17px; }
