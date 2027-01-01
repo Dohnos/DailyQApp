@@ -13,3 +13,15 @@ export function sameHash(a: string, b: string) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
   return d === 0
 }
+
+// Bez I, L, O a U, aby se kód dal bez chyby opsat z papíru.
+const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+/** Záchranný kód k zapomenutému heslu: 80 náhodných bitů ve tvaru XXXX-XXXX-XXXX-XXXX. */
+export const newRescueCode = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => LETTERS[b & 31]).join('').replace(/.{4}(?=.)/g, '$&-')
+/** Odpustí malá písmena, mezery, pomlčky i záměnu O za 0 a I, L za 1. Vrací null, když to kód být nemůže. */
+export function rescueKey(code: unknown): string | null {
+  if (typeof code !== 'string' || code.length > 60) return null
+  const k = code.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1')
+  return k.length === 16 && [...k].every((c) => LETTERS.includes(c)) ? k : null
+}
+export const hashRescue = (owner: string, key: string) => sha256(`zachrana:${owner}:${key}`)

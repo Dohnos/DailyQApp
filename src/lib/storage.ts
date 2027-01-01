@@ -6,7 +6,7 @@ const KEY = 'cesky-pepik:v1'
 export interface Slot { placeId: string; answers: AnswerRecord[] }
 export type Days = Record<string, Slot>
 /** Hráč uložený v tomto prohlížeči. Bez účtu je to host. */
-export interface LocalPlayer { days: Days; owned: string[]; gear: Gear; since: string; account?: { nick: string; home: RegionId; salt: string; hash: string } }
+export interface LocalPlayer { days: Days; owned: string[]; gear: Gear; since: string; account?: { nick: string; home: RegionId; salt: string; hash: string; rescue?: string } }
 interface Settings { sound: boolean; music: boolean; welcomed: boolean }
 interface Saved extends Settings { players: Record<string, LocalPlayer>; current: string; token?: string }
 

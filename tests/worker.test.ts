@@ -157,12 +157,51 @@ describe('účty', () => {
     expect((await call('/login', { body: { nick: 'Bára', password: HESLO } })).status).toBe(429)
   })
 
+  const obnov = (code: string, password = 'novetajne1', nick = 'bára') => call('/recover', { token: B, body: { nick, code, password } })
+
+  it('záchranný kód nastaví nové heslo, odhlásí ostatní a podruhé neplatí', async () => {
+    await finish()
+    const { token, code } = (await reg('Bára')).data
+    expect(code).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/)
+    expect(JSON.stringify(db.prepare('SELECT * FROM recovery').all())).not.toContain(code)
+    const { status, data } = await obnov(` ${code.toLowerCase().replaceAll('-', ' ')} `)
+    expect(status).toBe(200)
+    expect(data.me).toMatchObject({ nick: 'Bára', coins: 110 })
+    expect((await call('/me', { token })).status).toBe(401)
+    expect((await call('/me', { token: data.token })).status).toBe(200)
+    expect((await call('/login', { body: { nick: 'Bára', password: HESLO } })).status).toBe(403)
+    expect((await call('/login', { body: { nick: 'Bára', password: 'novetajne1' } })).status).toBe(200)
+    expect((await obnov(code)).status).toBe(403)
+    expect((await obnov(data.code)).status).toBe(200)
+  })
+
+  it('obnova odmítne cizí i nesmyslný kód a slabé heslo, po deseti pokusech zabrzdí', async () => {
+    const { code } = (await reg('Bára')).data, other = (await reg('Karel', B)).data.code
+    expect((await obnov(code, 'kratke')).status).toBe(400)
+    for (const c of [other, 'XXXX', '', '0000-0000-0000-0000']) expect((await obnov(c)).status).toBe(403)
+    expect((await obnov(code, 'novetajne1', 'Nikdo')).status).toBe(403)
+    expect((await call('/login', { body: { nick: 'Bára', password: HESLO } })).status).toBe(200)
+    for (let i = 0; i < 6; i++) await obnov(other)
+    expect((await obnov(code)).status).toBe(429)
+  })
+
+  it('nový kód z profilu zruší starý, host ho nedostane a funguje i bez migrace', async () => {
+    db.exec('DROP TABLE recovery')
+    expect((await call('/code', { token: B, body: {} })).status).toBe(409)
+    const { token, code } = (await reg('Bára')).data
+    db.exec('DROP TABLE recovery') // účet z doby před záchrannými kódy
+    expect((await obnov(code)).status).toBe(403)
+    const first = (await call('/code', { token, body: {} })).data.code, second = (await call('/code', { token, body: {} })).data.code
+    expect((await obnov(first)).status).toBe(403)
+    expect((await obnov(second)).status).toBe(200)
+  })
+
   it('smazání účtu odstraní všechna data', async () => {
     await finish()
     const { token } = (await reg('Bára')).data
     expect((await call('/delete', { token, body: { password: 'spatneheslo' } })).status).toBe(403)
     expect((await call('/delete', { token, body: { password: HESLO } })).status).toBe(200)
-    for (const t of ['players', 'answers', 'results', 'sessions', 'purchases']) expect(db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get()).toEqual({ n: 0 })
+    for (const t of ['players', 'answers', 'results', 'sessions', 'purchases', 'recovery']) expect(db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get()).toEqual({ n: 0 })
   })
 })
 

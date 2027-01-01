@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.7.0 |
+| **Aktuální verze** | 0.8.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -50,6 +50,11 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.8.0 (1. 1. 2027)
+- Zapomenuté heslo jde obnovit: u přihlášení je odkaz „Zapomenuté heslo?“ a nové heslo se nastaví záchranným kódem
+- Kód dostane každý při založení účtu, starší účty si ho vytvoří v Profilu. Kód platí jednou a obnova odhlásí ostatní zařízení.
+- Kontakt na provozovatele je `ceskypepik.cz@seznam.cz`
 
 ### 0.7.0 (1. 1. 2027)
 

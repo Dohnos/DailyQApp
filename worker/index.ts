@@ -4,7 +4,7 @@ import { earned, nickError, nickKey, passwordError, RANGES, rangeStart, streaks,
 import { REGIONS } from '../shared/regions.ts'
 import { heading } from '../shared/route.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
-import { hashPassword, randomHex, sameHash, sha256 } from '../shared/secret.ts'
+import { hashPassword, hashRescue, newRescueCode, randomHex, rescueKey, sameHash, sha256 } from '../shared/secret.ts'
 import { cleanGear, itemById, onSale } from '../shared/shop.ts'
 import { page, slugOf } from './pages.ts'
 import type { AnswerRecord, DayResult, DayStats, DayView, Place, RawAnswer, RegionId } from '../shared/types.ts'
@@ -153,6 +153,52 @@ async function openSession(db: D1Database, player: string) {
   return { token, me: await me(db, player) }
 }
 
+/** Stejná tabulka jako v migrations/0003_recovery.sql, aby se nová verze dala nasadit i bez ruční migrace. */
+const recoveryTable = (db: D1Database) =>
+  db.prepare('CREATE TABLE IF NOT EXISTS recovery (player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, code_hash TEXT NOT NULL) WITHOUT ROWID').run()
+
+/** Nový záchranný kód, starý tím přestane platit. Kód vidí jen hráč, tady zůstane otisk. */
+async function giveCode(db: D1Database, player: string) {
+  const code = newRescueCode()
+  await recoveryTable(db)
+  await db.prepare('INSERT INTO recovery (player_id, code_hash) VALUES (?, ?) ON CONFLICT (player_id) DO UPDATE SET code_hash = excluded.code_hash')
+    .bind(player, await hashRescue(player, rescueKey(code)!)).run()
+  return code
+}
+
+async function freshCode(db: D1Database, player: string) {
+  if (!(await db.prepare('SELECT 1 AS x FROM players WHERE id = ? AND nick IS NOT NULL').bind(player).first())) throw new HttpError(409, 'Nejdřív se přihlas.')
+  await limit(db, 'kod:' + player, 10, 15)
+  return { code: await giveCode(db, player) }
+}
+
+/** Zapomenuté heslo: záchranný kód nastaví nové, odhlásí ostatní zařízení a sám se vymění za další. */
+async function recover(db: D1Database, req: Request) {
+  const { nick, code, password } = await body(req)
+  if (typeof nick !== 'string' || nick.length > 60 || typeof code !== 'string') throw new HttpError(400, 'Vyplň přezdívku a záchranný kód.')
+  const bad = passwordError(password)
+  if (bad) throw new HttpError(400, bad)
+  const ip = await address(req), key = nickKey(nick), typed = rescueKey(code)
+  await limit(db, 'ip:' + ip, 40, 15)
+  await limit(db, 'obnova:' + (await sha256(ip + key)), 10, 15)
+  const wrong = new HttpError(403, 'Přezdívka nebo záchranný kód nesedí.')
+  if (!typed) throw wrong
+  await recoveryTable(db)
+  const row = await db.prepare('SELECT p.id, r.code_hash FROM players p JOIN recovery r ON r.player_id = p.id WHERE p.nick_key = ?').bind(key).first<{ id: string; code_hash: string }>()
+  const used = await hashRescue(row?.id ?? 'nikdo', typed)
+  if (!row || !sameHash(used, row.code_hash)) throw wrong
+  const salt = randomHex(16), hash = await hashPassword(password as string, salt)
+  // podmínka je uvnitř zápisu, aby jeden kód nešel použít dvakrát naráz
+  const valid = 'EXISTS (SELECT 1 FROM recovery WHERE player_id = ? AND code_hash = ?)'
+  await db.batch([
+    db.prepare(`UPDATE players SET salt = ?, pass_hash = ? WHERE id = ? AND ${valid}`).bind(salt, hash, row.id, row.id, used),
+    db.prepare(`DELETE FROM sessions WHERE player_id = ? AND ${valid}`).bind(row.id, row.id, used),
+    db.prepare('DELETE FROM recovery WHERE player_id = ? AND code_hash = ?').bind(row.id, used),
+  ])
+  if (await db.prepare('SELECT pass_hash FROM players WHERE id = ?').bind(row.id).first<string>('pass_hash') !== hash) throw wrong
+  return { ...await openSession(db, row.id), code: await giveCode(db, row.id) }
+}
+
 /** Z hosta udělá registrovaného hráče, takže mu zůstanou štítky i groše. */
 async function register(db: D1Database, req: Request) {
   const player = await playerId(req, db), { nick, password, home } = await body(req)
@@ -170,7 +216,7 @@ async function register(db: D1Database, req: Request) {
   } catch (e) { if (/UNIQUE/i.test(String(e))) throw taken; throw e }
   const row = await db.prepare('SELECT nick_key, pass_hash FROM players WHERE id = ?').bind(player).first<{ nick_key: string; pass_hash: string }>()
   if (row?.pass_hash !== hash) throw new HttpError(409, 'Účet už máš založený.')
-  return openSession(db, player)
+  return { ...await openSession(db, player), code: await giveCode(db, player) }
 }
 
 async function login(db: D1Database, req: Request) {
@@ -251,7 +297,8 @@ async function remove(db: D1Database, player: string, req: Request) {
   if (!row?.pass_hash) throw new HttpError(409, 'Nejdřív se přihlas.')
   await limit(db, 'del:' + player, 10, 15)
   if (typeof password !== 'string' || password.length > 100 || !sameHash(await hashPassword(password, row.salt!), row.pass_hash)) throw new HttpError(403, 'Heslo nesedí.')
-  await db.batch(['answers', 'results', 'purchases', 'sessions'].map((t) => db.prepare(`DELETE FROM ${t} WHERE player_id = ?`).bind(player)).concat(db.prepare('DELETE FROM players WHERE id = ?').bind(player)))
+  await recoveryTable(db)
+  await db.batch(['answers', 'results', 'purchases', 'sessions', 'recovery'].map((t) => db.prepare(`DELETE FROM ${t} WHERE player_id = ?`).bind(player)).concat(db.prepare('DELETE FROM players WHERE id = ?').bind(player)))
   return { ok: true }
 }
 
@@ -285,6 +332,8 @@ export default {
         case 'POST me': return json(await update(db, await who(), req))
         case 'POST register': return json(await register(db, req))
         case 'POST login': return json(await login(db, req))
+        case 'POST recover': return json(await recover(db, req))
+        case 'POST code': return json(await freshCode(db, await who()))
         case 'POST logout': return json(await logout(db, req))
         case 'POST delete': return json(await remove(db, await who(), req))
         case 'POST buy': return json(await buy(db, await who(), req))

@@ -62,9 +62,9 @@ Lokálně: `npm run db:local` a `npm run worker:dev`. `npm run deploy` nepouží
 
 ### Účty
 
-- Účet je přezdívka, heslo a kraj. E-mail se neukládá, takže **zapomenuté heslo nejde obnovit**.
+- Účet je přezdívka, heslo a kraj. E-mail se neukládá. Zapomenuté heslo se obnoví **záchranným kódem**: hráč ho dostane při registraci, nový si vytvoří v profilu. Kód platí jednou, obnova odhlásí ostatní zařízení a dá další. Na serveru je jen jeho otisk (tabulka `recovery`, založí si ji i Worker sám).
 - Heslo se ukládá jen jako PBKDF2-SHA256 (100 000 kol, vlastní sůl), přihlášení jako otisk klíče s platností rok.
-- Pokusy o přihlášení i registrace jsou omezené (tabulka `attempts`). Hráč může účet se vším smazat v profilu.
+- Pokusy o přihlášení, obnovu i registrace jsou omezené (tabulka `attempts`). Hráč může účet se vším smazat v profilu.
 - V režimu localStorage platí účet jen v daném prohlížeči a slouží na vyzkoušení. Účty ani výsledky se na server nepřenášejí.
 - Ukázkoví hráči (`src/lib/samples.ts`) jsou jen ve vývojové a předváděcí verzi, v `npm run build` ne.
 

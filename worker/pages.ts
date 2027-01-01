@@ -138,7 +138,7 @@ export function sitemap(stops: Stop[], today = gameDate()): string {
   const url = (path: string, mod?: string) => `  <url><loc>${ORIGIN}${path}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[url('/', today), ...Object.values(PAGES).map((p) => url(p.path)), url('/obce', today), url('/o-hre/', '2027-01-01'), url('/osobni-udaje/', '2026-12-31'),
+${[url('/', today), ...Object.values(PAGES).map((p) => url(p.path)), url('/obce', today), url('/o-hre/', '2027-01-01'), url('/osobni-udaje/', '2027-01-01'),
     // stránka obce se naposledy změní druhý den, kdy přibudou konečná čísla
     ...stops.map((s) => url(`/obec-${s.slug}`, s.date < today ? addDays(s.date, 1) : today))].join('\n')}
 </urlset>

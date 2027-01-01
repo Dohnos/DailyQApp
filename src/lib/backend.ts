@@ -3,7 +3,7 @@ import { earned, nickError, nickKey, passwordError, rangeStart, streaks, toBoard
 import { PLACES } from '../../shared/places.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../../shared/scoring.ts'
 import { headingOn } from '../../shared/route.ts'
-import { hashPassword, randomHex, sameHash } from '../../shared/secret.ts'
+import { hashPassword, hashRescue, newRescueCode, randomHex, rescueKey, sameHash } from '../../shared/secret.ts'
 import { cleanGear, itemById, onSale, type Gear } from '../../shared/shop.ts'
 import type { AnswerRecord, DayResult, DayStats, DayView, RawAnswer, RegionId } from '../../shared/types.ts'
 import { samplePlayers } from './samples.ts'
@@ -16,11 +16,15 @@ export interface DayBackend {
   history(): Promise<DayResult[]>
   stats(date: string): Promise<DayStats | null>
 }
+/** Přihlášený hráč a jeho záchranný kód, který se ukáže jen jednou. */
+export interface Entered { me: Me; code: string }
 /** Jediné místo, přes které hra čte a zapisuje. Uložiště se dá vyměnit bez zásahu do obrazovek. */
 export interface Backend extends DayBackend {
   /** Sdílí se tabulka mezi zařízeními? */ readonly online: boolean
   me(): Promise<Me>
-  register(nick: string, password: string, home: RegionId): Promise<Me>
+  register(nick: string, password: string, home: RegionId): Promise<Entered>
+  /** Nastaví nové heslo záchranným kódem a přihlásí. */ recover(nick: string, code: string, password: string): Promise<Entered>
+  /** Nový záchranný kód, starý přestane platit. */ newCode(): Promise<string>
   login(nick: string, password: string): Promise<Me>
   logout(): Promise<Me>
   remove(password: string): Promise<Me>
@@ -100,7 +104,24 @@ export class LocalBackend extends LocalDays implements Backend {
     if (Object.hasOwn(store.players(), id) || samplePlayers().some((s) => nickKey(s.nick) === id)) throw new Refused('Tuhle přezdívku už někdo má.')
     const salt = randomHex(16), hash = await hashPassword(password, salt)
     store.promote(id, { ...store.player(), since: gameDate(), account: { nick, home, salt, hash } })
-    return this.me()
+    return { code: await this.newCode(), me: await this.me() }
+  }
+  async newCode() {
+    const account = store.player().account, code = newRescueCode()
+    if (!account) throw new Refused('Nejdřív se přihlas.')
+    const rescue = await hashRescue(nickKey(account.nick), rescueKey(code)!)
+    store.update((p) => ({ ...p, account: p.account && { ...p.account, rescue } }))
+    return code
+  }
+  async recover(nick: string, code: string, password: string) {
+    const bad = passwordError(password), id = nickKey(nick), typed = rescueKey(code), all = store.players()
+    if (bad) throw new Refused(bad)
+    const known = Object.hasOwn(all, id) ? all[id]!.account?.rescue : undefined
+    if (!typed || !known || !sameHash(await hashRescue(id, typed), known)) throw new Refused('Přezdívka nebo záchranný kód nesedí.')
+    const salt = randomHex(16), hash = await hashPassword(password, salt)
+    store.switchTo(id)
+    store.update((p) => ({ ...p, account: p.account && { ...p.account, salt, hash } }))
+    return { code: await this.newCode(), me: await this.me() }
   }
   private async check(p: LocalPlayer | undefined, password: string) { return !!p?.account && sameHash(await hashPassword(password, p.account.salt), p.account.hash) }
   async login(nick: string, password: string) {
@@ -165,14 +186,16 @@ export class ApiBackend implements Backend {
     }
     return r.json() as Promise<T>
   }
-  private async enter(path: string, body: unknown) { const { token, me } = await this.call<{ token: string; me: Me }>(path, body); store.setToken(token); return me }
+  private async enter<T extends { me: Me }>(path: string, body: unknown) { const { token, ...r } = await this.call<T & { token: string }>(path, body); store.setToken(token); return r }
   loadDay(date: string) { return this.call<DayView>(`/day/${date}`) }
   answer(date: string, position: number, raw: RawAnswer) { return this.call<AnswerRecord>(`/day/${date}/answer`, { position, raw }, false) }
   history() { return this.call<DayResult[]>('/history') }
   stats(date: string) { return this.call<DayStats>(`/stats/${date}`).catch(() => null) }
   me() { return this.call<Me>('/me') }
-  register(nick: string, password: string, home: RegionId) { return this.enter('/register', { nick, password, home }) }
-  login(nick: string, password: string) { return this.enter('/login', { nick, password }) }
+  register(nick: string, password: string, home: RegionId) { return this.enter<Entered>('/register', { nick, password, home }) }
+  recover(nick: string, code: string, password: string) { return this.enter<Entered>('/recover', { nick, code, password }) }
+  async newCode() { return (await this.call<{ code: string }>('/code', {}, false)).code }
+  async login(nick: string, password: string) { return (await this.enter<{ me: Me }>('/login', { nick, password })).me }
   async logout() { await this.call('/logout', {}).catch(() => {}); store.setToken(); return this.me() }
   async remove(password: string) { await this.call('/delete', { password }, false); store.setToken(); return this.me() }
   update(change: { gear?: Gear; home?: RegionId }) { return this.call<Me>('/me', change, false) }
