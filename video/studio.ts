@@ -14,7 +14,7 @@ import { SKY, World, type Frame } from '../src/scene/World.ts'
 import type { Line, Scene } from './scenar.ts'
 
 /** Časový plán od vyrob.ts: kdy která věta začíná a končí a jak je hlas v každém snímku silný (pohyb pusy). */
-export interface Plan { place: string; season: Season; walk: Walk; total: number; lines: (Line & { from: number; to: number })[]; mouth: number[] }
+export interface Plan { /** Den cesty, ke kterému video patří, a jeho obec. */ date: string; town: string; place: string; season: Season; walk: Walk; total: number; lines: (Line & { from: number; to: number })[]; mouth: number[] }
 /** Kamera a krok světa se tu řídí po snímcích, ne podle hodin. */
 interface Rig { step(dt: number): void; frame: Frame; first: boolean; turn: number; arrived?: () => void; pepik: { update(dt: number): void; mouth: THREE.Object3D; head: THREE.Object3D }; renderer: THREE.WebGLRenderer }
 

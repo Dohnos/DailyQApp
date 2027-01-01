@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_PLACES, PLACES } from '../shared/places.ts'
 import { TOWNS } from '../brand/cesta.ts'
-import { caption, NEW_YEAR_CAPTION, newYear, script, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
+import { brag, bragPoints, caption, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, spoken, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
 
 describe('scénář videa', () => {
   it.each(ALL_PLACES.map((p) => [p.name, p] as const))('%s má všechny scény a titulky, které se vejdou', (_, p) => {
@@ -30,5 +30,21 @@ describe('scénář videa', () => {
     expect(c).toContain(WEB)
     expect(c).toContain('#krasna')
     expect(c).not.toContain(PLACES[0]!.questions[0].explain)
+  })
+})
+
+describe('reels o sdílení', () => {
+  it('body jsou každý den jiné, zlaté, sedí na součet a shodují se v řeči, titulku i popisku', () => {
+    const days = Array.from({ length: 400 }, (_, i) => i + 1)
+    for (const d of days) {
+      const n = brag(d), p = bragPoints(n)
+      expect(n).toBeGreaterThan(400); expect(n + 19).toBeLessThan(500)
+      expect(p.reduce((a, b) => a + b)).toBe(n)
+      expect(p.every((x) => x > 0 && x <= 100)).toBe(true)
+      expect(sharing(d)[0]!.cap).toContain(String(n)); expect(sharingCaption(d)).toContain(`Mám ${n} bodů`)
+      expect(sharing(d)[0]!.say).toContain(spoken(n)); expect(sharing(d)[0]!.say).not.toMatch(/\d/)
+      expect(n).not.toBe(brag(d + 1))
+    }
+    expect([spoken(403), spoken(412), spoken(440), spoken(477)]).toEqual(['čtyři sta tři', 'čtyři sta dvanáct', 'čtyři sta čtyřicet', 'čtyři sta sedmdesát sedm'])
   })
 })

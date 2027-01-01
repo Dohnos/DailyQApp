@@ -3,6 +3,7 @@ import logo from '../brand/logo/logo.svg?raw'
 import './start.css'
 import './sdileni.css'
 import { callToPlay } from '../brand/vyzva.ts'
+import { dayNumber } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import type { Gear } from '../shared/shop.ts'
 import { resultCard } from '../src/lib/card.ts'
@@ -10,10 +11,10 @@ import { drawBadge } from '../src/scene/badge.ts'
 import { snapshot } from '../src/scene/PepikStage.ts'
 import { FINISH } from '../src/scene/World.ts'
 import { FacebookIcon, InstagramIcon, SendIcon, ShareIcon } from '../src/ui/icons.tsx'
-import { BRAG, WEB } from './scenar.ts'
+import { brag, bragPoints, WEB } from './scenar.ts'
 import { $, at, plan, pop, said, studio } from './studio.ts'
 
-const place = PLACES[0]!, { season } = plan
+const { season, date, town } = plan, place = PLACES.find((p) => p.id === town)!, BRAG = brag(dayNumber(date))
 const { world, stand, view, mood, roll } = await studio(place)
 /** Vlaštovka, kterou se na Instagramu posílá příspěvek do zpráv. */
 const PLANE = '<svg class="vlastovka" viewBox="0 0 24 24"><path d="M21.500 3 2.500 3 9.700 11.200 12.300 20.800ZM21.500 3 9.700 11.200" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round" stroke-linecap="round"/></svg>'
@@ -34,7 +35,7 @@ face($('.od'), {}); face($('.komu'), FRIENDS[1]![2])
 drawBadge($('.cena canvas') as HTMLCanvasElement, place.name, place.landmark, 'zlato')
 document.querySelectorAll<HTMLCanvasElement>('.chat canvas').forEach((c, i) => face(c, FRIENDS[i]![2]))
 // přesně ten obrázek, který si hráč z hry pošle
-const url = URL.createObjectURL(await resultCard({ date: '2027-01-01', number: 1, total: BRAG, points: [100, 100, 60, 84, 68], km: 0, place }, {}, season))
+const url = URL.createObjectURL(await resultCard({ date, number: dayNumber(date), total: BRAG, points: bragPoints(BRAG), km: 0, place }, {}, season))
 await Promise.all([...document.querySelectorAll<HTMLImageElement>('.obrazek, .ja img')].map((i) => { i.src = url; return i.decode() }))
 
 const LOW = { x: 0, y: 380, w: 540, h: 330 }, HIGH = { x: 0, y: 168, w: 540, h: 190 }

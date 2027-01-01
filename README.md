@@ -82,7 +82,7 @@ npm run video -- krasna          # konkrétní obec (id nebo název)
 npm run video -- start           # upoutávka na celou cestu
 npm run video -- story           # story na představení hry s místem na odkaz
 npm run video -- novyrok         # novoroční reels z první obce
-npm run video -- sdileni         # reels o sdílení výsledku a výzvě kamarádům
+npm run video -- sdileni --den 2 # reels o sdílení výsledku, s obcí 2. dne cesty (bez --den s dnešní)
 npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 ```
 

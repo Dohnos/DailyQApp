@@ -15,7 +15,7 @@ import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
 import { liveliest, seams, VOICE_SOUND } from './hlas.ts'
 import type { Order } from './mluv.ts'
 import type { Plan } from './studio.ts'
-import { caption, NEW_YEAR_CAPTION, newYear, script, sharing, SHARING_CAPTION, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
+import { caption, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
 
 const VOICE_SHA = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
 const SHERPA = 'sherpa-onnx-node@2.0.4'
@@ -23,9 +23,9 @@ const MODEL = 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11'
 const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = join(HERE, 'hotovo')
 
 const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
-const voice = option('hlas', 5), speed = option('tempo', 1.02), tries = option('pokusy', 4), onlyAt = option('snimek', -1), soundOnly = option('zvuk', 0) > 0, wish = args.join(' ')
+const voice = option('hlas', 5), speed = option('tempo', 1.02), tries = option('pokusy', 4), onlyAt = option('snimek', -1), soundOnly = option('zvuk', 0) > 0, tripDay = option('den', 0), wish = args.join(' ')
 /** Filmy, které nejsou k jedné obci. */
-const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: SHARING_CAPTION } }
+const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: sharingCaption } }
 const special = wish in EXTRA ? EXTRA[wish as keyof typeof EXTRA] : undefined
 
 const today = gameDate()
@@ -37,7 +37,8 @@ let date = day
 while (PLACES[itineraryIndex(date, PLACES.length)] !== place) date = addDays(date, 1)
 
 const t0 = Date.now(), log = (s: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(3)} s  ${s}`)
-if (special) date = START_DATE
+// reels o sdílení ukazuje obec dne, kdy vyjde, ostatní patří k začátku cesty
+if (special) date = wish !== 'sdileni' ? START_DATE : tripDay ? addDays(START_DATE, tripDay - 1) : today
 const name = special ? wish : place.id
 log(special ? special.title : `${place.name}, ${dayNumber(date)}. den cesty (${date})`)
 
@@ -59,7 +60,7 @@ function loadVoice() {
 }
 loadVoice()
 /** Věty, které se říkají jedním dechem, jsou jedna nahrávka. Jednotlivé scény v ní mají jen svůj čas. */
-const breaths = (special ? special.lines() : script(place, PLACES.indexOf(place))).reduce<Line[][]>((a, l) => { if (l.on) a.at(-1)!.push(l); else a.push([l]); return a }, [])
+const breaths = (special ? special.lines(dayNumber(date)) : script(place, PLACES.indexOf(place))).reduce<Line[][]>((a, l) => { if (l.on) a.at(-1)!.push(l); else a.push([l]); return a }, [])
 const takes = breaths.flatMap((b, i) => Array.from({ length: tries }, (_, k) => ({ text: b.map((l) => l.say).join(' '), file: join(CACHE, `veta${i}-${k}.f32`) })))
 const crews = Math.max(1, Math.min(4, cpus().length))
 // dlouhé věty napřed a střídavě, ať všichni skončí zhruba naráz
@@ -136,7 +137,7 @@ try { playwright = need('playwright') } catch { playwright = need(join(execFileS
 const server = await createServer({ root: join(HERE, '..'), logLevel: 'error', server: { port: 5199, hmr: false } })
 await server.listen()
 const url = `${server.resolvedUrls!.local[0]}video/${special ? wish : 'film'}.html`
-const plan: Plan = { place: name, season: seasonOf(date), walk: walkOn(date, PLACES), total, mouth, lines: said }
+const plan: Plan = { place: name, date, town: PLACES[itineraryIndex(date, PLACES.length)]!.id, season: seasonOf(date), walk: walkOn(date, PLACES), total, mouth, lines: said }
 const open = async () => {
   const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })
@@ -184,7 +185,7 @@ try {
     ;[...parts, list, wavFile].forEach((p) => rmSync(p))
     const size = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', out]).toString().trim()
     if (size !== '1080,1920') throw new Error(`Video má špatný rozměr: ${size}`)
-    writeFileSync(join(OUT, `${name}.txt`), special ? special.text : caption(place))
+    writeFileSync(join(OUT, `${name}.txt`), special ? (typeof special.text === 'string' ? special.text : special.text(dayNumber(date))) : caption(place))
     log(`hotovo: video/hotovo/${name}.mp4 (${(readFileSync(out).length / 1e6).toFixed(1)} MB) a popisek ${name}.txt`)
   }
 } finally { await server.close() }

@@ -99,11 +99,16 @@ Kolik bodů dáš? Napiš do komentářů 👇
 #ceskypepik #novyrok2027 #krasna #kviz #cestujemepocesku
 `
 
-/** Body, kterými se Pepík v reels chlubí. Vyslovuje je věta v `sharing`. */
-export const BRAG = 412
+/** Body, kterými se Pepík v reels chlubí. Každý den jiné, vždy na zlatý štítek (403–480), aby kamarád mohl mít ještě víc. */
+export const brag = (day: number) => 403 + ((day * 37) % 78)
+/** Body za jednotlivé otázky, které dají ten součet a ve hře opravdu můžou padnout. */
+export const bragPoints = (total: number) => { const word = total > 440 ? 100 : 60, rest = total - 200 - word, guess = Math.min(100, Math.ceil(rest / 2) + 7); return [100, word, 100, guess, rest - guess] }
+const ONES = ['', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct', 'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct'], TENS = ['', '', 'dvacet', 'třicet', 'čtyřicet', 'padesát', 'šedesát', 'sedmdesát', 'osmdesát', 'devadesát']
+/** Číslo od 400 do 499 slovy, číslice by hlas četl cizí řečí. */
+export const spoken = (n: number) => { const r = n - 400; return ['čtyři sta', r < 20 ? ONES[r] : `${TENS[Math.floor(r / 10)]} ${ONES[r % 10]}`].join(' ').trim() }
 /** Reels o sdílení výsledku: npm run video -- sdileni. Neprozrazuje žádnou otázku ani odpověď. */
-export const sharing = (): Line[] => [
-  { scene: 'chlub', gap: 0.2, say: 'Mám čtyři sta dvanáct bodů!', cap: `Mám ${BRAG} bodů!` },
+export const sharing = (day = 1): Line[] => [
+  { scene: 'chlub', gap: 0.2, say: `Mám ${spoken(brag(day))} bodů!`, cap: `Mám ${brag(day)} bodů!` },
   { scene: 'kdo', gap: 0.1, say: 'Kdo dá víc?', cap: 'Kdo dá víc?' },
   { scene: 'tlacitko', gap: 0.4, say: 'Dohraj dnešní cestu a klepni na Sdílet výsledek.', cap: 'Klepni na Sdílet výsledek' },
   { scene: 'karta', gap: 0.4, say: 'Hra ti vyrobí obrázek.', cap: 'Pochlub se!' },
@@ -113,7 +118,7 @@ export const sharing = (): Line[] => [
   { scene: 'posli', gap: 0.4, say: 'Klepni tady na vlaštovku a pošli tohle video kamarádovi!' },
   { scene: 'konec', gap: 0.6, say: 'Hraj s námi! Český Pepík, tečka, cé zet.' },
 ]
-export const SHARING_CAPTION = `Mám ${BRAG} bodů. Kdo dá víc? 🥇
+export const sharingCaption = (day = 1) => `Mám ${brag(day)} bodů. Kdo dá víc? 🥇
 
 Nově se v Českém Pepíkovi můžeš pochlubit výsledkem:
 1️⃣ Dohraj dnešní cestu
