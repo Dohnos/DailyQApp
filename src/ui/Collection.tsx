@@ -20,6 +20,9 @@ export function Badge({ r }: { r: { total: number; place: Pick<DayResult['place'
   return <canvas ref={ref} width={300} height={360} className="badge" role="img" aria-label={`${TIER_NAME[tierOf(r.total)]} štítek ${r.place.name}`} />
 }
 
+/** Přehled všech projitých obcí je samostatná stránka ze serveru, v ukázce z jednoho souboru není. */
+const AllTowns = () => import.meta.env.VITE_PREVIEW === '1' ? null : <div className="towns"><a className="go plain" href="/obce">Kudy Pepík prošel</a><p className="note">Všechny obce na cestě a jak se v nich hráčům dařilo.</p></div>
+
 export function CollectionPage({ history }: { history: DayResult[] }) {
   const [tab, setTab] = useState<'hul' | 'mapa'>('hul')
   const tabs = <div className="switch" role="group" aria-label="Sbírka"><button aria-pressed={tab === 'hul'} onClick={() => setTab('hul')}>Štítky</button><button aria-pressed={tab === 'mapa'} onClick={() => setTab('mapa')}>Mapa cest</button></div>
@@ -54,8 +57,8 @@ function StickPage({ history, tabs }: { history: DayResult[]; tabs: ReactNode })
             {months.length > 1 && <div className="tabs" role="group" aria-label="Měsíc">{months.map((m) => <button key={m} aria-pressed={m === month} onClick={() => setMonth(m)}>{monthName(m)}</button>)}</div>}
             <h2>{month && monthName(month)}</h2>
             <ul className="badges">{shown.map((r) => <li key={r.date}><Badge r={r} /><b>{r.place.slug ? <a href={`/obec-${r.place.slug}`}>{r.place.name}</a> : r.place.name}</b><span>{czDate(r.date)}</span><span>{r.total} bodů</span></li>)}</ul>
-            {shown.some((r) => r.place.slug) && <p className="note"><a href="/obce">Všechny obce, kudy Pepík prošel</a></p>}
           </>}
+        <AllTowns />
       </section>
     </div>
   )
@@ -63,5 +66,5 @@ function StickPage({ history, tabs }: { history: DayResult[]; tabs: ReactNode })
 
 function MapPage({ history, tabs }: { history: DayResult[]; tabs: ReactNode }) {
   const places = useMemo(() => visits(history), [history])
-  return <div className="page mappage"><section>{tabs}<h1>Kudy jsme šli</h1><Journey places={places} /></section></div>
+  return <div className="page mappage"><section>{tabs}<h1>Kudy jsme šli</h1><Journey places={places}><AllTowns /></Journey></section></div>
 }

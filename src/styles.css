@@ -142,6 +142,7 @@ input[type=range]:focus-visible { outline-offset: 0; }
 dl { display: flex; flex-wrap: wrap; gap: 10px 28px; } dl div { display: flex; flex-direction: column-reverse; } dd { font: 800 42px/1 var(--head); } dt { color: var(--soft); font-size: 15px; }
 .been-list li { padding: 8px 0; border-top: 2px solid var(--line); line-height: 1.3; } .been-list b { display: block; font-size: 15px; color: var(--soft); }
 .journey .map { max-height: none; margin: 16px 0; } .journey .note { margin: 10px 0; }
+.towns { max-width: 440px; margin: 22px 0; } .towns .go { display: flex; text-decoration: none; } .towns .note { margin-top: 8px; }
 .credit { font-size: 14px; color: var(--soft); } .credit a { color: inherit; }
 
 /* krám s markýzou */
