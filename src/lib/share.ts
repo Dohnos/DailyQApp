@@ -19,3 +19,12 @@ export async function share(text: string): Promise<'shared' | 'copied' | 'failed
   }
   try { await navigator.clipboard.writeText(text); return 'copied' } catch { return 'failed' }
 }
+
+/** Umí telefon předat obrázek rovnou jiné aplikaci? Na počítači v nabídce Instagram ani Facebook nejsou. */
+export const canSend = (file: File) => matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] })
+/** Jen obrázek bez textu: s textem by iPhone některé aplikace z nabídky vynechal. */
+export async function sendImage(file: File): Promise<boolean> {
+  try { await navigator.share({ files: [file] }); return true } catch (e) { return (e as Error).name === 'AbortError' }
+}
+/** Okno Facebooku s odkazem na hru. Obrázek z webu převzít neumí, ukáže náhled stránky. */
+export const FACEBOOK = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(LINK + '/')}`

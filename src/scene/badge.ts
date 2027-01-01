@@ -31,10 +31,11 @@ export function drawShadow(c: HTMLCanvasElement, l: LandmarkId) {
   g.drawImage(p, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1d2438'; g.fillRect(0, 0, 420, 420)
 }
 
-/** Plechový štítek na hůl, 300 × 360. */
-export function drawBadge(c: HTMLCanvasElement, name: string, landmark: LandmarkId, tier: Tier) {
-  c.width = 300; c.height = 360
+/** Plechový štítek na hůl, 300 × 360, pro tisk a sdílení `scale`krát větší. */
+export function drawBadge(c: HTMLCanvasElement, name: string, landmark: LandmarkId, tier: Tier, scale = 1) {
+  c.width = 300 * scale; c.height = 360 * scale
   const g = c.getContext('2d')!, [hi, mid, lo] = METAL[tier]
+  g.scale(scale, scale)
   const shape = (i: number) => {
     g.beginPath(); g.moveTo(22 + i, 40 + i)
     g.quadraticCurveTo(86, 38 + i, 150, 8 + i * 1.1); g.quadraticCurveTo(214, 38 + i, 278 - i, 40 + i)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.8.1 |
+| **Aktuální verze** | 0.9.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -50,6 +50,11 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.9.0 (1. 1. 2027)
+- „Poslat výsledek“ je teď „Sdílet výsledek“ a nabídne Instagram, Facebook a zprávu
+- Hra k tomu vyrobí obrázek na výšku do story: hráčův Pepík i s výbavou, štítek, body a adresa hry (`src/lib/card.ts`). Otázky ani odpovědi na něm nejsou, aby je kamarádům neprozradil.
+- Na telefonu se obrázek předá rovnou do aplikace, na počítači se stáhne a Facebook otevře okno s odkazem na hru
 
 ### 0.8.1 (1. 1. 2027)
 - Na obrazovce Hůl je u štítků i pod Mapou cest tlačítko „Kudy Pepík prošel“, které otevře přehled obcí `/obce`

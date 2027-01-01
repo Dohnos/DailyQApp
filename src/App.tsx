@@ -12,7 +12,7 @@ import { play } from './lib/audio.ts'
 import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
 import { music } from './lib/music.ts'
 import { offerInstall } from './lib/install.ts'
-import { ABOUT, INVITE, share, shareText } from './lib/share.ts'
+import { ABOUT, INVITE, share } from './lib/share.ts'
 import logo from '../brand/logo/logo.svg'
 import { settings, store } from './lib/storage.ts'
 import { setPortraitSource, TIER_NAME } from './scene/badge.ts'
@@ -22,11 +22,12 @@ import { ProfilePage } from './ui/Account.tsx'
 import { BoardPage } from './ui/Board.tsx'
 import { Badge, CollectionPage } from './ui/Collection.tsx'
 import { CoinRules } from './ui/Coins.tsx'
-import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon, TrainIcon } from './ui/icons.tsx'
+import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, SendIcon, ShareIcon, ShopIcon, SoundIcon, StickIcon, TrainIcon } from './ui/icons.tsx'
 import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
 import { coinsWord, ShopPage } from './ui/Shop.tsx'
 import { Install } from './ui/Install.tsx'
+import { ShareResult } from './ui/Share.tsx'
 import { Rules, Welcome } from './ui/Welcome.tsx'
 
 type Screen = 'domu' | 'hra' | 'vysledek' | 'hul' | 'zebricek' | 'obchod' | 'profil'
@@ -103,7 +104,7 @@ export function App() {
   const [sounds, setSounds] = useState(false)
   const [sound, setSound] = useState(settings.sound.get)
   const [tune, setTune] = useState(settings.music.get)
-  const [shared, setShared] = useState('')
+  const [sharing, setSharing] = useState(false)
   const [flat, setFlat] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const world = useRef<World | null>(null)
@@ -118,7 +119,7 @@ export function App() {
     if (waiting) { setDay(null); try { setMe(await real.me()) } catch { /* odpočet běží i bez serveru */ } return }
     try {
       const [d, h, m] = await Promise.all([backend.loadDay(date), backend.history(), real.me()])
-      setMe(m); setDay(d); setHistory(h); setPos(Math.min(d.answers.length, 4)); setShared('')
+      setMe(m); setDay(d); setHistory(h); setPos(Math.min(d.answers.length, 4)); setSharing(false)
     } catch { setError('Dnešní cestu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.') }
   }, [backend, date, waiting])
   useEffect(() => { void load() }, [load])
@@ -248,10 +249,6 @@ export function App() {
   const follow = (e: MouseEvent, s: Screen) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(s) }
   const setMusic = (on: boolean) => { settings.music.set(on); setTune(on); if (on) void music.start(); else music.stop() }
   const begin = (withMusic: boolean) => { settings.welcomed.set(true); setWelcome(false); setMusic(withMusic) }
-  const doShare = async () => {
-    if (!day || !today) return
-    setShared(told(await share(shareText(day.number, day.place.name, today.points, today.km))))
-  }
   const invite = async () => setInvited(told(await share(INVITE)))
   const tryDay = (i: number, s = season) => { setTrial({ backend: trialBackend(), season: s }); setDate(addDays(START_DATE, i)); setScreen('domu'); setDay(null) }
   const endTrial = () => { setTrial(null); setDate(gameDate()); setScreen('domu'); setDay(null) }
@@ -350,7 +347,7 @@ export function App() {
               </div>
             </div>
             <ul className="score">{SCOPES.map((s, i) => <li key={s}><Mark scope={s} size={24} /><span className="sr">{SCOPE_NAME[s]}</span><b>{today.points[i]}</b></li>)}</ul>
-            <button className="go big" onClick={() => void doShare()}><ShareIcon />{shared || 'Poslat výsledek'}</button>
+            <button className="go big" onClick={() => { play('tap'); setSharing(true) }}><SendIcon />Sdílet výsledek</button>
             <Ticket day={day} onZero={nextDay} />
             {!me.nick && !trial && <button className="signup" onClick={() => go('profil')}><b>Založ si účet</b><span>a přidej se do žebříčku</span></button>}
             <button className="go big plain" onClick={() => go('domu')}>Na hlavní stránku</button>
@@ -382,6 +379,7 @@ export function App() {
         <button role="switch" aria-checked={sound} onClick={() => { settings.sound.set(!sound); setSound(!sound); play('tap') }}>Zvuky ve hře<i /></button>
         <button className="go big" onClick={() => setSounds(false)}>Hotovo</button>
       </dialog>
+      {sharing && today && <ShareResult result={today} gear={me.gear} season={season} onClose={() => setSharing(false)} />}
       {welcome && <Welcome season={seasonOf(gameDate())} onDone={begin} />}
     </>
   )

@@ -4,7 +4,7 @@ import pkg from '../package.json'
 import { PLACES } from '../shared/places.ts'
 import { FINISH_COINS, POINTS_PER_COIN, STREAK_CAP, STREAK_COINS } from '../shared/players.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
-import { ABOUT, INVITE, LINK, shareText } from '../src/lib/share.ts'
+import { ABOUT, FACEBOOK, INVITE, LINK, shareText } from '../src/lib/share.ts'
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), exists = (p: string) => existsSync(new URL(`../${p}`, import.meta.url))
 const ORIGIN = 'https://ceskypepik.cz', meta = (h: string, n: string) => new RegExp(`<meta (?:name|property)="${n}" content="([^"]*)"`).exec(h)?.[1] ?? ''
@@ -57,6 +57,9 @@ describe('vyhledávače', () => {
   it('sdílený text vede na hru', () => {
     expect(LINK).toBe(ORIGIN)
     for (const t of [INVITE, shareText(1, 'Krásná', [100, 0, 50, 80, 70], 12)]) expect(t.endsWith(LINK)).toBe(true)
+    // sdílení nesmí kamarádům prozradit odpovědi
+    for (const f of ['src/lib/card.ts', 'src/lib/share.ts', 'src/ui/Share.tsx']) expect(read(f), f).not.toMatch(/solution|explain|questions|answers|\.lat|\.lon/)
+    expect(new URL(FACEBOOK).searchParams.get('u')).toBe(LINK + '/')
   })
 
   it('stránka o hře mluví o stejných číslech jako hra', () => {

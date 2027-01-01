@@ -18,6 +18,9 @@ export const BackIcon = () => <I><path d="M22 10v4H11v5L2 12l9-7v5z" /></I>
 export const CheckIcon = () => <I><path d="m5 12.500 4.500 4.500L19 7" {...line} strokeWidth="3.600" /></I>
 export const CrossIcon = () => <I><path d="m7 7 10 10M17 7 7 17" {...line} strokeWidth="3.600" /></I>
 export const ShareIcon = () => <I><path d="M2 4h20v16H2zm2.500 2.500 7.500 6 7.500-6z" fillRule="evenodd" /></I>
+export const InstagramIcon = () => <I><path d="M7.500 2.500h9a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5z" {...line} strokeWidth="2.200" /><circle cx="12" cy="12" r="4.300" {...line} strokeWidth="2.200" /><circle cx="17.200" cy="6.800" r="1.400" /></I>
+export const FacebookIcon = () => <I><path fillRule="evenodd" d="M12 1.500a10.500 10.500 0 0 0-1.700 20.860V15H7.700v-3h2.600V9.700c0-2.600 1.550-4.050 3.930-4.050 1.140 0 2.330.2 2.330.2V8.400h-1.310c-1.290 0-1.700.8-1.700 1.620V12h2.900l-.46 3h-2.440v7.360A10.500 10.500 0 0 0 12 1.500z" /></I>
+export const SaveIcon = () => <I><path d="M12 3v11.500M7.500 10.500 12 15l4.500-4.500M4 20h16" {...line} strokeWidth="2.200" /></I>
 /** Sdílení, jak ho kreslí iPhone. */
 export const SendIcon = () => <I><path d="M12 15V2.800M7.500 7 12 2.500 16.500 7M8 10.500H5v11h14v-11h-3" {...line} strokeWidth="2.200" /></I>
 export const AddIcon = () => <I><path d="M3.500 3.500h17v17h-17zM12 7.500v9M7.500 12h9" {...line} strokeWidth="2.200" /></I>
