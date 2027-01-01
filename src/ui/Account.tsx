@@ -52,14 +52,14 @@ export function AuthForm({ backend, onDone }: { backend: Backend; onDone: (me: M
       {mode === 'obnova' && <button type="button" className="link" onClick={() => to('znam')}>Zpátky k přihlášení</button>}
       <p className="note">{mode === 'novy' ? 'E-mail nechceme. Po založení dostaneš záchranný kód pro případ, že heslo zapomeneš.'
         : mode === 'obnova' ? 'Kód nemáš? Kde je účet ještě přihlášený, tam si v Profilu vytvoříš nový. Obnova odhlásí všechna ostatní zařízení.'
-        : 'Host a účet mají každý svůj postup.'}{!backend.online && ' Účet zatím platí jen v tomto prohlížeči.'}</p>
+        : 'Po přihlášení máš zpátky štítky i groše.'}{!backend.online && ' Účet zatím platí jen v tomto prohlížeči.'}</p>
       {mode === 'novy' && import.meta.env.VITE_PREVIEW !== '1' && <p className="note"><a href="/osobni-udaje/" target="_blank">Co si hra ukládá a kdo ji provozuje</a></p>}
     </form>
   )
 }
 
 /** Kód se ukáže jen jednou, server si pamatuje jen jeho otisk. */
-function RescueCode({ nick, code, onClose }: { nick: string; code: string; onClose: () => void }) {
+function RescueCode({ nick, code, next, onClose }: { nick: string; code: string; /** Kam se jde dál, když hráč čeká na hru. */ next?: string; onClose: () => void }) {
   const [copied, setCopied] = useState<boolean | null>(null)
   const copy = () => navigator.clipboard.writeText(`Český Pepík, ${nick}, záchranný kód: ${code}`).then(() => setCopied(true), () => setCopied(false))
   return (
@@ -67,15 +67,15 @@ function RescueCode({ nick, code, onClose }: { nick: string; code: string; onClo
       <h2>Ulož si záchranný kód</h2>
       <p>Když zapomeneš heslo, nastavíš si s ním nové. Jindy už ho neukážeme.</p>
       <output>{code}</output>
-      <button className="go" onClick={() => void copy()}>{copied ? 'Zkopírováno' : 'Zkopírovat kód'}</button>
+      <button className={next ? 'go plain' : 'go'} onClick={() => void copy()}>{copied ? 'Zkopírováno' : 'Zkopírovat kód'}</button>
       {copied === false && <p role="alert">Kopírování se nepovedlo. Opiš si ho nebo si udělej snímek obrazovky.</p>}
-      <button className="link" onClick={onClose}>Mám ho uložený</button>
+      <button className={next ? 'go' : 'link'} onClick={onClose}>{next ?? 'Mám ho uložený'}</button>
     </div>
   )
 }
 
-export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backend: Backend; me: Me; nick: string | null; season: Season; onMe: (m: Me) => void; onShop: () => void }) {
-  const [p, setP] = useState<Profile | null>(null), [error, setError] = useState(''), [leaving, setLeaving] = useState(false), [password, setPassword] = useState(''), [code, setCode] = useState('')
+export function ProfilePage({ backend, me, nick, season, joining, onStart, onMe, onShop }: { backend: Backend; me: Me; nick: string | null; season: Season; /** Přišel od tlačítka Vyrazit a po registraci chce rovnou hrát. */ joining: boolean; onStart: () => void; onMe: (m: Me) => void; onShop: () => void }) {
+  const [p, setP] = useState<Profile | null>(null), [error, setError] = useState(''), [leaving, setLeaving] = useState(false), [password, setPassword] = useState(''), [code, setCode] = useState(''), [going, setGoing] = useState(false)
   const who = nick ?? me.nick, mine = !!me.nick && who === me.nick
   useEffect(() => {
     let off = false
@@ -95,14 +95,14 @@ export function ProfilePage({ backend, me, nick, season, onMe, onShop }: { backe
 
   if (!who) return (
     <div className="page profile guest"><div className="window"><Stage gear={me.gear} season={season} /></div>
-      <section><h1>Kdo jde s Pepíkem?</h1><AuthForm backend={backend} onDone={(m, c = '') => { setCode(c); onMe(m) }} /><p className="note">S účtem budeš v žebříčku a hraješ za svůj kraj. Štítky a groše ti zůstanou.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
+      <section><h1>Kdo jde s Pepíkem?</h1>{joining && <p className="lead">Ještě účet a vyrážíme! Je zdarma a máš ho za chvilku.</p>}<AuthForm backend={backend} onDone={(m, c = '') => { setCode(c); setGoing(joining); onMe(m); if (joining && !c) onStart() }} /><p className="note">S účtem hraješ za svůj kraj, sbíráš štítky a jsi v žebříčku.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (
-    <div className="page profile"><div className="window"><Stage gear={mine ? me.gear : p?.gear ?? {}} season={season} /></div>
+    <div className={`page profile${mine && code ? ' guest' : ''}`}><div className="window"><Stage gear={mine ? me.gear : p?.gear ?? {}} season={season} /></div>
       <section>
         <h1>{who}</h1>
-        {mine && code && <RescueCode key={code} nick={who} code={code} onClose={() => setCode('')} />}
+        {mine && code && <RescueCode key={code} nick={who} code={code} next={going ? 'Mám ho, vyrazit s Pepíkem' : undefined} onClose={() => { setCode(''); if (going) { setGoing(false); onStart() } }} />}
         {error && !leaving && <p role="alert">{error}</p>}
         {p && <>
           <p className="lead">{titleOf(p.days)}, {REGIONS[p.home]}. Na cestě od {czDate(p.since)}.</p>

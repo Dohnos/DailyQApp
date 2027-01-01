@@ -105,6 +105,8 @@ export function App() {
   const [sound, setSound] = useState(settings.sound.get)
   const [tune, setTune] = useState(settings.music.get)
   const [sharing, setSharing] = useState(false)
+  /** Chce vyrazit, ale ještě nemá účet. `ready`: účet už má a načtený je i jeho postup dne. */
+  const [joining, setJoining] = useState(false), [ready, setReady] = useState(false)
   const [flat, setFlat] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const world = useRef<World | null>(null)
@@ -133,7 +135,8 @@ export function App() {
   }, [])
 
   /** Po přihlášení, odhlášení a dalších změnách účtu. Jiný hráč má i jiný postup dne. */
-  const onMe = useCallback((m: Me) => { setMe(m); setWho(null); if (!trial) void load() }, [load, trial])
+  const loaded = useRef<Promise<void>>(Promise.resolve())
+  const onMe = useCallback((m: Me) => { setMe(m); setWho(null); if (!trial) loaded.current = load() }, [load, trial])
   const wear = useCallback(async (f: () => Promise<Me>) => { try { setMe(await f()); return null } catch (e) { return e instanceof Refused ? e.message : 'Nepovedlo se to. Zkus to znovu.' } }, [])
 
   // hra nechaná přes noc otevřená se ráno sama posune
@@ -213,7 +216,20 @@ export function App() {
   const done = day?.answers.length === 5
   const today = useMemo(() => history.find((r) => r.date === date), [history, date])
 
-  const start = () => { go('hra'); void world.current?.goTo(pos + 1) }
+  /** Hraje se jen s účtem. Kdo ho nemá, jde se nejdřív zaregistrovat a pak rovnou do hry. */
+  const start = () => {
+    if (!me.nick && !trial) { go('profil'); setJoining(true); return }
+    go('hra'); void world.current?.goTo(pos + 1)
+  }
+  const depart = () => { void loaded.current.then(() => setReady(true)) }
+  useEffect(() => { if (screen !== 'profil') setJoining(false) }, [screen])
+  useEffect(() => {
+    if (!ready) return
+    setReady(false)
+    // pod jiným účtem už dnešek může být hotový
+    if (day && !done && !waiting) start(); else go('domu')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
 
   const answer = async (raw: RawAnswer) => {
     if (!day || busy) return
@@ -229,7 +245,7 @@ export function App() {
         if (r.points >= 80) w?.confetti()
       }, raw.kind === 'map' ? 420 : 0)
       if (pos === 4) { setHistory(await backend.history()); setMe(await real.me()) }
-    } catch { setError('Odpověď se neuložila. Zkus to prosím znovu.') } finally { setBusy(false) }
+    } catch (e) { setError(e instanceof Refused ? e.message : 'Odpověď se neuložila. Zkus to prosím znovu.') } finally { setBusy(false) }
   }
 
   const next = () => {
@@ -313,7 +329,7 @@ export function App() {
             <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
-              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><TrainIcon />Dnes vlakem {TO_REGION[place.region]}</p>}{place.note && <p className="run note">{place.note}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
+              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><TrainIcon />Dnes vlakem {TO_REGION[place.region]}</p>}{place.note && <p className="run note">{place.note}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button>{!me.nick && !trial && <p className="note free">Hraje se s účtem. Je zdarma a stačí přezdívka.</p>}</>}
             {tryout}
           </section>
         )}
@@ -358,7 +374,7 @@ export function App() {
         {screen === 'hul' && <CollectionPage history={history} />}
         {screen === 'zebricek' && <BoardPage backend={real} me={me} season={seasonOf(gameDate())} onProfile={(n) => go('profil', n)} onJoin={() => go('profil')} />}
         {screen === 'obchod' && <ShopPage me={me} date={gameDate()} season={seasonOf(gameDate())} onWear={(g) => wear(() => real.update({ gear: g }))} onBuy={async (i) => { const e = await wear(() => real.buy(i.id)); if (!e) play('coin'); return e }} />}
-        {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} onMe={onMe} onShop={() => go('obchod')} />}
+        {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} joining={joining} onStart={depart} onMe={onMe} onShop={() => go('obchod')} />}
       </main>
 
       <dialog ref={dialog} onClose={() => { setHelp(false); setInvited('') }} aria-labelledby="jak">

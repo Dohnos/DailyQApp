@@ -41,7 +41,7 @@ export function BoardPage({ backend, me, season, onProfile, onJoin }: { backend:
         <p>Průměr bodů za jednu cestu. Kraj si vybíráš při založení účtu.</p>
         <ol className="rows regions">{board.regions.map((r, i) => <li key={r.region} className={r.region === me.home ? 'mine' : ''}><span className="rank">{i + 1}.</span><span className="name"><b>{REGIONS[r.region]}</b><i style={{ width: `${r.average / 5}%` }} /><small>{r.players} {r.players === 1 ? 'hráč' : r.players < 5 ? 'hráči' : 'hráčů'}</small></span><strong>{r.average}</strong></li>)}</ol>
       </>)}
-      {!me.nick && <div className="join"><p><b>Hraješ jako host</b>V tabulce tě uvidíme, až si založíš účet. Dosavadní štítky a groše ti zůstanou.</p><button className="go" onClick={onJoin}>Založit účet</button></div>}
+      {!me.nick && <div className="join"><p><b>Chybíš tu ty</b>Založ si účet, dojdi dnešní cestu a budeš v tabulce.</p><button className="go" onClick={onJoin}>Založit účet</button></div>}
       {samples && <p className="note">Hráči v tabulce jsou ukázkoví, než se hra připojí k serveru.</p>}
       {!backend.online && !samples && <p className="note">Tabulka zatím ukazuje jen hráče z tohoto prohlížeče.</p>}
     </section></div>

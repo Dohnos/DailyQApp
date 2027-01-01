@@ -73,6 +73,8 @@ async function day(db: D1Database, player: string, date: string): Promise<DayVie
 
 async function answer(db: D1Database, player: string, date: string, req: Request): Promise<AnswerRecord> {
   playable(date)
+  // klíč relace začíná na „s“ a dostane ho jen hráč s účtem
+  if (!/^Bearer s/.test(req.headers.get('authorization') ?? '')) throw new HttpError(403, 'Hraje se s účtem. Založ si ho, nebo se přihlas.')
   const { position, raw } = await body(req)
   if (typeof position !== 'number' || !Number.isInteger(position) || position < 0 || position >= QUESTION_COUNT || !raw || typeof raw !== 'object') throw new HttpError(400, 'Neplatná odpověď')
 

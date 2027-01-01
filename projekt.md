@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.9.0 |
+| **Aktuální verze** | 0.10.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -50,6 +50,11 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.10.0 (1. 1. 2027)
+- Hraje se jen s účtem: „Vyrazit s Pepíkem“ vede nové hráče nejdřív na registraci nebo přihlášení a pak rovnou do hry
+- Kdo hrál dřív bez účtu, tomu se štítky, groše i rozehraný den při registraci převedou
+- Server odpovědi bez přihlášení nepřijme
 
 ### 0.9.0 (1. 1. 2027)
 - „Poslat výsledek“ je teď „Sdílet výsledek“ a nabídne Instagram, Facebook a zprávu

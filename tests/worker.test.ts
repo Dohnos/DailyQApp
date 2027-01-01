@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,6 +38,13 @@ const right = [
   { kind: 'choice', choice: p.questions[2].correct }, { kind: 'slider', value: p.questions[3].answer }, { kind: 'map', lat: p.lat, lon: p.lon },
 ]
 const url = `/day/${START_DATE}`
+/** Hrát jde jen s klíčem relace. Takhle vznikl postup hosta, který hrál ještě před povinnou registrací. */
+const old = (token = A) => {
+  const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+  db.prepare('INSERT INTO players (id) VALUES (?) ON CONFLICT DO NOTHING').run(sha(token))
+  db.prepare('INSERT INTO sessions (id, player_id, expires_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING').run(sha('s' + token), sha(token), Date.now() + 9e9)
+  return 's' + token
+}
 
 describe('API', () => {
   it('pošle den bez řešení', async () => {
@@ -61,7 +69,7 @@ describe('API', () => {
     const date = addDays(START_DATE, 1), q = PLACES[1]!
     vi.setSystemTime(new Date(date + 'T12:00:00Z'))
     const raws = [{ kind: 'ab', choice: q.questions[0].correct }, { kind: 'write', text: q.questions[1].answer, hint: false }, { kind: 'choice', choice: q.questions[2].correct }, { kind: 'slider', value: q.questions[3].answer }, { kind: 'map', lat: q.lat, lon: q.lon }]
-    for (const [position, raw] of raws.entries()) expect((await call(`/day/${date}/answer`, { body: { position, raw } })).data.points).toBe(100)
+    for (const [position, raw] of raws.entries()) expect((await call(`/day/${date}/answer`, { token: old(), body: { position, raw } })).data.points).toBe(100)
     expect((await call('/history')).data.map((r: any) => [r.number, r.place.id, r.total])).toEqual([[1, p.id, 500], [2, q.id, 500]])
   })
 
@@ -73,7 +81,7 @@ describe('API', () => {
 
   it('celý den: body počítá server a výsledek je v historii i průměru', async () => {
     for (const [position, raw] of right.entries()) {
-      const { status, data } = await call(url + '/answer', { body: { position, raw } })
+      const { status, data } = await call(url + '/answer', { token: old(), body: { position, raw } })
       expect([status, (data as AnswerRecord).points]).toEqual([200, 100])
     }
     const h = (await call('/history')).data
@@ -85,9 +93,9 @@ describe('API', () => {
 
   it('druhý pokus nic nezmění a otázky se nedají přeskočit', async () => {
     const wrong = { kind: 'ab', choice: 1 - p.questions[0].correct }
-    expect((await call(url + '/answer', { body: { position: 0, raw: wrong } })).data.points).toBe(0)
-    expect((await call(url + '/answer', { body: { position: 0, raw: right[0] } })).data.points).toBe(0)
-    expect((await call(url + '/answer', { body: { position: 3, raw: right[3] } })).status).toBe(409)
+    expect((await call(url + '/answer', { token: old(), body: { position: 0, raw: wrong } })).data.points).toBe(0)
+    expect((await call(url + '/answer', { token: old(), body: { position: 0, raw: right[0] } })).data.points).toBe(0)
+    expect((await call(url + '/answer', { token: old(), body: { position: 3, raw: right[3] } })).status).toBe(409)
   })
 
   it('odmítne budoucnost, dávnou minulost, cizí tvar i chybějící klíč', async () => {
@@ -95,8 +103,8 @@ describe('API', () => {
     expect((await call(`/stats/${addDays(START_DATE, 1)}`)).status).toBe(404)
     expect((await call('/day/nesmysl')).status).toBe(404)
     expect((await call(url, { token: '' })).status).toBe(401)
-    expect((await call(url + '/answer', { body: { position: 0, raw: { kind: 'map', lat: 1, lon: 1 } } })).status).toBe(400)
-    expect((await call(url + '/answer', { body: { position: 0, raw: null } })).status).toBe(400)
+    expect((await call(url + '/answer', { token: old(), body: { position: 0, raw: { kind: 'map', lat: 1, lon: 1 } } })).status).toBe(400)
+    expect((await call(url + '/answer', { token: old(), body: { position: 0, raw: null } })).status).toBe(400)
     vi.setSystemTime(new Date(addDays(START_DATE, 5) + 'T12:00:00Z'))
     expect((await call(url)).status).toBe(410)
   })
@@ -121,9 +129,18 @@ describe('před začátkem cesty', () => {
 
 const HESLO = 'tajneheslo1'
 const reg = (nick: string, token = A, home = 'JHM') => call('/register', { token, body: { nick, password: HESLO, home } })
-const finish = async (token = A, date = START_DATE) => { for (const [position, raw] of right.entries()) await call(`/day/${date}/answer`, { token, body: { position, raw } }) }
+const finish = async (token = A, date = START_DATE) => { for (const [position, raw] of right.entries()) await call(`/day/${date}/answer`, { token: old(token), body: { position, raw } }) }
 
 describe('účty', () => {
+  it('bez účtu odpověď nepřijme a nic neuloží, s účtem ano', async () => {
+    const r = await call(url + '/answer', { body: { position: 0, raw: right[0] } })
+    expect([r.status, r.data.error]).toEqual([403, expect.stringContaining('účtem')])
+    expect(JSON.stringify(r.data)).not.toMatch(/solution|explain/)
+    expect(db.prepare('SELECT COUNT(*) AS n FROM answers').get()).toEqual({ n: 0 })
+    const { token } = (await reg('Bára')).data
+    expect((await call(url + '/answer', { token, body: { position: 0, raw: right[0] } })).data.points).toBe(100)
+  })
+
   it('registrace zachová postup hosta a starý klíč přestane platit', async () => {
     await finish()
     const { status, data } = await reg('Tulák Ota')
@@ -224,7 +241,7 @@ describe('obchod a tabulka', () => {
 
   it('tabulka řadí registrované hráče a hosty vynechá', async () => {
     await finish(A)
-    for (const [position, raw] of right.entries()) await call(url + '/answer', { token: B, body: { position, raw: position ? raw : { kind: 'ab', choice: 1 - p.questions[0].correct } } })
+    for (const [position, raw] of right.entries()) await call(url + '/answer', { token: old(B), body: { position, raw: position ? raw : { kind: 'ab', choice: 1 - p.questions[0].correct } } })
     expect((await call('/board/dnes')).data).toMatchObject({ players: [], total: 0, mine: null })
     const a = (await reg('Bára', A)).data.token; await reg('Karel', B, 'PHA')
     const { data } = await call('/board/celkem', { token: a })
