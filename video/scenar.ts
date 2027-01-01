@@ -12,13 +12,23 @@ const low1 = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1)
 /** Delší pozdrav se dělí po větách, aby se titulek vešel. */
 const sentences = (s: string) => s.match(/[^.!?…]+[.!?…]+/g)?.map((x) => x.trim()) ?? [s]
 
+/** První věta denního videa, každý den jiná. Odpovídá na ni cedule („V Lesné!“), proto se vždy ptá kde. Slovo „probudil“ sem nepatří, hlas ho čte tvrdě. */
+export const HELLOS = [
+  'Hádej, kde jsem dneska!',
+  'Dobré ráno! Poznáš, kde jsem?',
+  'Tak schválně, kde jsem dneska vstával?',
+  'Nový den, nová obec! Kde asi jsem?',
+  'Haló, tady Pepík! Uhodneš, kde jsem?',
+  'Už jsem zase jinde! Víš kde?',
+  'Sbaleno, jde se dál! Poznáš, kde jsem?',
+]
 /** Scénář se skládá z toho, co už je v shared/obce. Nová obec tak má video bez další práce. */
-export function script(p: Place): Line[] {
+export function script(p: Place, day = 0): Line[] {
   const [ab] = p.questions, where = cap1(p.where), region = p.region === 'PHA' ? '' : ` ${REGIONS[p.region]}.`
   // vlastní jména začínají velkým písmenem jen v textu, předložky na začátku odpovědi zní lépe malé
   const [a, b] = ab.options.map((o) => o.replace(/[„“]/g, ''))
   return [
-    { scene: 'hadej', gap: 0.25, say: 'Hádej, kde jsem se dneska probudil?', cap: 'Hádej, kde jsem se dneska probudil?' },
+    { scene: 'hadej', gap: 0.25, say: HELLOS[day % HELLOS.length]!, cap: HELLOS[day % HELLOS.length]! },
     { scene: 'cedule', gap: 0.3, say: `${where}!${region}`, cap: `${where}!${region}` },
     ...sentences(p.hello).map((s, i): Line => ({ scene: 'cesta', gap: 0.25, say: s, cap: s, ...(i ? { on: true as const } : {}) })),
     { scene: 'otazka', gap: 0.35, say: ab.text },

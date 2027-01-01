@@ -59,7 +59,7 @@ function loadVoice() {
 }
 loadVoice()
 /** Věty, které se říkají jedním dechem, jsou jedna nahrávka. Jednotlivé scény v ní mají jen svůj čas. */
-const breaths = (special ? special.lines() : script(place)).reduce<Line[][]>((a, l) => { if (l.on) a.at(-1)!.push(l); else a.push([l]); return a }, [])
+const breaths = (special ? special.lines() : script(place, PLACES.indexOf(place))).reduce<Line[][]>((a, l) => { if (l.on) a.at(-1)!.push(l); else a.push([l]); return a }, [])
 const takes = breaths.flatMap((b, i) => Array.from({ length: tries }, (_, k) => ({ text: b.map((l) => l.say).join(' '), file: join(CACHE, `veta${i}-${k}.f32`) })))
 const crews = Math.max(1, Math.min(4, cpus().length))
 // dlouhé věty napřed a střídavě, ať všichni skončí zhruba naráz
