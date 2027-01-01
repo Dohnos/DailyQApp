@@ -6,6 +6,9 @@ export type LandmarkId =
   | 'rondel' | 'cukr' | 'zirafa' | 'kun' | 'tezni' | 'brana' | 'sklo'
   | 'zamek' | 'orloj' | 'hrad' | 'syr' | 'mrakodrap' | 'truba' | 'vez' | 'jezero'
   | 'meznik' | 'konik' | 'skalnivez' | 'rozhledna' | 'krystal' | 'vezzamku' | 'hradmost' | 'vlak' | 'pramen' | 'hradmic'
+  | 'bobr' | 'teplomer' | 'krtek' | 'vysilac' | 'rychta' | 'poklad' | 'vuz' | 'kalich' | 'trubka' | 'zidle'
+  | 'mustek' | 'krizovacesta' | 'milir' | 'viklan' | 'kovadlina' | 'zricenina' | 'ovce' | 'kunka' | 'planety' | 'arkady'
+  | 'sochy' | 'ambit' | 'stola' | 'jelen' | 'sova' | 'motyl' | 'kaple'
 
 /** Odkud otázka je. Pořadí v poli = pořadí ve hře. */
 export const SCOPES = ['svet', 'cesko', 'kraj', 'obec', 'mapa'] as const
@@ -33,6 +36,7 @@ export interface Place {
   landmark: LandmarkId
   /** Čím Pepík přivítá hráče. */ hello: string
   /** Pepíkova rada dne. */ advice: string
+  /** Zvláštní sdělení hráčům, třeba že je Praha na cestě jen jednou. */ note?: string
   questions: [AbQuestion, WriteQuestion, ChoiceQuestion, SliderQuestion]
 }
 
@@ -60,7 +64,7 @@ export type Solution =
 export interface AnswerRecord { raw: RawAnswer; points: number; solution: Solution; explain: string }
 
 export interface PublicPlace {
-  id: string; name: string; where: string; region: RegionId; landmark: LandmarkId; hello: string; advice: string
+  id: string; name: string; where: string; region: RegionId; landmark: LandmarkId; hello: string; advice: string; note?: string
 }
 
 export interface DayView {

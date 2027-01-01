@@ -1,158 +1,37 @@
-import type { Place } from './types.ts'
+import { HKK } from './obce/hkk.ts'
+import { JHC } from './obce/jhc.ts'
+import { JHM } from './obce/jhm.ts'
+import { KVK } from './obce/kvk.ts'
+import { LBK } from './obce/lbk.ts'
+import { MSK } from './obce/msk.ts'
+import { OLK } from './obce/olk.ts'
+import { PAK } from './obce/pak.ts'
+import { PHA } from './obce/pha.ts'
+import { PLK } from './obce/plk.ts'
+import { STC } from './obce/stc.ts'
+import { ULK } from './obce/ulk.ts'
+import { VYS } from './obce/vys.ts'
+import { ZLK } from './obce/zlk.ts'
+import type { Place, RegionId } from './types.ts'
 
-/**
- * Itinerář. Pořadí v poli = pořadí na cestě, jeden záznam = jeden den.
- * Nové místo stačí přidat na konec, plán celé cesty je v projekt.md. Pravidla obsahu hlídá tests/content.test.ts.
- */
-export const PLACES: Place[] = [
-  {
-    id: 'krasna', name: 'Krásná', where: 'v Krásné', region: 'KVK', lat: 50.2348, lon: 12.168, landmark: 'meznik',
-    hello: 'Šťastný nový rok! Jsme na samém západě Česka. Kdo může, šlape dnes k nejzápadnějšímu bodu.',
-    advice: 'Vymysli jednu věc, kterou letos zkusíš poprvé. První krok stačí úplně malý.',
-    questions: [
-      { kind: 'ab', text: 'Kde začal nový rok dřív?', options: ['V Sydney', 'V Tokiu'], correct: 0,
-        explain: 'V Sydney odbila půlnoc o dvě hodiny dřív než v Tokiu. U nás byly teprve dvě odpoledne.' },
-      { kind: 'write', text: 'Co se u nás jí na Nový rok, aby se nás držely peníze?', answer: 'čočka', accept: ['čočku', 'čočková polévka', 'čočkovou polévku'],
-        explain: 'Zrnka čočky připomínají mince. Proto se říká, že do nového roku přinesou peníze.' },
-      { kind: 'choice', text: 'Která řeka protéká Chebem, Sokolovem i Karlovými Vary?', options: ['Berounka', 'Sázava', 'Otava', 'Ohře'], correct: 3,
-        explain: 'Ohře k nám přitéká z Německa a u Litoměřic se vlévá do Labe.' },
-      { kind: 'slider', text: 'Ve kterém roce vyhrála Krásná celostátní soutěž Vesnice roku?', min: 1995, max: 2025, answer: 2015, unit: '', full: 1, zero: 12,
-        explain: 'Bylo to v roce 2015. Krásná tehdy vyhrála jako první obec z Karlovarského kraje.' },
-    ],
-  },
-  {
-    id: 'hranice', name: 'Hranice', where: 'v Hranicích', region: 'KVK', lat: 50.3046, lon: 12.1758, landmark: 'konik',
-    hello: 'Kůň se tu napil z potoka a dostal se až do znaku. Já mám radši čaj z termosky.',
-    advice: 'Vypij dnes o sklenici vody víc než včera.',
-    questions: [
-      { kind: 'ab', text: 'Která země má víc sousedních států?', options: ['Brazílie', 'Čína'], correct: 1,
-        explain: 'Čína jich má čtrnáct, stejně jako Rusko. Víc sousedů nemá na světě nikdo.' },
-      { kind: 'write', text: 'S kolika státy sousedí Česko?', answer: 'čtyři', accept: ['4', 'se čtyřmi', 'čtyřmi'],
-        explain: 'S Německem, Polskem, Slovenskem a Rakouskem. Kousek odsud se potkávají Čechy, Bavorsko a Sasko.' },
-      { kind: 'choice', text: 'Jak vysoko stříká Vřídlo v Karlových Varech?', options: ['3 metry', '12 metrů', '40 metrů', '100 metrů'], correct: 1,
-        explain: 'Horká voda tu vystřikuje asi do dvanácti metrů a má přes 70 stupňů.' },
-      { kind: 'slider', text: 'Kolik kilometrů je to odsud vzdušnou čarou na Staroměstské náměstí v Praze?', min: 50, max: 350, answer: 162, unit: 'km', full: 8, zero: 90,
-        explain: 'Zhruba 162 kilometrů. Po silnici je to samozřejmě o dost dál.' },
-    ],
-  },
-  {
-    id: 'podhradi', name: 'Podhradí', where: 'v Podhradí', region: 'KVK', lat: 50.2553, lon: 12.2017, landmark: 'skalnivez',
-    hello: 'Věž na skále a kolem ticho. Zavolal jsem nahoru a ozvala se jen ozvěna.',
-    advice: 'Zavolej dnes někomu, komu to už dlouho odkládáš.',
-    questions: [
-      { kind: 'ab', text: 'Která věž je starší?', options: ['Big Ben v Londýně', 'Eiffelovka v Paříži'], correct: 0,
-        explain: 'Londýnská věž s hodinami je hotová od roku 1859, Eiffelovka až od roku 1889.' },
-      { kind: 'write', text: 'Který hrad dal Karel IV. postavit pro svůj císařský poklad?', answer: 'Karlštejn', accept: ['hrad Karlštejn', 'na Karlštejně'],
-        explain: 'Karlštejn vznikl v roce 1348 jako trezor na korunovační klenoty a svaté ostatky.' },
-      { kind: 'choice', text: 'Který hrad stojí na skále v ohybu řeky Ohře?', options: ['Kost', 'Bouzov', 'Loket', 'Trosky'], correct: 2,
-        explain: 'Řeka skálu obtéká jako ohnutá paže. Podle toho dostal Loket i jméno.' },
-      { kind: 'slider', text: 'Jak vysoká je věž, která tu zbyla z hradu Neuberg?', min: 5, max: 80, answer: 22, unit: 'm', full: 2, zero: 30,
-        explain: 'Věž měří 22 metrů. Skála, na které stojí, je ještě vyšší.' },
-    ],
-  },
-  {
-    id: 'as', name: 'Aš', where: 'v Aši', region: 'KVK', lat: 50.2216, lon: 12.1896, landmark: 'rozhledna',
-    hello: 'Krátké jméno, dlouhý kopec! Než jsem vylezl na Háj, snědl jsem obě svačiny.',
-    advice: 'Podívej se dnes na svoje okolí z výšky. Stačí kopec za domem nebo okno.',
-    questions: [
-      { kind: 'ab', text: 'Čím dýchá velryba?', options: ['Žábrami', 'Plícemi'], correct: 1,
-        explain: 'Velryba je savec. Pro vzduch se musí pravidelně vynořit na hladinu.' },
-      { kind: 'write', text: 'Která ryba u nás patří na štědrovečerní stůl?', answer: 'kapr', accept: ['kapra', 'smažený kapr'],
-        explain: 'Kapr je klasika. Aš má ve znaku jinou rybu, hned tři lipany pod sebou.' },
-      { kind: 'choice', text: 'Které české lázně leží nejblíž Aši?', options: ['Mariánské Lázně', 'Karlovy Vary', 'Luhačovice', 'Františkovy Lázně'], correct: 3,
-        explain: 'Františkovy Lázně jsou odsud necelých dvacet kilometrů. Od roku 2021 patří na seznam UNESCO.' },
-      { kind: 'slider', text: 'Ve kterém roce se otevřela kamenná rozhledna na vrchu Háj?', min: 1800, max: 1960, answer: 1904, unit: '', full: 3, zero: 50,
-        explain: 'Otevřeli ji v červnu 1904. Je to nejzápadnější rozhledna v Česku.' },
-    ],
-  },
-  {
-    id: 'hazlov', name: 'Hazlov', where: 'v Hazlově', region: 'KVK', lat: 50.1563, lon: 12.2724, landmark: 'krystal',
-    hello: 'Hledám tu vzácný kámen egeran. Zatím mám tři obyčejné a mokrý rukáv.',
-    advice: 'Najdi dnes venku kamínek, který se ti líbí, a dej si ho do kapsy.',
-    questions: [
-      { kind: 'ab', text: 'Z čeho je tuha v obyčejné tužce?', options: ['Z olova', 'Z grafitu'], correct: 1,
-        explain: 'Tuha je grafit smíchaný s jílem. Olovo v tužkách není.' },
-      { kind: 'write', text: 'Který zelený kámen z jižních Čech vznikl po dopadu meteoritu?', answer: 'vltavín', accept: ['vltavíny', 'moldavit'],
-        explain: 'Meteorit dopadl asi před 15 miliony let do dnešního Německa a roztavené kapky doletěly až k nám.' },
-      { kind: 'choice', text: 'Čím kdysi byla Komorní hůrka u Chebu?', options: ['Hradem', 'Dolem na zlato', 'Sopkou', 'Majákem'], correct: 2,
-        explain: 'Je to jedna z nejmladších sopek v Česku. Zajímal se o ni i básník Goethe.' },
-      { kind: 'slider', text: 'Ve kterém roce si tu evangelíci postavili cihlový kostel?', min: 1780, max: 1960, answer: 1907, unit: '', full: 3, zero: 50,
-        explain: 'V roce 1907 a stihli to během jediného roku. Dnes se v kostele konají koncerty.' },
-    ],
-  },
-  {
-    id: 'liba', name: 'Libá', where: 'v Libé', region: 'KVK', lat: 50.1282, lon: 12.231, landmark: 'vezzamku',
-    hello: 'Potkal jsem tři krále. Koruny měli z papíru, ale zpívali jako opravdoví.',
-    advice: 'Rozděl se dnes s někým o něco dobrého.',
-    questions: [
-      { kind: 'ab', text: 'Co má velbloud v hrbu?', options: ['Vodu', 'Tuk'], correct: 1,
-        explain: 'V hrbu má zásobu tuku na horší časy. Když hladoví, hrb se mu zmenší.' },
-      { kind: 'write', text: 'Jak se jmenuje třetí král? Kašpar, Melichar a…', answer: 'Baltazar', accept: ['Baltasar', 'Balthazar'],
-        explain: 'Tři králové mají svátek 6. ledna. Na dveře píšou křídou K + M + B a letopočet.' },
-      { kind: 'choice', text: 'Který vojevůdce byl v roce 1634 zavražděn v Chebu?', options: ['Jan Žižka', 'Albrecht z Valdštejna', 'Josef Radecký', 'Prokop Holý'], correct: 1,
-        explain: 'Stalo se to 25. února 1634 v domě na náměstí. Dnes je v něm muzeum.' },
-      { kind: 'slider', text: 'Ve kterém roce se zdejší hrad poprvé objevil v listinách?', min: 1100, max: 1600, answer: 1264, unit: '', full: 5, zero: 130,
-        explain: 'V roce 1264. Z hradu je dnes zámek, ale stará kulatá věž pořád vykukuje nad střechou.' },
-    ],
-  },
-  {
-    id: 'poustka', name: 'Poustka', where: 'v Poustce', region: 'KVK', lat: 50.1395, lon: 12.2978, landmark: 'hradmost',
-    hello: 'Hrad Seeberg má v lednu zavřeno. Tak jsem aspoň zaklepal na vrata a slušně pozdravil.',
-    advice: 'Odpočiň si dnes půl hodiny bez výčitek. I hrad si v zimě dává pauzu.',
-    questions: [
-      { kind: 'ab', text: 'Která poušť je větší?', options: ['Sahara', 'Gobi'], correct: 0,
-        explain: 'Sahara měří přes devět milionů kilometrů čtverečních, asi sedmkrát víc než Gobi.' },
-      { kind: 'write', text: 'Jak se jmenuje sova z pohádky Tři oříšky pro Popelku?', answer: 'Rozárka', accept: ['sova Rozárka', 'Rozárce'],
-        explain: 'Rozárka hlídala Popelčinu truhličku s poklady. Pohádka je z roku 1973.' },
-      { kind: 'choice', text: 'Jak se říká shluku starých domů na náměstí v Chebu?', options: ['Špalíček', 'Kostka', 'Pavlač', 'Krteček'], correct: 0,
-        explain: 'Tvoří ho jedenáct domů namačkaných k sobě. Stojí tu už od středověku.' },
-      { kind: 'slider', text: 'Ve kterém roce dostal hrad Seeberg do zástavy král Jan Lucemburský?', min: 1150, max: 1600, answer: 1322, unit: '', full: 5, zero: 130,
-        explain: 'Stalo se to v roce 1322 a je to i první zpráva o hradu. Dnes je v něm muzeum.' },
-    ],
-  },
-  {
-    id: 'vojtanov', name: 'Vojtanov', where: 've Vojtanově', region: 'KVK', lat: 50.1684, lon: 12.3169, landmark: 'vlak',
-    hello: 'Poslední stanice před Německem. Vlak zrovna nejel, tak jsem si zahoukal sám.',
-    advice: 'Vyber si místo, které ještě neznáš, a naplánuj si tam výlet.',
-    questions: [
-      { kind: 'ab', text: 'Kde jezdilo první metro na světě?', options: ['V New Yorku', 'V Londýně'], correct: 1,
-        explain: 'Londýnské metro jezdí od roku 1863. Vagony tehdy tahaly parní lokomotivy.' },
-      { kind: 'write', text: 'Které město v Česku má po Praze nejvíc obyvatel?', answer: 'Brno', accept: ['město Brno', 'v Brně'],
-        explain: 'V Brně žije kolem 400 tisíc lidí. Třetí v pořadí je Ostrava.' },
-      { kind: 'choice', text: 'Co uvidíš v přírodní rezervaci Soos nedaleko odsud?', options: ['Ledovec', 'Bublající bahno', 'Vodopád', 'Písečné duny'], correct: 1,
-        explain: 'Bahnem tu probublává oxid uhličitý z hlubin země. Malým kráterům se říká mofety.' },
-      { kind: 'slider', text: 'Ve kterém roce začaly přes Vojtanov jezdit vlaky?', min: 1820, max: 1980, answer: 1865, unit: '', full: 3, zero: 50,
-        explain: 'Od 1. listopadu 1865 vedou z Chebu koleje do Saska i do Aše.' },
-    ],
-  },
-  {
-    id: 'plesna', name: 'Plesná', where: 'v Plesné', region: 'KVK', lat: 50.2208, lon: 12.3467, landmark: 'pramen',
-    hello: 'Vědci tu našli pramen s radonem. Já našel jen louži, ale radost mám taky.',
-    advice: 'Zkus dnes objevit něco nového na cestě, kterou znáš zpaměti.',
-    questions: [
-      { kind: 'ab', text: 'Kolik strun mají housle?', options: ['Čtyři', 'Šest'], correct: 0,
-        explain: 'Jsou to struny G, D, A a E. Šest strun má třeba kytara.' },
-      { kind: 'write', text: 'Který český skladatel napsal Mou vlast?', answer: 'Smetana', accept: ['Bedřich Smetana'],
-        explain: 'Má vlast se skládá ze šesti částí. Nejznámější z nich je Vltava.' },
-      { kind: 'choice', text: 'Které město v kraji proslavila výroba houslí?', options: ['Ostrov', 'Kraslice', 'Luby', 'Nejdek'], correct: 2,
-        explain: 'V Lubech se housle vyrábějí už celá staletí. Kraslice zase proslavily trubky.' },
-      { kind: 'slider', text: 'Ve kterém roce objevili vědci u Plesné pramen plný radonu?', min: 1950, max: 2026, answer: 2016, unit: '', full: 2, zero: 30,
-        explain: 'Našli ho v červnu 2016. Žádný jiný pramen, který u nás sám vytéká na povrch, nemá radonu víc.' },
-    ],
-  },
-  {
-    id: 'skalna', name: 'Skalná', where: 've Skalné', region: 'KVK', lat: 50.1702, lon: 12.361, landmark: 'hradmic',
-    hello: 'Kopl jsem si do míče a trefil hradní skálu. Skála vyhrála jedna nula.',
-    advice: 'Protáhni se dnes a chvíli se hýbej. Stačí deset minut.',
-    questions: [
-      { kind: 'ab', text: 'Kde lidé vymysleli porcelán?', options: ['V Německu', 'V Číně'], correct: 1,
-        explain: 'Evropa ho dlouho jen dovážela. První vlastní vznikl v Sasku až v roce 1708.' },
-      { kind: 'write', text: 'Který český fotbalista získal v roce 2003 Zlatý míč?', answer: 'Nedvěd', accept: ['Pavel Nedvěd'],
-        explain: 'Pavel Nedvěd vyrůstal právě ve Skalné a začínal v místním Tatranu.' },
-      { kind: 'choice', text: 'Co vyrábí karlovarská firma Moser?', options: ['Sklo', 'Hodinky', 'Čokoládu', 'Lyže'], correct: 0,
-        explain: 'Ludwig Moser začínal v roce 1857 s broušením skla. Dnes má firma v Karlových Varech i muzeum.' },
-      { kind: 'slider', text: 'Do kterého roku se Skalná jmenovala Vildštejn?', min: 1850, max: 2000, answer: 1950, unit: '', full: 2, zero: 40,
-        explain: 'Nové jméno dostala v roce 1950. Starý název zůstal zdejšímu hradu na žulové skále.' },
-    ],
-  },
-]
+/** Obsah všech připravených obcí. V každém kraji jsou v pořadí, v jakém jimi Pepík projde (viz trasa/obce.csv). */
+export const CONTENT: Record<RegionId, Place[]> = { KVK, PLK, JHC, STC, PHA, ULK, LBK, HKK, PAK, VYS, JHM, ZLK, OLK, MSK }
+
+/** Kolečko krajů: každý den jiný. Praha je jedna obec, a tak je jen v prvním kole. */
+export const CIRCUIT: RegionId[] = ['KVK', 'PLK', 'JHC', 'STC', 'PHA', 'ULK', 'LBK', 'HKK', 'PAK', 'VYS', 'JHM', 'ZLK', 'OLK', 'MSK']
+
+/** Složí cestu: v každém kole jedna další obec z každého kraje. Skončí tam, kde první obec chybí. */
+export function journey(content: Record<RegionId, Place[]>): Place[] {
+  const out: Place[] = []
+  for (let round = 0; ; round++) for (const region of CIRCUIT) {
+    if (region === 'PHA' && round) continue
+    const next = content[region][round]
+    if (!next) return out
+    out.push(next)
+  }
+}
+
+/** Itinerář: jeden záznam = jeden den. */
+export const PLACES: Place[] = /* @__PURE__ */ journey(CONTENT)
+/** Všechny připravené obce i s těmi, které teprve přijdou na řadu. */
+export const ALL_PLACES: Place[] = /* @__PURE__ */ CIRCUIT.flatMap((r) => CONTENT[r])

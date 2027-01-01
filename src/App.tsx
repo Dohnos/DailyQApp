@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { addDays, gameDate, hasStarted, msToNextDay, msToStart, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import { dayCoins, streaks, type Me } from '../shared/players.ts'
-import { STRAIGHT, walkOf, WINDS } from '../shared/route.ts'
-import { REGIONS } from '../shared/regions.ts'
+import { STRAIGHT, walkOf } from '../shared/route.ts'
+import { REGIONS, TO_REGION } from '../shared/regions.ts'
 import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
 import type { Gear } from '../shared/shop.ts'
 import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } from '../shared/types.ts'
@@ -21,7 +21,7 @@ import { ProfilePage } from './ui/Account.tsx'
 import { BoardPage } from './ui/Board.tsx'
 import { Badge, CollectionPage } from './ui/Collection.tsx'
 import { CoinRules } from './ui/Coins.tsx'
-import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon, WindIcon } from './ui/icons.tsx'
+import { BoardIcon, CloseIcon, Coin, FlameIcon, HeadIcon, HelpIcon, Mark, PathIcon, SCOPE_NAME, ShareIcon, ShopIcon, SoundIcon, StickIcon, TrainIcon } from './ui/icons.tsx'
 import { Shadow } from './ui/Picture.tsx'
 import { QuestionBody } from './ui/Questions.tsx'
 import { coinsWord, ShopPage } from './ui/Shop.tsx'
@@ -72,7 +72,7 @@ function StartCountdown({ onZero }: { onZero: () => void }) {
 function Ticket({ day, onZero }: { day: DayView; onZero: () => void }) {
   return (
     <div className="ticket"><Shadow landmark={day.tomorrow.landmark} />
-      <div><small>Zítra jdeme dál</small><b>{REGIONS[day.tomorrow.region]}</b><p>Poznáš podle obrysu, kam?</p></div>
+      <div><small>Zítra jedeme dál</small><b>{REGIONS[day.tomorrow.region]}</b><p>Poznáš podle obrysu, kam?</p></div>
       <p className="when">Odjezd v 6:00, <b>za <Countdown onZero={onZero} /></b></p>
     </div>
   )
@@ -305,7 +305,7 @@ export function App() {
             <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
-              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><WindIcon to={day.heading} />Dnes jdeme na {WINDS[day.heading]}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
+              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><TrainIcon />Dnes vlakem {TO_REGION[place.region]}</p>}{place.note && <p className="run note">{place.note}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button></>}
             {tryout}
           </section>
         )}

@@ -85,5 +85,5 @@ export function toPublicQuestion(q: Question): PublicQuestion {
   }
 }
 
-export const toPublicPlace = ({ id, name, where, region, landmark, hello, advice }: Place): PublicPlace =>
-  ({ id, name, where, region, landmark, hello, advice })
+export const toPublicPlace = ({ id, name, where, region, landmark, hello, advice, note }: Place): PublicPlace =>
+  ({ id, name, where, region, landmark, hello, advice, ...(note ? { note } : {}) })

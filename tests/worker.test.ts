@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import { heading } from '../shared/route.ts'
 import type { AnswerRecord, DayView } from '../shared/types.ts'
 
-// Tenká náhrada D1 nad skutečným SQLite: běží proti ní pravé migrace i seed.
+// Tenká náhrada D1 nad skutečným SQLite: běží proti ní pravé migrace.
 class Stmt {
   constructor(private db: DatabaseSync, private sql: string, private args: (string | number)[] = []) {}
   bind(...a: (string | number)[]) { return new Stmt(this.db, this.sql, a) }
@@ -18,14 +17,11 @@ class Stmt {
 let db: DatabaseSync, call: (path: string, o?: { body?: unknown; token?: string; method?: string }) => Promise<{ status: number; data: any }>
 const A = 'a'.repeat(48), B = 'b'.repeat(48)
 
-beforeAll(() => { execFileSync('node', ['scripts/seed.ts']) })
 beforeEach(async () => {
   vi.useFakeTimers({ now: new Date(START_DATE + 'T12:00:00Z') })
   db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys = ON')
   for (const f of readdirSync('migrations').sort()) db.exec(readFileSync('migrations/' + f, 'utf8'))
-  const seed = readFileSync('.seed.sql', 'utf8')
-  db.exec(seed); db.exec(seed)
   const D1 = { prepare: (s: string) => new Stmt(db, s), async batch(l: Stmt[]) { db.exec('BEGIN'); try { const r = l.map((x) => x.run()); db.exec('COMMIT'); return r } catch (e) { db.exec('ROLLBACK'); throw e } } }
   const file = '../worker/index.ts'
   const worker = (await import(/* @vite-ignore */ file)).default
@@ -57,6 +53,22 @@ describe('API', () => {
     const { data } = await call(`/day/${date}`)
     expect((data as DayView).place.name).toBe(PLACES[1]!.name)
     expect((data as DayView).heading).toBe(heading(PLACES[0]!, PLACES[1]!))
+    expect(data.tomorrow).toEqual({ region: PLACES[2]!.region, landmark: PLACES[2]!.landmark })
+  })
+
+  it('dva dny za sebou ve dvou krajích, obec vždy patří ke svému dni', async () => {
+    await finish()
+    const date = addDays(START_DATE, 1), q = PLACES[1]!
+    vi.setSystemTime(new Date(date + 'T12:00:00Z'))
+    const raws = [{ kind: 'ab', choice: q.questions[0].correct }, { kind: 'write', text: q.questions[1].answer, hint: false }, { kind: 'choice', choice: q.questions[2].correct }, { kind: 'slider', value: q.questions[3].answer }, { kind: 'map', lat: q.lat, lon: q.lon }]
+    for (const [position, raw] of raws.entries()) expect((await call(`/day/${date}/answer`, { body: { position, raw } })).data.points).toBe(100)
+    expect((await call('/history')).data.map((r: any) => [r.number, r.place.id, r.total])).toEqual([[1, p.id, 500], [2, q.id, 500]])
+  })
+
+  it('u Prahy pošle i poznámku, že je na cestě jen jednou', async () => {
+    const date = addDays(START_DATE, PLACES.findIndex((x) => x.id === 'praha'))
+    vi.setSystemTime(new Date(date + 'T12:00:00Z'))
+    expect((await call(`/day/${date}`)).data.place.note).toContain('jen dnes')
   })
 
   it('celý den: body počítá server a výsledek je v historii i průměru', async () => {

@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.5.3 |
+| **Aktuální verze** | 0.6.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
 | **Hlavní věta a výzva** | Každý den v jiné obci. Hraj s námi! |
 | **První den cesty** | 1. 1. 2027 od půlnoci (`START_DATE` v `shared/calendar.ts`) |
-| **Obsah** | 10 obcí Karlovarského kraje, 50 otázek. Pak cesta začne znovu, dokud nepřibudou další. |
+| **Obsah** | 32 obcí na cestě (do 1. 2. 2027) a 7 v záloze, ke každé pět otázek. Pak by cesta začala znovu, je potřeba přidat další. |
 | **Technika** | React, Three.js, Vite, TypeScript. Server Cloudflare Workers a databáze D1. |
 | **Kde jsou data** | na serveru v databázi `cesky-pepik` (Cloudflare D1, EU), v prohlížeči jen klíč hráče a nastavení |
 
@@ -16,25 +16,17 @@ Jak projekt spustit a kde co je, popisuje `README.md`. Vzhled a hlas značky pop
 
 ## Plán cesty
 
-Pepík projde **všechny obce v Česku**, jednu za druhou, každý den jednu. Obcí je 6 258, cesta potrvá zhruba 17 let.
+Pepík projde **všechny obce v Česku**, každý den jednu a každý den v jiném kraji. Obcí je 6 258 i se čtyřmi vojenskými újezdy, cesta potrvá zhruba 17 let.
 
-- Začíná v nejzápadnější obci **Krásná** a končí v **Bukovci**, kde je nejvýchodnější bod republiky.
-- Další obec je vždy nejbližší vhodná neprojitá. Žádná se nepřeskočí a žádná se neopakuje.
-- Kraj opustí, až když má všechny jeho obce.
-- Pořadí krajů: Karlovarský, Plzeňský, Jihočeský, Středočeský s Prahou, Ústecký, Liberecký, Královéhradecký, Pardubický, Vysočina, Jihomoravský, Zlínský, Olomoucký, Moravskoslezský.
+- Začíná v nejzápadnější obci **Krásná** a druhý den jede vlakem do dalšího kraje.
+- Pořadí krajů je stálé: Karlovarský, Plzeňský, Jihočeský, Středočeský, Praha, Ústecký, Liberecký, Královéhradecký, Pardubický, Vysočina, Jihomoravský, Zlínský, Olomoucký, Moravskoslezský. Pak znovu.
+- **Praha** je jedna obec, a tak je jen v prvním kole. Hráčům to hra v ten den řekne.
+- V každém kraji začíná v nejzápadnější obci a příště pokračuje do sousední. Žádná se nepřeskočí a žádná se neopakuje.
+- Pořadí všech obcí v každém kraji je spočítané předem v `trasa/obce.csv`, kde Pepík byl a kam jde příště, ukazuje **`trasa/PREHLED.md`**. Hlídají to testy.
 
-| Den | Obec | Kraj |
-|---|---|---|
-| 1. 1. 2027 | Krásná | Karlovarský |
-| 2. 1. 2027 | Hranice | Karlovarský |
-| 3. 1. 2027 | Podhradí | Karlovarský |
-| 4. 1. 2027 | Aš | Karlovarský |
-| 5. 1. 2027 | Hazlov | Karlovarský |
-| 6. 1. 2027 | Libá | Karlovarský |
-| 7. 1. 2027 | Poustka | Karlovarský |
-| 8. 1. 2027 | Vojtanov | Karlovarský |
-| 9. 1. 2027 | Plesná | Karlovarský |
-| 10. 1. 2027 | Skalná | Karlovarský |
+**Nová obec:** v `trasa/PREHLED.md` najdi, kdo je v kraji na řadě, přidej ji na konec `shared/obce/<kraj>.ts` a spusť `npm run trasa`. Den jí přijde na řadu sám. Cesta jde jen tak daleko, dokud má v kole obsah každý kraj.
+
+Až se za zhruba 4 a půl roku projdou všechny obce Karlovarského kraje (má jich nejmíň), je potřeba `journey` v `shared/places.ts` naučit hotové kraje vynechat.
 
 ## Jak se číslují verze
 
@@ -58,6 +50,18 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.6.0 (1. 1. 2027)
+
+**Cesta**
+- Každý den jiný kraj: po Krásné jede Pepík vlakem do Plzeňského kraje, pak do Jihočeského a dál. V každém kraji příště pokračuje tam, kde skončil.
+- Obsah na celý leden: 29 nových obcí a 27 nových 3D dominant. Obce Karlovarského kraje přijdou na řadu postupně.
+- Na úvodu je věta „Dnes vlakem do Plzeňského kraje“, na jízdence „Zítra jedeme dál“
+- Praha je na cestě jen jednou a hra to v ten den hráčům řekne
+- Deník cesty se všemi obcemi: `trasa/obce.csv` a `trasa/PREHLED.md`
+
+**Server**
+- Obsah jde na server spolu s kódem, po nových obcích už není potřeba nic spouštět
 
 ### 0.5.3 (1. 1. 2027)
 
@@ -193,7 +197,7 @@ Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 - [ ] Ověřit web v Google Search Console a v Seznam Webmasteru a poslat tam `sitemap.xml`
 - [x] Doplnit provozovatele, kontakt a zásady ochrany osobních údajů, než se začnou ukládat účty na server
 - [ ] Prověřit, že názvu „Český Pepík“ nebrání cizí ochranná známka a že vzhled pásových značek nevadí Klubu českých turistů
-- [ ] Přidat další obce podle plánu cesty, ať se 11. 1. 2027 nezačne znovu od Krásné
+- [ ] Přidat další obce podle `trasa/PREHLED.md`, ať se 2. 2. 2027 nezačne znovu od Krásné
 
 ## Nápady na později
 

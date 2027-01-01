@@ -1,11 +1,12 @@
 import { addDays, dayNumber, gameDate, hasStarted, isDate, itineraryIndex, START_DATE } from '../shared/calendar.ts'
+import { ALL_PLACES, PLACES } from '../shared/places.ts'
 import { earned, nickError, nickKey, passwordError, RANGES, rangeStart, streaks, toProfile, type Board, type BoardRow, type Me, type Profile, type Range, type RegionRow } from '../shared/players.ts'
 import { REGIONS } from '../shared/regions.ts'
 import { heading } from '../shared/route.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
 import { hashPassword, randomHex, sameHash, sha256 } from '../shared/secret.ts'
 import { cleanGear, itemById, onSale } from '../shared/shop.ts'
-import type { AnswerRecord, DayResult, DayStats, DayView, LandmarkId, Place, RawAnswer, RegionId } from '../shared/types.ts'
+import type { AnswerRecord, DayResult, DayStats, DayView, Place, RawAnswer, RegionId } from '../shared/types.ts'
 
 export interface Env { DB: D1Database; ASSETS?: Fetcher }
 
@@ -13,26 +14,14 @@ class HttpError extends Error { constructor(readonly status: number, message: st
 const json = (data: unknown, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } })
 
-interface PlaceRow { id: string; name: string; place_where: string; region: string; lat: number; lon: number; landmark: string; hello: string; advice: string }
-
-async function placeById(db: D1Database, id: string): Promise<Place> {
-  const [p, q] = await db.batch([
-    db.prepare('SELECT * FROM places WHERE id = ?').bind(id),
-    db.prepare('SELECT body FROM questions WHERE place_id = ? ORDER BY position').bind(id),
-  ])
-  const row = p!.results[0] as PlaceRow | undefined
-  if (!row || q!.results.length !== 4) throw new HttpError(500, 'Místo nemá úplný obsah')
-  const { place_where, ...rest } = row
-  return { ...rest, where: place_where, questions: (q!.results as { body: string }[]).map((x) => JSON.parse(x.body)) } as unknown as Place
+/** Obsah i pořadí cesty jsou v kódu, databáze si pamatuje jen hráče a jejich odpovědi. */
+const known = new Map(ALL_PLACES.map((p) => [p.id, p]))
+function placeById(id: string): Place {
+  const p = known.get(id)
+  if (!p) throw new HttpError(500, 'Místo nemá obsah')
+  return p
 }
-
-async function stopOn(db: D1Database, date: string) {
-  const n = (await db.prepare('SELECT COUNT(*) AS n FROM itinerary').first<number>('n')) ?? 0
-  if (!n) throw new HttpError(503, 'Itinerář je prázdný')
-  const row = await db.prepare('SELECT p.id, p.region, p.landmark FROM itinerary i JOIN places p ON p.id = i.place_id WHERE i.stop = ?').bind(itineraryIndex(date, n)).first<{ id: string; region: RegionId; landmark: LandmarkId }>()
-  if (!row) throw new HttpError(500, 'V itineráři chybí zastávka')
-  return row
-}
+const stopOn = (date: string): Place => PLACES[itineraryIndex(date, PLACES.length)]!
 
 const YEAR = 365 * 86_400_000
 /** Host má klíč z prohlížeče a jeho otisk je zároveň id. Přihlášený má klíč relace, který začíná na „s“. */
@@ -71,11 +60,9 @@ function playable(date: string) {
 async function day(db: D1Database, player: string, date: string): Promise<DayView> {
   playable(date)
   const mine = await answersOf(db, player, date)
-  const at = (d: string) => stopOn(db, d).then((s) => placeById(db, s.id))
-  const [place, tomorrow, yesterday, planned] = await Promise.all([
-    mine[0] ? placeById(db, mine[0].place_id) : at(date),
-    stopOn(db, addDays(date, 1)), date > START_DATE ? at(addDays(date, -1)) : null, at(date),
-  ])
+  const planned = stopOn(date), tomorrow = stopOn(addDays(date, 1)), yesterday = date > START_DATE ? stopOn(addDays(date, -1)) : null
+  // rozehraný den drží své místo, i kdyby se cesta mezitím změnila
+  const place = mine[0] ? placeById(mine[0].place_id) : planned
   return {
     date, number: dayNumber(date), place: toPublicPlace(place), questions: allQuestions(place).map(toPublicQuestion),
     answers: mine.map((a) => JSON.parse(a.record) as AnswerRecord), tomorrow: { region: tomorrow.region, landmark: tomorrow.landmark },
@@ -92,12 +79,15 @@ async function answer(db: D1Database, player: string, date: string, req: Request
   if (mine[position]) return JSON.parse(mine[position].record) // první pokus platí
   if (position !== mine.length) throw new HttpError(409, 'Otázky se odpovídají popořadě')
 
-  const place = await placeById(db, mine[0]?.place_id ?? (await stopOn(db, date)).id)
+  const place = mine[0] ? placeById(mine[0].place_id) : stopOn(date)
   const record = grade(allQuestions(place)[position]!, raw as RawAnswer)
   if (!record) throw new HttpError(400, 'Neplatná odpověď')
 
   const write = [
     db.prepare('INSERT INTO players (id) VALUES (?) ON CONFLICT DO NOTHING').bind(player),
+    // odpovědi na obec odkazují, proto musí být v tabulce dřív než první z nich
+    db.prepare('INSERT INTO places (id, name, place_where, region, lat, lon, landmark, hello, advice) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING')
+      .bind(place.id, place.name, place.where, place.region, place.lat, place.lon, place.landmark, place.hello, place.advice),
     db.prepare('INSERT INTO answers (player_id, date, position, place_id, record, points) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(player, date, position, place.id, JSON.stringify(record), record.points),
   ]
   if (position === QUESTION_COUNT - 1) {
@@ -112,10 +102,12 @@ async function answer(db: D1Database, player: string, date: string, req: Request
 }
 
 async function history(db: D1Database, player: string): Promise<DayResult[]> {
-  const { results } = await db.prepare(`SELECT r.date, r.total, r.points, r.km, p.id, p.name, p.region, p.landmark, p.lat, p.lon
-    FROM results r JOIN places p ON p.id = r.place_id WHERE r.player_id = ? ORDER BY r.date`).bind(player)
-    .all<{ date: string; total: number; points: string; km: number } & DayResult['place']>()
-  return results.map(({ date, total, points, km, ...place }) => ({ date, number: dayNumber(date), total, points: JSON.parse(points), km, place }))
+  const { results } = await db.prepare('SELECT date, place_id, total, points, km FROM results WHERE player_id = ? ORDER BY date').bind(player)
+    .all<{ date: string; place_id: string; total: number; points: string; km: number }>()
+  return results.flatMap(({ date, place_id, total, points, km }) => {
+    const p = known.get(place_id)
+    return p ? [{ date, number: dayNumber(date), total, points: JSON.parse(points), km, place: { id: p.id, name: p.name, region: p.region, landmark: p.landmark, lat: p.lat, lon: p.lon } }] : []
+  })
 }
 
 interface PlayerRow { id: string; nick: string | null; home: RegionId | null; gear: string; created_at: string; salt: string | null; pass_hash: string | null }

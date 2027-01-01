@@ -27,7 +27,8 @@ npm run build    # výsledek v dist/
 
 ## Kde co je
 
-- `shared/places.ts` – **obsah**: itinerář a otázky. Nový den = nový záznam na konci pole.
+- `shared/obce/` – **obsah**: obce a otázky, jeden soubor na kraj, v pořadí cesty. `shared/places.ts` z nich skládá cestu: každý den jiný kraj.
+- `trasa/` – **deník cesty**: `obce.csv` má všechny obce v pořadí, `PREHLED.md` ukazuje, kde Pepík v každém kraji je a co je na řadě. Po přidání obce spusť `npm run trasa`.
 - `shared/scoring.ts`, `shared/calendar.ts` – bodování a kalendář, společné pro prohlížeč i server. `START_DATE` je první den cesty.
 - `shared/shop.ts` – zboží, ceny a měsíce prodeje. Vzhled věcí je v `src/scene/pepik.ts`.
 - `shared/players.ts` – groše, série, žebříček, pravidla přezdívek. `shared/secret.ts` – otisky hesel.
@@ -37,7 +38,7 @@ npm run build    # výsledek v dist/
 - `src/lib/backend.ts` – rozhraní `Backend`. Nasazená hra používá `ApiBackend` (server), `npm run dev` a ukázka `LocalBackend` (localStorage).
 - `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
 
-Po posledním místě itineráře začne cesta znovu od začátku. Teď je v něm **10 obcí Karlovarského kraje**, plán celé cesty je v `projekt.md`. `npm test` hlídá, že obec leží ve svém kraji, obce se neopakují, sousední dny jsou od sebe nejvýš 25 km, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
+Po posledním místě itineráře začne cesta znovu od začátku. Kam až je připravená, ukazuje `trasa/PREHLED.md`, pravidla cesty jsou v `projekt.md`. `npm test` hlídá, že obec leží ve svém kraji, obce se neopakují, každý den je jiný kraj, v kraji se nic nepřeskočí, deník sedí s obsahem, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
 
 V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají vyčíst. V režimu API je server posílá až po odpovědi a body počítá sám.
 
@@ -45,7 +46,7 @@ V režimu localStorage jsou odpovědi součástí stažené hry, takže se dají
 
 Hra běží na https://ceskypepik.cz (zkušební adresa https://cesky-pepik.j-dohnos-3c4.workers.dev vede na totéž), účet a databáze jsou nastavené ve `wrangler.jsonc`.
 
-**Nová verze se nasadí sama**, jakmile se změna dostane do větve `main` (Cloudflare → Workers & Pages → cesky-pepik → Settings → Builds). Sestavuje se příkazem `npm run build -- --mode api` a nasazuje `npx wrangler deploy`. Obsah databáze se takhle nemění, po nových obcích je potřeba spustit `npm run db:remote`.
+**Nová verze se nasadí sama**, jakmile se změna dostane do větve `main` (Cloudflare → Workers & Pages → cesky-pepik → Settings → Builds). Sestavuje se příkazem `npm run build -- --mode api` a nasazuje `npx wrangler deploy`. Obce a otázky jsou součástí kódu, nasadí se s ním. V databázi jsou jen hráči a jejich odpovědi (tabulky `questions` a `itinerary` už se nepoužívají), `npm run db:remote` je potřeba jen po nové migraci.
 
 Vyhledávačům jde změnu ohlásit otevřením adresy `https://search.seznam.cz/indexnow?url=https://ceskypepik.cz/&key=8d89955b40d9af10115249a87c5bf67d` (Seznam) nebo stejné adresy na `https://www.bing.com/indexnow` (Bing). Klíč je v souboru `public/8d89955b40d9af10115249a87c5bf67d.txt`, není tajný.
 
@@ -53,11 +54,11 @@ Ručně z počítače:
 
 ```sh
 npx wrangler whoami                  # musí to být účet, pod kterým hra běží
-npm run db:remote                    # tabulky a obsah
+npm run db:remote                    # tabulky, jen po nové migraci
 npm run deploy:api                   # hra, která ukládá na server
 ```
 
-Lokálně: `npm run db:local` a `npm run worker:dev`. Po změně obsahu spusť znovu `npm run db:remote`, účty a výsledky hráčů zůstanou. `npm run deploy` nepoužívej, nasadil by hru bez serveru.
+Lokálně: `npm run db:local` a `npm run worker:dev`. `npm run deploy` nepoužívej, nasadil by hru bez serveru.
 
 ### Účty
 
@@ -85,7 +86,7 @@ npm run video -- krasna --snimek 0.85    # jen přehled scén v jednom obrázku
 
 Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Trvá to asi dvě minuty, poprvé se navíc stáhne hlas (129 MB) do `video/.cache/`. Další volby: `--hlas 0–9` (0–4 ženské, 5–9 mužské, výchozí 5) a `--tempo 1.08`.
 
-- `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/places.ts`, nová obec tak má video bez další práce.
+- `video/scenar.ts` – co Pepík říká a text pod příspěvek. Skládá se z `shared/obce/`, nová obec tak má video bez další práce.
 - `video/studio.ts` – svět, mluvení a snímkování pro oba filmy. `video/film.ts` a `film.css` – denní video, `video/start.ts` a `start.css` – upoutávka. Mapu cesty kreslí `brand/cesta.ts`. `video/vyrob.ts` – hlas, zvuk, natáčení a střih.
 - Potřebuje `ffmpeg` a Playwright s Chromiem (v projektu nebo globálně). Hlas je Supertonic 3 (váhy OpenRAIL-M) přes sherpa-onnx, běží místně a nic neposílá ven.
 

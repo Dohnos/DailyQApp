@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, START_DATE } from '../shared/calendar.ts'
-import { PLACES } from '../shared/places.ts'
+import { ALL_PLACES, PLACES } from '../shared/places.ts'
 import { heading, headingOn, walkOf, walkOn, WINDS } from '../shared/route.ts'
 
-const spot = (id: string) => PLACES.find((p) => p.id === id)!
+const spot = (id: string) => ALL_PLACES.find((p) => p.id === id)!
 const days = Array.from({ length: PLACES.length * 2 }, (_, i) => addDays(START_DATE, i))
 
 describe('směr cesty', () => {

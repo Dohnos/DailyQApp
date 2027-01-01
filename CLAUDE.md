@@ -7,5 +7,8 @@ Denní hra o českých obcích. Popis projektu je v `README.md`. S autorem se ml
 - Když chce „grafiku“ nebo „příspěvek“ k obci, spusť `npm run grafika -- <obec>` a pošli obrázky z `brand/hotovo/<obec>/`.
 - Logo je jen v `brand/logo/`: Pepík v čepici s bambulí a knírem, na žluté `#f4b90a`. Nová videa a grafika používají vždy tohle, staré červené psané logo už nikdy. Starší hotová videa se nepředělávají.
 - Vzhled a tón se řídí `brand/manual.pdf`. Verze a historie jsou v `projekt.md`: každá vydaná změna tam patří a číslo se musí shodovat s `package.json`.
-- Obsah obcí je v `shared/places.ts`, pravidla obsahu hlídá `npm test`.
+- Obsah obcí je v `shared/obce/<kraj>.ts`, pravidla obsahu hlídá `npm test`.
+- **Cesta:** každý den jiný kraj ve stálém pořadí, v kraji se pokračuje další obcí podle `trasa/obce.csv`. Praha je jen jednou. Nic se nepřeskakuje ani neopakuje.
+- **Než přidáš obec**, podívej se do `trasa/PREHLED.md`, která je v kraji na řadě. Přidej ji na konec souboru kraje (nová dominanta patří do `src/scene/dominanty.ts`) a spusť `npm run trasa`.
+- **Zdroje k obcím v tomhle pořadí:** nejdřív vlastní stránky obce, pak Wikipedie, nakonec Google. Číslo nebo rok, který nejde ověřit, do otázky nepatří.
 - Před uložením: `npm run typecheck && npm test`.

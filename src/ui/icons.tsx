@@ -24,8 +24,8 @@ export const AddIcon = () => <I><path d="M3.500 3.500h17v17h-17zM12 7.500v9M7.50
 export const DotsIcon = () => <I><path d="M10 3h4v4h-4zM10 10h4v4h-4zM10 17h4v4h-4z" /></I>
 export const BulbIcon = () => <I size={22}><path d="M12 1.500a7 7 0 0 0-4 12.800V17h8v-2.700a7 7 0 0 0-4-12.800zM8.500 18.500h7V20l-1.500 2h-4l-1.500-2z" /></I>
 export const FlameIcon = () => <I size={20}><path d="M12.500 1c.8 4 5.900 6.200 5.900 12.200A6.600 6.600 0 0 1 12 20a6.600 6.600 0 0 1-6.400-6.800c0-2.700 1.300-4.500 2.500-5.700.2 1.700.9 2.700 1.900 3.100C9.700 6.900 10.400 3.300 12.500 1zM3 21h18v2H3z" /></I>
-/** Střelka kompasu, sever je nahoře. */
-export const WindIcon = ({ to }: { to: number }) => <I size={22}><path d="M12 1.500 18.500 21 12 17.200 5.500 21z" transform={`rotate(${to * 45} 12 12)`} /></I>
+/** Vláček na větu, kam se dnes jede. */
+export const TrainIcon = () => <I size={24}><path fillRule="evenodd" d="M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 3v5h10V5zm1 7.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm8 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM6.500 19h3L8 22H5zm8 0h3l1.500 3h-3z" /></I>
 /** Groš: mince s vyraženým P. */
 export const Coin = ({ size = 22 }: { size?: number }) => <svg className="coin" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d2438" /><circle cx="12" cy="12" r="9.300" fill="#f4b90a" /><path d="M12 2.700a9.300 9.300 0 0 0-6.600 15.900L18.600 5.400A9.300 9.300 0 0 0 12 2.700z" fill="#ffd964" /><path d="M8.700 6.500h4a3.500 3.500 0 0 1 0 7h-1.400v4H8.700zm2.600 2.300v2.400h1.200a1.200 1.200 0 0 0 0-2.400z" fill="#1d2438" fillRule="evenodd" /></svg>
 

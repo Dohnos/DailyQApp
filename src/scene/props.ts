@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { LandmarkId } from '../../shared/types.ts'
+import { DOMINANTY } from './dominanty.ts'
 import { add, ball, box, cone, cyl, gable, rock, type Season } from './kit.ts'
 
 const SNOW = 0xf7fbfd
@@ -108,15 +109,16 @@ function vines(s: Season) {
   return g
 }
 
-const windows = (g: THREE.Object3D, w: number, h: number, cols: number, rows: number, z: number, y0: number, color = 0x5d8fb8, sz = 0.24) => {
+export const windows = (g: THREE.Object3D, w: number, h: number, cols: number, rows: number, z: number, y0: number, color = 0x5d8fb8, sz = 0.24) => {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) add(g, box(sz, sz * 1.35, 0.05), color, [-w / 2 + ((c + 0.5) * w) / cols, y0 + ((r + 0.5) * h) / rows, z])
 }
 
 /** Zmenší vysokou stavbu, aby na mobilu nelezla pod logo a tlačítka. */
-function shrink(g: THREE.Group, k: number) { const o = G(); g.scale.setScalar(k); o.add(g); return o }
+export function shrink(g: THREE.Group, k: number) { const o = G(); g.scale.setScalar(k); o.add(g); return o }
 
 /** Dominanta každého místa. Základna na y = 0, výška zhruba 4–6. */
 export const LANDMARKS: Record<LandmarkId, (s: Season) => THREE.Group> = {
+  ...DOMINANTY,
   rondel(s) {
     const g = G()
     add(g, new THREE.TorusGeometry(2.1, 0.22, 6, 28), s === 'zima' ? 0xdfe9ee : 0xa9793f, [0, 0.06, 0], { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.6] })
@@ -457,4 +459,4 @@ export const LANDMARKS: Record<LandmarkId, (s: Season) => THREE.Group> = {
   },
 }
 /** Měřítko pohoří na obzoru podle krajiny. */
-export const HORIZON: Partial<Record<LandmarkId, number>> = { sklo: 11, tezni: 9, brana: 8, truba: 8, zirafa: 6 }
+export const HORIZON: Partial<Record<LandmarkId, number>> = { sklo: 11, tezni: 9, brana: 8, truba: 8, zirafa: 6, teplomer: 11, sova: 11, vysilac: 11, kaple: 11, stola: 10, bobr: 8, jelen: 8, viklan: 7, rychta: 7, zricenina: 7 }

@@ -12,7 +12,7 @@ const low1 = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1)
 /** Delší pozdrav se dělí po větách, aby se titulek vešel. */
 const sentences = (s: string) => s.match(/[^.!?…]+[.!?…]+/g)?.map((x) => x.trim()) ?? [s]
 
-/** Scénář se skládá z toho, co už je v shared/places.ts. Nová obec tak má video bez další práce. */
+/** Scénář se skládá z toho, co už je v shared/obce. Nová obec tak má video bez další práce. */
 export function script(p: Place): Line[] {
   const [ab] = p.questions, where = cap1(p.where), region = p.region === 'PHA' ? '' : ` ${REGIONS[p.region]}.`
   // vlastní jména začínají velkým písmenem jen v textu, předložky na začátku odpovědi zní lépe malé
@@ -46,7 +46,7 @@ export const trailer = (): Line[] => [
 ]
 export const TRAILER_CAPTION = `Projdu pěšky celé Česko. Obec po obci, všech 6 258. 🥾
 
-Začínám v Krásné, nejzápadnější obci republiky. Skončím v Bukovci, úplně na východě. Každý den jedna obec a v ní pro tebe pět otázek. Potrvá mi to 17 let.
+Začínám v Krásné, nejzápadnější obci republiky. Každý den jiný kraj, jedna obec a v ní pro tebe pět otázek. Potrvá mi to 17 let.
 
 Vyrážím 1. 1. 2027. Hra je zdarma, odkaz najdeš v profilu.
 
