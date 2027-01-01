@@ -53,7 +53,8 @@ function StickPage({ history, tabs }: { history: DayResult[]; tabs: ReactNode })
             <p>Každý měsíc jedna hůl. Otáčej s ní tažením do stran.</p>
             {months.length > 1 && <div className="tabs" role="group" aria-label="Měsíc">{months.map((m) => <button key={m} aria-pressed={m === month} onClick={() => setMonth(m)}>{monthName(m)}</button>)}</div>}
             <h2>{month && monthName(month)}</h2>
-            <ul className="badges">{shown.map((r) => <li key={r.date}><Badge r={r} /><b>{r.place.name}</b><span>{czDate(r.date)}</span><span>{r.total} bodů</span></li>)}</ul>
+            <ul className="badges">{shown.map((r) => <li key={r.date}><Badge r={r} /><b>{r.place.slug ? <a href={`/obec-${r.place.slug}`}>{r.place.name}</a> : r.place.name}</b><span>{czDate(r.date)}</span><span>{r.total} bodů</span></li>)}</ul>
+            {shown.some((r) => r.place.slug) && <p className="note"><a href="/obce">Všechny obce, kudy Pepík prošel</a></p>}
           </>}
       </section>
     </div>

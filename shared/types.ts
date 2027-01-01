@@ -80,7 +80,7 @@ export interface DayView {
 
 export interface DayResult {
   date: string; number: number; total: number; points: number[]; km: number
-  place: { id: string; name: string; region: RegionId; landmark: LandmarkId; lat: number; lon: number }
+  place: { id: string; name: string; region: RegionId; landmark: LandmarkId; lat: number; lon: number; /** konec adresy stránky /obec-… */ slug?: string }
 }
 
 export interface DayStats { players: number; average: number }

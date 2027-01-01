@@ -1,16 +1,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import type { RegionId } from '../../shared/types.ts'
-import geo from '../../shared/regions.geo.json'
+import { MAP_H, MAP_W, project, REGION_PATHS, unproject } from '../../shared/map.ts'
 
-const LON0 = 12.02, LAT1 = 51.13, K = 100, COS = Math.cos((49.8 * Math.PI) / 180)
-export const MAP_W = (18.93 - LON0) * COS * K, MAP_H = (LAT1 - 48.48) * K
-export const project = (lat: number, lon: number) => ({ x: (lon - LON0) * COS * K, y: (LAT1 - lat) * K })
-const unproject = (x: number, y: number) => ({ lat: LAT1 - y / K, lon: x / K / COS + LON0 })
-
-const PATHS = Object.entries(geo as unknown as Record<RegionId, [number, number][][]>).map(([id, rings]) => ({
-  id: id as RegionId,
-  d: rings.map((r) => 'M' + r.map(([lon, lat]) => { const p = project(lat, lon); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}` }).join('L') + 'Z').join(''),
-}))
 const CITIES = [['Praha', 50.0875, 14.4213], ['Brno', 49.1951, 16.6068], ['Ostrava', 49.8209, 18.2625], ['Plzeň', 49.7384, 13.3736]] as const
 
 export interface Pin { lat: number; lon: number }
@@ -50,8 +41,8 @@ export function CzechMap({ label, pin, onPin, visited, hideCity, children }: {
       onKeyDown={onPin && key}
       onPointerDown={onPin && ((e) => { e.currentTarget.setPointerCapture(e.pointerId); at(e) })}
       onPointerMove={onPin && ((e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) at(e) })}>
-      <g className="edge">{PATHS.map((r) => <path key={r.id} d={r.d} fillRule="evenodd" />)}</g>
-      <g className="regions">{PATHS.map((r) => <path key={r.id} d={r.d} fillRule="evenodd" className={visited?.has(r.id) ? 'been' : undefined} />)}</g>
+      <g className="edge">{REGION_PATHS.map((r) => <path key={r.id} d={r.d} fillRule="evenodd" />)}</g>
+      <g className="regions">{REGION_PATHS.map((r) => <path key={r.id} d={r.d} fillRule="evenodd" className={visited?.has(r.id) ? 'been' : undefined} />)}</g>
       {CITIES.filter(([n]) => n !== hideCity).map(([n, lat, lon]) => { const c = project(lat, lon); return <g key={n} className="city"><circle cx={c.x} cy={c.y} r="2.600" /><text x={c.x} y={c.y - 6} textAnchor="middle">{n}</text></g> })}
       {children}
       {p && <g transform={`translate(${p.x} ${p.y})`} pointerEvents="none"><Stick /></g>}

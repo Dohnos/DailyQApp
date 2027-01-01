@@ -23,6 +23,8 @@ export const WEBSITE: Format[] = [
   f('og', 1200, 630, 'Náhled odkazu ve zprávách a na sítích'),
   f('pepik-u-cedule', 1600, 640, 'Obrázek bez textu na stránku o hře'),
 ]
+/** Obrázek na stránku obce, k němu se ukládá i štítek. */
+export const TOWN: Format = f('obec', 1600, 840, 'Hlavička stránky /obec-…')
 /** Zimní příspěvky ke startu profilu. */
 export const START: Format[] = [
   f('start-1', 1080, 1350, 'Start profilu: mapa celé cesty'),

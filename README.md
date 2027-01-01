@@ -28,7 +28,7 @@ npm run build    # výsledek v dist/
 ## Kde co je
 
 - `shared/obce/` – **obsah**: obce a otázky, jeden soubor na kraj, v pořadí cesty. `shared/places.ts` z nich skládá cestu: každý den jiný kraj.
-- `trasa/` – **deník cesty**: `obce.csv` má všechny obce v pořadí, `PREHLED.md` ukazuje, kde Pepík v každém kraji je a co je na řadě. Po přidání obce spusť `npm run trasa`.
+- `trasa/` – **deník cesty**: `obce.csv` má všechny obce v pořadí, `PREHLED.md` ukazuje, kde Pepík v každém kraji je a co je na řadě. Po přidání obce spusť `npm run trasa` a `npm run grafika -- obce`.
 - `shared/scoring.ts`, `shared/calendar.ts` – bodování a kalendář, společné pro prohlížeč i server. `START_DATE` je první den cesty.
 - `shared/shop.ts` – zboží, ceny a měsíce prodeje. Vzhled věcí je v `src/scene/pepik.ts`.
 - `shared/players.ts` – groše, série, žebříček, pravidla přezdívek. `shared/secret.ts` – otisky hesel.
@@ -36,7 +36,7 @@ npm run build    # výsledek v dist/
 - `shared/route.ts` – kterým směrem Pepík dnes jde a jak jeho cesta vypadá. Počítá se z polohy včerejší a dnešní obce.
 - `src/scene/` – 3D svět (Three.js): Pepík, cedule, dominanty obcí, štítky, hůl.
 - `src/lib/backend.ts` – rozhraní `Backend`. Nasazená hra používá `ApiBackend` (server), `npm run dev` a ukázka `LocalBackend` (localStorage).
-- `worker/`, `migrations/` – Cloudflare Worker a databáze D1.
+- `worker/`, `migrations/` – Cloudflare Worker a databáze D1. `worker/pages.ts` skládá stránky obcí `/obec-…`, přehled `/obce`, `sitemap.xml` a titulky obrazovek z menu (`shared/pages.ts`). Šablona a vzhled jsou v `obec/`, obrázky v `public/obce/`. Obec, kam Pepík ještě nedošel, server nevydá.
 
 Po posledním místě itineráře začne cesta znovu od začátku. Kam až je připravená, ukazuje `trasa/PREHLED.md`, pravidla cesty jsou v `projekt.md`. `npm test` hlídá, že obec leží ve svém kraji, obce se neopakují, každý den je jiný kraj, v kraji se nic nepřeskočí, deník sedí s obsahem, otázky mají platné řešení a odpověď na posuvníku není uprostřed.
 
@@ -95,6 +95,7 @@ Výsledek je ve `video/hotovo/`: MP4 1080 × 1920 pro Reels a TXT s popiskem. Tr
 ```
 npm run grafika                  # loga, ikony, bannery, příspěvky a manuál
 npm run grafika -- krasna        # denní sada pro obec do brand/hotovo/ (také: dnes, zitra)
+npm run grafika -- obce          # obrázky pro stránky obcí, které ještě chybí
 npm run grafika -- start         # dva příspěvky ke startu profilu
 npm run grafika -- manual        # jen manuál
 ```
@@ -105,4 +106,4 @@ npm run grafika -- manual        # jen manuál
 
 ## Vyhledávače
 
-Metadata jsou v `index.html` a `o-hre/index.html`, zbytek v `public/` (`robots.txt`, `sitemap.xml`, `_headers`). Nová stránka patří i do `sitemap.xml` a `vite.config.ts`. Všechno hlídá `tests/web.test.ts`. Kdyby se měnila doména, přepiš `ceskypepik.cz` v těchto souborech ve `video/scenar.ts` a v `src/lib/share.ts`.
+Metadata jsou v `index.html` a `o-hre/index.html`, u obrazovek z menu v `shared/pages.ts`, zbytek v `public/` (`robots.txt`, `_headers`). Nová stránka patří i do `sitemap` ve `worker/pages.ts` a do `vite.config.ts`. Adresa, kterou skládá server, musí být i v `run_worker_first` ve `wrangler.jsonc`. Všechno hlídají `tests/web.test.ts` a `tests/pages.test.ts`. Kdyby se měnila doména, přepiš `ceskypepik.cz` v těchto souborech ve `video/scenar.ts` a v `src/lib/share.ts`.

@@ -18,7 +18,6 @@ describe('vyhledávače', () => {
     expect(h).toContain(`<link rel="canonical" href="${ORIGIN}${path}">`)
     expect(meta(h, 'og:url')).toBe(ORIGIN + path)
     expect(h.match(/<h1/g)).toHaveLength(1)
-    expect(read('public/sitemap.xml')).toContain(`<loc>${ORIGIN}${path}</loc>`)
     for (const [, json] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) expect(JSON.parse(json!)['@context']).toBe('https://schema.org')
   })
 

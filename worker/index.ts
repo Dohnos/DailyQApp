@@ -6,6 +6,7 @@ import { heading } from '../shared/route.ts'
 import { allQuestions, grade, QUESTION_COUNT, toPublicPlace, toPublicQuestion } from '../shared/scoring.ts'
 import { hashPassword, randomHex, sameHash, sha256 } from '../shared/secret.ts'
 import { cleanGear, itemById, onSale } from '../shared/shop.ts'
+import { page, slugOf } from './pages.ts'
 import type { AnswerRecord, DayResult, DayStats, DayView, Place, RawAnswer, RegionId } from '../shared/types.ts'
 
 export interface Env { DB: D1Database; ASSETS?: Fetcher }
@@ -106,7 +107,7 @@ async function history(db: D1Database, player: string): Promise<DayResult[]> {
     .all<{ date: string; place_id: string; total: number; points: string; km: number }>()
   return results.flatMap(({ date, place_id, total, points, km }) => {
     const p = known.get(place_id)
-    return p ? [{ date, number: dayNumber(date), total, points: JSON.parse(points), km, place: { id: p.id, name: p.name, region: p.region, landmark: p.landmark, lat: p.lat, lon: p.lon } }] : []
+    return p ? [{ date, number: dayNumber(date), total, points: JSON.parse(points), km, place: { id: p.id, name: p.name, region: p.region, landmark: p.landmark, lat: p.lat, lon: p.lon, slug: slugOf(p.id) } }] : []
   })
 }
 
@@ -263,7 +264,13 @@ async function stats(db: D1Database, date: string): Promise<DayStats> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
-    if (!pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 })
+    if (!pathname.startsWith('/api/')) {
+      if (!env.ASSETS) return new Response('Not found', { status: 404 })
+      try { return await page(req, { DB: env.DB, ASSETS: env.ASSETS }) ?? await env.ASSETS.fetch(req) } catch (e) {
+        console.error(e)
+        return new Response('Něco se pokazilo, zkus to za chvíli.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+      }
+    }
     const [, , what = '', arg = '', action] = pathname.split('/')
     const db = env.DB, who = () => playerId(req, db)
     const route = `${req.method} ${what}${arg ? '/:' : ''}${action !== undefined ? '/' + action : ''}`

@@ -1,7 +1,8 @@
 import type { Visit } from '../../shared/players.ts'
 import { REGIONS } from '../../shared/regions.ts'
 import type { RegionId } from '../../shared/types.ts'
-import { CzechMap, project } from './CzechMap.tsx'
+import { project } from '../../shared/map.ts'
+import { CzechMap } from './CzechMap.tsx'
 
 /** Kde všude hráč byl: počty, mapa se špendlíky a obce podle krajů. */
 export function Journey({ places }: { places: Visit[] }) {

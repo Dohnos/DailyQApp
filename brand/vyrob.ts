@@ -1,22 +1,22 @@
 // Vyrobí grafiku značky. Bez zadání celou stálou sadu, s obcí denní sadu: npm run grafika -- krasna
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-import { addDays, dayNumber, gameDate, itineraryIndex } from '../shared/calendar.ts'
+import { addDays, dayNumber, gameDate, itineraryIndex, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
 import { walkOn } from '../shared/route.ts'
 import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
-import { DAILY, START, STATIC, WEBSITE, type Format } from './formaty.ts'
+import { DAILY, START, STATIC, TOWN, WEBSITE, type Format } from './formaty.ts'
 import type { Job } from './grafika.ts'
 
 const HERE = import.meta.dirname, ROOT = join(HERE, '..'), PUBLIC = join(ROOT, 'public')
 const wish = process.argv.slice(2).join(' '), today = gameDate(), t0 = Date.now()
 const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
 const at = (date: string) => PLACES[itineraryIndex(date, PLACES.length)]!
-const special = wish === 'manual' || wish === 'start', place = !wish || special ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+const special = ['manual', 'start', 'obce', 'obce znovu'].includes(wish), place = !wish || special ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
 if (wish && !special && !place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
 
 const need = createRequire(import.meta.url)
@@ -29,7 +29,7 @@ await server.listen()
 const url = server.resolvedUrls!.local[0]!
 const browser = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 
-async function paint(f: Format, job: Job, file: string) {
+async function paint(f: Format, job: Job, file: string, badge?: string) {
   const page = await browser.newPage({ viewport: { width: f.w / 2, height: f.h / 2 }, deviceScaleFactor: 2, reducedMotion: 'no-preference' })
   let failed = ''
   page.on('pageerror', (e) => { failed = e.message })
@@ -39,7 +39,8 @@ async function paint(f: Format, job: Job, file: string) {
   const spill = await page.evaluate('spill()') as string[]
   if (spill.length) console.warn(`!! ${f.id}: přetéká ${spill.join(', ')}`)
   const jpg = file.endsWith('.jpg')
-  writeFileSync(file, await page.screenshot(jpg ? { type: 'jpeg', quality: 88 } : { type: 'png' }))
+  writeFileSync(file, await page.screenshot(jpg ? { type: 'jpeg', quality: f.id === 'obec' ? 78 : 88 } : { type: 'png' }))
+  if (badge) writeFileSync(badge, Buffer.from(await page.evaluate('webp()') as string, 'base64'))
   await page.close()
 }
 /** SVG na PNG s průhledným pozadím. */
@@ -71,6 +72,12 @@ try {
     const job = { walk: walkOn(date, PLACES), season: seasonOf(date), place: place.id, tomorrow: at(addDays(date, 1)).id, number: dayNumber(date) }
     await all(DAILY.map((f) => () => paint(f, { id: f.id, ...job }, join(out, `${place.id}-${f.id}.png`))))
     console.log(`${place.name}, ${date}: brand/hotovo/${place.id}/ (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
+  } else if (wish.startsWith('obce')) {
+    // stránky /obec-…: jen obce na cestě, které obrázek ještě nemají
+    const out = join(PUBLIC, 'obce'); mkdirSync(out, { recursive: true })
+    const todo = PLACES.map((p, i) => ({ p, date: addDays(START_DATE, i) })).filter(({ p }) => wish === 'obce znovu' || !existsSync(join(out, `${p.id}.jpg`)) || !existsSync(join(out, `${p.id}.webp`)))
+    await all(todo.map(({ p, date }) => () => paint(TOWN, { id: TOWN.id, walk: walkOn(date, PLACES), season: seasonOf(date), place: p.id }, join(out, `${p.id}.jpg`), join(out, `${p.id}.webp`))))
+    console.log(`Obrázky obcí: ${todo.length} nových v public/obce (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
   } else if (wish === 'start') {
     await all(START.map(start))
     console.log(`Hotovo za ${((Date.now() - t0) / 1000).toFixed(0)} s: brand/site/start-1.png a start-2.png`)

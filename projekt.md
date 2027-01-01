@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Aktuální verze** | 0.6.0 |
+| **Aktuální verze** | 0.7.0 |
 | **Stav** | běží na vlastní doméně |
 | **Adresa** | https://ceskypepik.cz, zkušební https://cesky-pepik.j-dohnos-3c4.workers.dev |
 | **Co to je** | denní kvíz: Pepík je každý den v jiné české obci, pět otázek a štítek na hůl |
@@ -24,7 +24,7 @@ Pepík projde **všechny obce v Česku**, každý den jednu a každý den v jin�
 - V každém kraji začíná v nejzápadnější obci a příště pokračuje do sousední. Žádná se nepřeskočí a žádná se neopakuje.
 - Pořadí všech obcí v každém kraji je spočítané předem v `trasa/obce.csv`, kde Pepík byl a kam jde příště, ukazuje **`trasa/PREHLED.md`**. Hlídají to testy.
 
-**Nová obec:** v `trasa/PREHLED.md` najdi, kdo je v kraji na řadě, přidej ji na konec `shared/obce/<kraj>.ts` a spusť `npm run trasa`. Den jí přijde na řadu sám. Cesta jde jen tak daleko, dokud má v kole obsah každý kraj.
+**Nová obec:** v `trasa/PREHLED.md` najdi, kdo je v kraji na řadě, přidej ji na konec `shared/obce/<kraj>.ts` a spusť `npm run trasa` a `npm run grafika -- obce`. Den jí přijde na řadu sám. Cesta jde jen tak daleko, dokud má v kole obsah každý kraj.
 
 Až se za zhruba 4 a půl roku projdou všechny obce Karlovarského kraje (má jich nejmíň), je potřeba `journey` v `shared/places.ts` naučit hotové kraje vynechat.
 
@@ -50,6 +50,18 @@ Dokud začínáme nulou, hra ještě není veřejně spuštěná. **1.0.0 bude d
 Hráč vidí číslo verze v nápovědě „Jak se hraje“.
 
 ## Historie
+
+### 0.7.0 (1. 1. 2027)
+
+**Stránky obcí**
+- Každá obec na cestě má svou stránku, třeba `/obec-krasna`. Vznikne sama v 6 ráno, kdy tam Pepík dorazí, a sama se přidá do mapy webu. Budoucí obce server nevydá ani neprozradí.
+- Je na ní den, kolik hráčů obcí prošlo, průměr a nejlepší výsledek, poměr štítků, průměr bodů za jednotlivé otázky a mapa. Mapa a konečná čísla se ukážou až druhý den, aby neprozradily poslední otázku.
+- `/obce` je přehled všech projitých obcí s mapou
+- Z výsledku a ze štítků na holi vede odkaz na stránku obce
+
+**Odkazy**
+- Hůl, žebříček, obchod a profil mají vlastní adresy `/hul`, `/zebricek`, `/obchod` a `/profil` s vlastním titulkem a popisem, všechny jsou v mapě webu
+- Tlačítko zpět a obnovení stránky nechá hráče tam, kde byl
 
 ### 0.6.0 (1. 1. 2027)
 

@@ -90,6 +90,7 @@ const draw: Record<string, () => void> = {
     c.style.left = `${p.x - b.left - 30}px`; c.style.top = `${p.y - b.top - 80}px`
   },
   'start-2'() { o.innerHTML = `${sign}<h1>Jednou dojdu i k tobě</h1><div class="write2">Odkud jsi? Napiš do komentáře</div>`; scene(0, SIGN, { x: 0, y: 118, w: W, h: 322 }, 'wave') },
+  obec() { scene(0, [2.6, 2.5, 9.6, 5.6], { x: 0, y: 8, w: W, h: H - 20 }, 'wave') },
   prispevek() { o.innerHTML = `${sign}${day()}${question(false)}<div class="write2">Napiš do komentáře A, nebo B</div>`; scene(FINISH, CASTLE, { x: 0, y: 70, w: W, h: 216 }, 'shrug') },
   'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${callToPlay(WEB, { snow: season === 'zima', head: true, arrow: true })}`; head(400); scene(0, SIGN, { x: 0, y: 168, w: W, h: 170 }, 'wave') },
   'story-vecer'() {
@@ -113,4 +114,6 @@ const overlaps = () => {
 }
 /** Co přetéká z obrázku nebo ze svého rámečku. */
 const spill = () => [...document.querySelectorAll<HTMLElement>('#o *')].filter((e) => { const r = e.getBoundingClientRect(); return !e.closest('svg, .ring, .fan3, .head, .vyzva') && !e.classList.contains('mapa') && r.width > 0 && (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1 || (e instanceof HTMLElement && e.tagName !== 'CANVAS' && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline')) }).map((e) => e.className || e.tagName).concat(overlaps())
-Object.assign(window, { spill, ready: true })
+/** Zlatý štítek obce na její stránku. */
+const webp = () => { const c = document.createElement('canvas'); drawBadge(c, today!.name, today!.landmark, 'zlato'); return c.toDataURL('image/webp', 0.86).split(',')[1] }
+Object.assign(window, { spill, webp, ready: true })

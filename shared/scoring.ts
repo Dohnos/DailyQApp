@@ -6,6 +6,8 @@ export const HINT_POINTS = 60
 export const QUESTION_COUNT = 5
 
 export type Tier = 'bronz' | 'stribro' | 'zlato'
+/** Do kolika kilometrů se počítá, že hůl sedí přímo v obci. */
+export const NEAR_KM = 12
 export const tierOf = (total: number): Tier => (total >= 400 ? 'zlato' : total >= 250 ? 'stribro' : 'bronz')
 
 export function normalize(s: string): string {

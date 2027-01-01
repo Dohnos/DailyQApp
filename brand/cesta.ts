@@ -1,6 +1,6 @@
 import geo from '../shared/regions.geo.json'
 import type { RegionId } from '../shared/types.ts'
-import { MAP_H, MAP_W, project } from '../src/ui/CzechMap.tsx'
+import { MAP_H, MAP_W, project } from '../shared/map.ts'
 
 /** Kolik je v Česku obcí a kolik let potrvá projít je všechny, každý den jednu. */
 export const TOWNS = 6258, YEARS = 17

@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'ukazka' ? [viteSingleFile()] : [])],
   build: {
     outDir: mode === 'ukazka' ? 'dist-ukazka' : 'dist', chunkSizeWarningLimit: 900,
-    rolldownOptions: { input: mode === 'ukazka' ? ['index.html'] : ['index.html', 'o-hre/index.html', 'osobni-udaje/index.html', '404.html'] },
+    rolldownOptions: { input: mode === 'ukazka' ? ['index.html'] : ['index.html', 'o-hre/index.html', 'osobni-udaje/index.html', 'obec/index.html', '404.html'] },
   },
   server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
 }))

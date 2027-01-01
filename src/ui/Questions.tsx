@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import type { AnswerRecord, PublicQuestion, RawAnswer } from '../../shared/types.ts'
 import { HINT_POINTS } from '../../shared/scoring.ts'
 import { BulbIcon, CheckIcon, CrossIcon } from './icons.tsx'
-import { CzechMap, project, type Pin } from './CzechMap.tsx'
+import { project } from '../../shared/map.ts'
+import { CzechMap, type Pin } from './CzechMap.tsx'
 
 type Of<K extends PublicQuestion['kind']> = Extract<PublicQuestion, { kind: K }>
 interface Props<Q> { q: Q; record?: AnswerRecord; busy: boolean; onAnswer: (raw: RawAnswer) => void; placeName: string }

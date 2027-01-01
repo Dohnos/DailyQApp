@@ -1,0 +1,22 @@
+@import '../o-hre/strana.css';
+.hrat { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 2.5px solid var(--ink); border-radius: 4px; background: var(--obec); color: inherit; font-weight: 700; text-decoration: none; }
+.obec .hero { max-width: 1000px; max-height: none; margin: 0 auto; }
+.obec main { padding-top: 0; }
+/* hlavička: žlutý pruh jako ve hře, štítek přes okraj obrázku */
+.obec .meta { margin: 0 -18px 18px; } .obec .meta + .top { margin-top: 0; }
+.top { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; } .top .stitek { width: clamp(104px, 27vw, 156px); height: auto; margin-top: -76px; filter: drop-shadow(0 3px 0 #1d243833); } .top > div { align-self: center; }
+.obec h1 { overflow-wrap: break-word; hyphens: auto; } .top .kraj { font-size: 17px; font-weight: 500; color: var(--soft); } .shrnuti { margin-top: 16px; } .top p { margin-top: 4px; font-size: 20px; font-weight: 600; } .obec .hello { margin: 18px 0 0; font-size: 22px; } .obec h2 { text-wrap: balance; }
+/* čísla dne */
+.cisla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .cisla div { justify-content: flex-end; gap: 4px; padding: 14px 12px 12px; border: 3px solid var(--ink); border-radius: 6px; background: var(--wash); } .cisla div:first-child { grid-column: 1 / -1; background: var(--obec); } .cisla div:first-child dd { font-size: clamp(54px, 15vw, 66px); } .cisla div:first-child dt { font-size: 18px; } .cisla dt { color: inherit; line-height: 1.2; } .cisla dd { font-size: clamp(36px, 10vw, 46px); font-variant-numeric: tabular-nums; } .cisla small { font-size: .5em; }
+/* poměr štítků: mezi díly je bílá mezera */
+.pomer { display: flex; gap: 3px; height: 34px; margin: 4px 0 14px; } .pomer i { flex: var(--n) 0 0; min-width: 8px; border: 2.5px solid var(--ink); background: var(--m); } .pomer i:first-child { border-radius: 5px 0 0 5px; } .pomer i:last-child { border-radius: 0 5px 5px 0; } .pomer i:only-child { border-radius: 5px; }
+.obec .medals { margin: 0; font-size: 18px; }
+/* otázky: značka, název, pruh, průměr */
+.otazky { display: grid; gap: 14px; } .otazky li { display: grid; grid-template-columns: 34px 1fr 48px; gap: 2px 12px; align-items: center; } .otazky svg { grid-row: span 2; display: block; } .otazky span { font-weight: 600; } .otazky b { grid-column: 3; grid-row: 1 / span 2; font: 800 26px/1 var(--head); text-align: right; font-variant-numeric: tabular-nums; } .otazky i { grid-column: 2; height: 14px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--c), var(--c)) 0 0 / calc(var(--p) * 1%) 100% no-repeat var(--wash); box-shadow: inset 0 0 0 1.5px var(--line); }
+.obec .map { max-height: none; margin-top: 14px; } .rada { margin-top: 32px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 6px; background: #fff4cc; } .rada b { display: block; font-size: 15px; color: var(--soft); }
+.obec .end { display: grid; gap: 12px; } .okolo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; } .okolo a { padding: 10px 14px; border: 3px solid var(--ink); border-radius: 6px; color: inherit; text-decoration: none; font: 800 20px/1.15 var(--head); } .okolo small { display: block; font: 500 15px/1.4 "Signika Variable", sans-serif; color: var(--soft); } .okolo a:last-child:nth-child(2) { text-align: right; } .okolo span:empty { display: block; }
+/* seznam všech projitých obcí */
+.karty { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; } .karty a { display: block; height: 100%; overflow: hidden; border: 3px solid var(--ink); border-radius: 6px; color: inherit; text-decoration: none; } .karty img { display: block; width: 100%; height: auto; border-bottom: 3px solid var(--ink); } .karty p { padding: 10px 12px 12px; line-height: 1.25; } .karty b { display: block; font: 800 22px/1.15 var(--head); } .obec .karty p { font-size: 15px; color: var(--soft); } .karty b { color: var(--ink); }
+@media (hover: hover) { .okolo a:hover, .karty a:hover, .hrat:hover { background: #fff4cc; } }
+@media (min-width: 620px) { .cisla { grid-template-columns: 1.4fr 1fr 1fr; } .cisla div:first-child { grid-column: auto; } .cisla div:first-child dd { font-size: 54px; } }
+@media (min-width: 760px) { .top .stitek { width: 190px; margin-top: -110px; } }

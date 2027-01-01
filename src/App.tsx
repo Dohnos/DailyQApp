@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { addDays, gameDate, hasStarted, msToNextDay, msToStart, START_DATE } from '../shared/calendar.ts'
 import { PLACES } from '../shared/places.ts'
+import { fromPath, PAGES, pathOf } from '../shared/pages.ts'
 import { dayCoins, streaks, type Me } from '../shared/players.ts'
 import { STRAIGHT, walkOf } from '../shared/route.ts'
 import { REGIONS, TO_REGION } from '../shared/regions.ts'
-import { MAX_TOTAL, tierOf } from '../shared/scoring.ts'
+import { MAX_TOTAL, NEAR_KM, tierOf } from '../shared/scoring.ts'
 import type { Gear } from '../shared/shop.ts'
 import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } from '../shared/types.ts'
 import { play } from './lib/audio.ts'
@@ -33,6 +34,8 @@ const TABS = [['domu', 'Cesta', PathIcon], ['hul', 'Hůl', StickIcon], ['zebrice
 const PREVIEW = import.meta.env.VITE_PREVIEW === '1'
 const real = createBackend()
 const history_ = window.history
+/** Každá položka menu má svou adresu. Náhled v jednom souboru žádné adresy nemá. */
+const here = () => (PREVIEW ? fromPath('/') : fromPath(location.pathname)), HOME_TITLE = document.title.includes('denní kvíz') ? document.title : 'Český Pepík: denní kvíz o Česku zdarma a online'
 /** Rozbalený text se posune do záběru, karta na telefonu je nízká. */
 const unroll = (e: { currentTarget: HTMLDetailsElement }) => { if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' }) }
 const SEASONS: [Season, string][] = [['zima', 'Zima'], ['jaro', 'Jaro'], ['leto', 'Léto'], ['podzim', 'Podzim']]
@@ -87,12 +90,12 @@ export function App() {
   const [started, setStarted] = useState(hasStarted)
   const waiting = !started && !trial
   const [me, setMe] = useState<Me>(HOST)
-  const [who, setWho] = useState<string | null>(null)
+  const [who, setWho] = useState<string | null>(() => here().who)
   const [welcome, setWelcome] = useState(() => !settings.welcomed.get())
   const [day, setDay] = useState<DayView | null>(null)
   const [history, setHistory] = useState<DayResult[]>([])
   const [stats, setStats] = useState<DayStats | null>(null)
-  const [screen, setScreen] = useState<Screen>('domu')
+  const [screen, setScreen] = useState<Screen>(() => here().screen)
   const [pos, setPos] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -195,7 +198,13 @@ export function App() {
   }, [welcome, tune])
   useEffect(() => { music.quiet(screen === 'hra') }, [screen])
   // tlačítko zpět v prohlížeči i v telefonu vrací o obrazovku
-  useEffect(() => { const f = (e: PopStateEvent) => { const s = e.state as { screen?: Screen; who?: string | null } | null; setScreen(s?.screen === 'hra' ? 'domu' : s?.screen ?? 'domu'); setWho(s?.who ?? null) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
+  useEffect(() => { const f = (e: PopStateEvent) => { const s = e.state as { screen?: Screen; who?: string | null } | null; setScreen(s?.screen === 'hra' ? 'domu' : s?.screen ?? here().screen); setWho(s ? s.who ?? null : here().who) }; addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
+  useEffect(() => {
+    document.title = screen === 'profil' && who ? `${who} | Český Pepík` : screen in PAGES ? PAGES[screen as keyof typeof PAGES].title : HOME_TITLE
+    // obrazovka se může změnit i bez ťuknutí do menu, třeba ráno s novým dnem
+    const path = pathOf(screen, who)
+    if (!PREVIEW && location.pathname !== path) try { history_.replaceState({ screen, who }, '', path + location.search) } catch { /* nevadí */ }
+  }, [screen, who])
   useEffect(() => { if (help) dialog.current?.showModal(); else dialog.current?.close() }, [help])
   useEffect(() => { if (screen === 'vysledek') void backend.stats(date).then(setStats) }, [screen, backend, date])
 
@@ -232,9 +241,11 @@ export function App() {
 
   function go(s: Screen, nick: string | null = null) {
     play('tap')
-    if (s !== screen || nick !== who) try { history_.pushState({ screen: s, who: nick }, '') } catch { /* v některých náhledech to nejde */ }
+    if (s !== screen || nick !== who) try { history_.pushState({ screen: s, who: nick }, '', PREVIEW ? undefined : pathOf(s, nick)) } catch { /* v některých náhledech to nejde */ }
     setWho(nick); setScreen(s)
   }
+  /** Odkaz v menu: obyčejné ťuknutí přepne obrazovku, s klávesou se otevře nová karta. */
+  const follow = (e: MouseEvent, s: Screen) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(s) }
   const setMusic = (on: boolean) => { settings.music.set(on); setTune(on); if (on) void music.start(); else music.stop() }
   const begin = (withMusic: boolean) => { settings.welcomed.set(true); setWelcome(false); setMusic(withMusic) }
   const doShare = async () => {
@@ -280,7 +291,7 @@ export function App() {
           {screen === 'hra' ? <button aria-label="Zpět na hlavní stránku" onClick={() => go('domu')}><CloseIcon /></button> : <button aria-label="Jak se hraje" onClick={() => setHelp(true)}><HelpIcon /></button>}
         </span>
       </header>
-      {screen !== 'hra' && <nav className="tabbar" aria-label="Hlavní nabídka">{TABS.map(([s, n, Icon]) => { const on = s === screen || (s === 'domu' && screen === 'vysledek'); return <button key={s} aria-current={on ? 'page' : undefined} onClick={() => go(s)}><Icon /><span>{n}</span></button> })}</nav>}
+      {screen !== 'hra' && <nav className="tabbar" aria-label="Hlavní nabídka">{TABS.map(([s, n, Icon]) => { const on = s === screen || (s === 'domu' && screen === 'vysledek'); return <a key={s} href={pathOf(s)} aria-current={on ? 'page' : undefined} onClick={(e) => follow(e, s)}><Icon /><span>{n}</span></a> })}</nav>}
 
       {flat && !overlay && stage && <div className="cedule" aria-hidden="true"><small>Vítá vás</small>{signLines(stage.name).map((l) => <b key={l}>{l}</b>)}</div>}
 
@@ -319,7 +330,7 @@ export function App() {
             <div aria-live="polite">
               {record && (
                 <div className="after">
-                  <p><strong>{verdict(record.points)} +{record.points}</strong> {record.solution.kind === 'map' ? (record.solution.km <= 12 ? `Hůl sedí přímo ${place.where}!` : `Od cíle tě dělilo ${record.solution.km} km.`) : record.explain}</p>
+                  <p><strong>{verdict(record.points)} +{record.points}</strong> {record.solution.kind === 'map' ? (record.solution.km <= NEAR_KM ? `Hůl sedí přímo ${place.where}!` : `Od cíle tě dělilo ${record.solution.km} km.`) : record.explain}</p>
                   <button className="go" onClick={next}>{pos < 4 ? 'Jdeme dál' : 'Pro štítek'}</button>
                 </div>
               )}
@@ -335,7 +346,7 @@ export function App() {
                 <h1 ref={title} tabIndex={-1}>{today.total}<small> z {MAX_TOTAL}</small></h1>
                 <p>{TIER_NAME[tierOf(today.total)]} štítek je tvůj.</p>
                 {trial ? <p className="note">Den na zkoušku se neukládá.</p> : coins && <p className="gain"><Coin /><b>+{coins.sum}</b> {coinsWord(coins.sum)}<small>{coins.finish} za cestu, {coins.points} za body{coins.bonus > 0 && `, ${coins.bonus} za ${run}. den v řadě`}</small></p>}
-                {stats && stats.players > 1 && <p className="note">Průměr dne: {stats.average} bodů</p>}
+                {stats && stats.players > 1 && <p className="note">Průměr dne: {stats.average} bodů{today.place.slug && <>, <a href={`/obec-${today.place.slug}`}>jak si vedli ostatní</a></>}</p>}
               </div>
             </div>
             <ul className="score">{SCOPES.map((s, i) => <li key={s}><Mark scope={s} size={24} /><span className="sr">{SCOPE_NAME[s]}</span><b>{today.points[i]}</b></li>)}</ul>
