@@ -3,7 +3,7 @@ import { REGIONS } from '../shared/regions.ts'
 
 export const WEB = 'ceskypepik.cz'
 export type Scene = 'hadej' | 'cedule' | 'cesta' | 'otazka' | 'a' | 'b' | 'komentar' | 'dalsi' | 'ucet' | 'konec'
-  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'rok'
+  | 'napad' | 'vsechny' | 'pocet' | 'denne' | 'roky' | 'otazky' | 'stitek' | 'utebe' | 'odkud' | 'rok' | 'chlub' | 'kdo' | 'tlacitko' | 'karta' | 'kam' | 'vyzva' | 'prekonaji' | 'posli'
 /** Co Pepík říká (say) a co je u toho v titulku (cap). gap = ticho před větou v sekundách. */
 export interface Line { scene: Scene; say: string; cap?: string; gap: number }
 
@@ -87,6 +87,36 @@ Hraj zdarma na ${WEB}, odkaz je v profilu 👆
 Kolik bodů dáš? Napiš do komentářů 👇
 
 #ceskypepik #novyrok2027 #krasna #kviz #cestujemepocesku
+`
+
+/** Body, kterými se Pepík v reels chlubí. Vyslovuje je věta v `sharing`. */
+export const BRAG = 412
+/** Reels o sdílení výsledku: npm run video -- sdileni. Neprozrazuje žádnou otázku ani odpověď. */
+export const sharing = (): Line[] => [
+  { scene: 'chlub', gap: 0.2, say: 'Mám čtyři sta dvanáct bodů!', cap: `Mám ${BRAG} bodů!` },
+  { scene: 'kdo', gap: 0.1, say: 'Kdo dá víc?', cap: 'Kdo dá víc?' },
+  { scene: 'tlacitko', gap: 0.4, say: 'Dohraj dnešní cestu a klepni na Sdílet výsledek.', cap: 'Klepni na Sdílet výsledek' },
+  { scene: 'karta', gap: 0.4, say: 'Hra ti vyrobí obrázek.', cap: 'Pochlub se!' },
+  { scene: 'kam', gap: 0.1, say: 'Dej ho na Instagram, na Facebook, nebo ho pošli ve zprávě.', cap: 'Pochlub se!' },
+  { scene: 'vyzva', gap: 0.4, say: 'Vyzvi kamarády!', cap: 'Vyzvi kamarády!' },
+  { scene: 'prekonaji', gap: 0.15, say: 'Překonají tě?', cap: 'Překonají tě?' },
+  { scene: 'posli', gap: 0.4, say: 'Klepni tady na vlaštovku a pošli tohle video kamarádovi!' },
+  { scene: 'konec', gap: 0.6, say: 'Hraj s námi! Český Pepík, tečka, cé zet.' },
+]
+export const SHARING_CAPTION = `Mám ${BRAG} bodů. Kdo dá víc? 🥇
+
+Nově se v Českém Pepíkovi můžeš pochlubit výsledkem:
+1️⃣ Dohraj dnešní cestu
+2️⃣ Klepni na „Sdílet výsledek“
+3️⃣ Pošli obrázek na Instagram, Facebook nebo kamarádům
+
+Správné odpovědi na něm nejsou, takže nikomu nic neprozradíš 🤫
+
+📩 Klepni na vlaštovku a pošli tohle video kamarádovi, který tě má překonat.
+Kolik bodů máš dneska ty? Napiš do komentářů 👇
+Hraj s námi 👉 ${WEB}
+
+#ceskypepik #kviz #vyzva #cestujemepocesku #ceskarepublika
 `
 
 const tag = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
