@@ -93,6 +93,12 @@ const draw: Record<string, () => void> = {
   obec() { scene(0, [2.6, 2.5, 9.6, 5.6], { x: 0, y: 8, w: W, h: H - 20 }, 'wave') },
   prispevek() { o.innerHTML = `${sign}${day()}${question(false)}<div class="write2">Napiš do komentáře A, nebo B</div>`; scene(FINISH, CASTLE, { x: 0, y: 70, w: W, h: 216 }, 'shrug') },
   'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${callToPlay(WEB, { snow: season === 'zima', head: true, arrow: true })}`; head(400); scene(0, SIGN, { x: 0, y: 168, w: W, h: 170 }, 'wave') },
+  'story-napad'() {
+    const things = [[{ zada: 'kytara' }, 'zada'], [{ partak: 'jezevcik' }, 'partak'], [{ partak: 'kapr' }, 'partak']] as const
+    o.innerHTML = `${sign}<div class="card"><h1>Co si mám zítra vzít na cestu?</h1><div class="veci">${things.map(() => '<canvas width="200" height="200"></canvas>').join('')}<i>?</i></div><p>Nápad s nejvíc lajky vyhrává!</p></div>${callToPlay('Do komentářů', { snow: season === 'zima', head: true, arrow: true, title: 'Piš nápady!' })}`; head(400)
+    document.querySelectorAll<HTMLCanvasElement>('.veci canvas').forEach((c, i) => c.getContext('2d')!.drawImage(snapshot(things[i]![0], season, things[i]![1], 200)!, 0, 0))
+    scene(FINISH, CASTLE, { x: 0, y: 160, w: W, h: 146 }, 'shrug')
+  },
   'story-vecer'() {
     o.innerHTML = `${sign}${question(true)}<div class="next"><canvas class="shadow"></canvas><p><small>Zítra jdeme dál</small><b>${next ? REGIONS[next.region] : ''}</b>Poznáš podle obrysu, kam?</p></div>${go(WEB)}`
     if (next) drawShadow(document.querySelector<HTMLCanvasElement>('.shadow')!, next.landmark)

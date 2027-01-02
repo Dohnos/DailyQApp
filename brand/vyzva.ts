@@ -7,5 +7,5 @@ const STAR = (x: number, y: number, r: number, c: string) => `<path transform="t
 const STARS = `<svg class="hvezdy" viewBox="0 0 480 160">${STAR(14, 132, 1.3, '#f4b90a')}${STAR(466, 14, 1.5, '#f4b90a')}${STAR(446, 128, 0.9, '#fff')}</svg>`
 
 /** Cedule „Hraj s námi!“ pro příběhy i konec videa. S hlavou počítá s plátnem .head, šipky míří na tlačítko, na které se v Instagramu položí nálepka s odkazem. */
-export const callToPlay = (web: string, { snow = false, head = false, arrow = false } = {}) =>
-  `<div class="vyzva${head ? ' shlavou' : ''}${arrow ? ' tlacitko' : ''}">${arrow ? '' : STARS}<div class="deska">${snow ? SNOW : ''}${head ? '<canvas class="head"></canvas>' : ''}<b>Hraj s námi!</b></div><div class="stuha">${web}</div>${arrow ? ARROW('vlevo') + ARROW('vpravo') : ''}</div>`
+export const callToPlay = (web: string, { snow = false, head = false, arrow = false, title = 'Hraj s námi!' } = {}) =>
+  `<div class="vyzva${head ? ' shlavou' : ''}${arrow ? ' tlacitko' : ''}">${arrow ? '' : STARS}<div class="deska">${snow ? SNOW : ''}${head ? '<canvas class="head"></canvas>' : ''}<b>${title}</b></div><div class="stuha">${web}</div>${arrow ? ARROW('vlevo') + ARROW('vpravo') : ''}</div>`

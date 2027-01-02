@@ -15,7 +15,7 @@ import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
 import { liveliest, seams, VOICE_SOUND } from './hlas.ts'
 import type { Order } from './mluv.ts'
 import type { Plan } from './studio.ts'
-import { caption, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
+import { caption, idea, IDEA_CAPTION, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
 
 const VOICE_SHA = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
 const SHERPA = 'sherpa-onnx-node@2.0.4'
@@ -25,7 +25,7 @@ const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = 
 const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
 const voice = option('hlas', 5), speed = option('tempo', 1.02), tries = option('pokusy', 4), onlyAt = option('snimek', -1), soundOnly = option('zvuk', 0) > 0, tripDay = option('den', 0), wish = args.join(' ')
 /** Filmy, které nejsou k jedné obci. */
-const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: sharingCaption } }
+const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: sharingCaption }, napad: { title: 'Reels: co si má Pepík vzít na cestu', lines: idea, text: IDEA_CAPTION } }
 const special = wish in EXTRA ? EXTRA[wish as keyof typeof EXTRA] : undefined
 
 const today = gameDate()
@@ -37,8 +37,8 @@ let date = day
 while (PLACES[itineraryIndex(date, PLACES.length)] !== place) date = addDays(date, 1)
 
 const t0 = Date.now(), log = (s: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(3)} s  ${s}`)
-// reels o sdílení ukazuje obec dne, kdy vyjde, ostatní patří k začátku cesty
-if (special) date = wish !== 'sdileni' ? START_DATE : tripDay ? addDays(START_DATE, tripDay - 1) : today
+// reels o sdílení a o nápadech ukazují obec dne, kdy vyjdou, ostatní patří k začátku cesty
+if (special) date = wish !== 'sdileni' && wish !== 'napad' ? START_DATE : tripDay ? addDays(START_DATE, tripDay - 1) : today
 const name = special ? wish : place.id
 log(special ? special.title : `${place.name}, ${dayNumber(date)}. den cesty (${date})`)
 
@@ -111,6 +111,9 @@ if (wish === 'sdileni') {
   const l = said.find((x) => x.scene === 'kam')!; [0.24, 0.52, 0.84].forEach((k, i) => hit(l.from + (l.to - l.from) * k - 0.08, 600 + i * 110, 0.12, 0.1))
   ;[at('vyzva'), at('prekonaji') + 0.1, at('prekonaji') + 0.75].forEach((s, i) => hit(s, [660, 880, 990][i]!, 0.14, 0.1))
   const p = said.find((x) => x.scene === 'posli')!, fly = p.from + (p.to - p.from) * 0.42; hit(fly - 0.1, 700, 0.12, 0.16); for (let k = 0; k < 7; k++) hit(fly + k * 0.12, 620 + k * 70, 0.08, 0.05); [988, 1319].forEach((hz, k) => hit(fly + 0.95 + k * 0.09, hz, 0.4, 0.1))
+} else if (wish === 'napad') {
+  [0, 1, 2].forEach((k) => hit(at('navrhy') + 0.05 + k * 0.3, 560 + k * 110, 0.12, 0.12)); for (let k = 0; k < 9; k++) hit(at('lajky') - 0.3 + k * 0.14, 620 + k * 50, 0.08, 0.06)
+  ;[784, 988, 1319].forEach((hz, k) => hit(at('vyhra') - 0.1 + k * 0.08, hz, 0.5, 0.09))
 } else if (special) {
   if (wish === 'start') hit(at('pocet') + 1.6, 988, 0.4, 0.12)
   if (wish === 'novyrok') [523, 659, 784, 1047].forEach((hz, k) => hit(at('rok') + k * 0.09, hz, 0.6, 0.09))

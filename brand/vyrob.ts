@@ -9,14 +9,14 @@ import { PLACES } from '../shared/places.ts'
 import { walkOn } from '../shared/route.ts'
 import { normalize } from '../shared/scoring.ts'
 import { seasonOf } from '../src/scene/kit.ts'
-import { DAILY, START, STATIC, TOWN, WEBSITE, type Format } from './formaty.ts'
+import { DAILY, IDEA, START, STATIC, TOWN, WEBSITE, type Format } from './formaty.ts'
 import type { Job } from './grafika.ts'
 
 const HERE = import.meta.dirname, ROOT = join(HERE, '..'), PUBLIC = join(ROOT, 'public')
 const wish = process.argv.slice(2).join(' '), today = gameDate(), t0 = Date.now()
 const day = wish === 'zitra' || wish === 'zítra' ? addDays(today, 1) : today
 const at = (date: string) => PLACES[itineraryIndex(date, PLACES.length)]!
-const special = ['manual', 'start', 'obce', 'obce znovu'].includes(wish), place = !wish || special ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
+const special = ['manual', 'start', 'obce', 'obce znovu', 'napad'].includes(wish), place = !wish || special ? undefined : day !== today || wish === 'dnes' ? at(day) : PLACES.find((p) => p.id === wish || normalize(p.name) === normalize(wish))
 if (wish && !special && !place) { console.error(`Obec „${wish}“ neznám. Na výběr: ${PLACES.map((p) => p.id).join(', ')}`); process.exit(1) }
 
 const need = createRequire(import.meta.url)
@@ -78,6 +78,10 @@ try {
     const todo = PLACES.map((p, i) => ({ p, date: addDays(START_DATE, i) })).filter(({ p }) => wish === 'obce znovu' || !existsSync(join(out, `${p.id}.jpg`)) || !existsSync(join(out, `${p.id}.webp`)))
     await all(todo.map(({ p, date }) => () => paint(TOWN, { id: TOWN.id, walk: walkOn(date, PLACES), season: seasonOf(date), place: p.id }, join(out, `${p.id}.jpg`), join(out, `${p.id}.webp`))))
     console.log(`Obrázky obcí: ${todo.length} nových v public/obce (${((Date.now() - t0) / 1000).toFixed(0)} s)`)
+  } else if (wish === 'napad') {
+    const p = at(today), out = join(HERE, 'hotovo', p.id); mkdirSync(out, { recursive: true })
+    await paint(IDEA, { id: IDEA.id, walk: walkOn(today, PLACES), season: seasonOf(today), place: p.id, number: dayNumber(today) }, join(out, `${p.id}-${IDEA.id}.png`))
+    console.log(`${p.name}: brand/hotovo/${p.id}/${p.id}-${IDEA.id}.png`)
   } else if (wish === 'start') {
     await all(START.map(start))
     console.log(`Hotovo za ${((Date.now() - t0) / 1000).toFixed(0)} s: brand/site/start-1.png a start-2.png`)
