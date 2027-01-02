@@ -15,7 +15,7 @@ import { compose, RATE as TUNE_RATE } from '../src/lib/tune.ts'
 import { liveliest, seams, VOICE_SOUND } from './hlas.ts'
 import type { Order } from './mluv.ts'
 import type { Plan } from './studio.ts'
-import { caption, idea, IDEA_CAPTION, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
+import { caption, idea, ideaCaption, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, story, STORY_NOTE, trailer, TRAILER_CAPTION, type Line, type Scene } from './scenar.ts'
 
 const VOICE_SHA = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
 const SHERPA = 'sherpa-onnx-node@2.0.4'
@@ -25,7 +25,7 @@ const FPS = 30, HERE = import.meta.dirname, CACHE = join(HERE, '.cache'), OUT = 
 const args = process.argv.slice(2), option = (name: string, or: number) => { const i = args.indexOf(`--${name}`); return i < 0 ? or : Number(args.splice(i, 2)[1]) }
 const voice = option('hlas', 5), speed = option('tempo', 1.02), tries = option('pokusy', 4), onlyAt = option('snimek', -1), soundOnly = option('zvuk', 0) > 0, tripDay = option('den', 0), wish = args.join(' ')
 /** Filmy, které nejsou k jedné obci. */
-const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: sharingCaption }, napad: { title: 'Reels: co si má Pepík vzít na cestu', lines: idea, text: IDEA_CAPTION } }
+const EXTRA = { start: { title: 'Upoutávka na celou cestu', lines: trailer, text: TRAILER_CAPTION }, story: { title: 'Story na představení hry', lines: story, text: STORY_NOTE }, novyrok: { title: 'Novoroční reels', lines: newYear, text: NEW_YEAR_CAPTION }, sdileni: { title: 'Reels o sdílení výsledku', lines: sharing, text: sharingCaption }, napad: { title: 'Reels: co si má Pepík vzít na cestu', lines: () => idea(), text: ideaCaption() } }
 const special = wish in EXTRA ? EXTRA[wish as keyof typeof EXTRA] : undefined
 
 const today = gameDate()

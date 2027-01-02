@@ -3,7 +3,7 @@ import { ALL_PLACES, PLACES } from '../shared/places.ts'
 import { ITEMS } from '../shared/shop.ts'
 import { THINGS } from '../brand/veci.ts'
 import { TOWNS } from '../brand/cesta.ts'
-import { brag, bragPoints, caption, idea, IDEA_CAPTION, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, spoken, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
+import { brag, bragPoints, caption, idea, ideaCaption, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, spoken, story, STORY_NOTE, trailer, vote, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
 
 describe('scénář videa', () => {
   it.each(ALL_PLACES.map((p) => [p.name, p] as const))('%s má všechny scény a titulky, které se vejdou', (_, p) => {
@@ -28,9 +28,11 @@ describe('scénář videa', () => {
     expect(NEW_YEAR_CAPTION).toContain(WEB)
   })
   it('výzva k nápadům je krátká a popisek říká, jak se vyhrává', () => {
-    for (const l of idea()) expect((l.cap ?? '').length).toBeLessThanOrEqual(35)
+    for (const l of idea()) expect((l.cap ?? '').length).toBeLessThanOrEqual(55)
     expect(idea().at(-1)!.scene).toBe('konec')
-    expect(IDEA_CAPTION).toContain(WEB); expect(IDEA_CAPTION).toContain('20:00')
+    expect(ideaCaption()).toContain(WEB)
+    const c = ideaCaption(vote('2027-01-04'))
+    for (const s of ['do pondělí 4. 1. do 20:00', 'V úterý 5. 1.', 'Od středy 6. 1.']) expect(c).toContain(s)
     // příklady nesmí být věci, které už obchod má
     for (const x of THINGS) for (const s of ITEMS) expect(x.text.toLowerCase()).not.toContain(s.name.toLowerCase().slice(0, 5))
   })

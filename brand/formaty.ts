@@ -30,7 +30,7 @@ export const START: Format[] = [
   f('start-1', 1080, 1350, 'Start profilu: mapa celé cesty'),
   f('start-2', 1080, 1350, 'Start profilu: odkud jsi?'),
 ]
-/** Příběh k reels „Co si mám zítra vzít na cestu?“: npm run grafika -- napad */
+/** Příběh k reels „Co si mám vzít na cestu?“: npm run grafika -- napad */
 export const IDEA: Format = f('story-napad', 1080, 1920, 'Příběh s výzvou k nápadům a místem na odkaz na reels')
 /** Denní sada pro jednu obec. */
 export const DAILY: Format[] = [

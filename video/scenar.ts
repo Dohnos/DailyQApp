@@ -1,3 +1,4 @@
+import { addDays } from '../shared/calendar.ts'
 import type { Place } from '../shared/types.ts'
 import { REGIONS } from '../shared/regions.ts'
 
@@ -134,25 +135,33 @@ Hraj s námi 👉 ${WEB}
 #ceskypepik #kviz #vyzva #cestujemepocesku #ceskarepublika
 `
 
-/** Reels s výzvou do komentářů: npm run video -- napad. Nápad s nejvíc lajky dostane další den Pepík u všech hráčů (`gift` v shared/shop.ts), potom se prodává. */
-export const idea = (): Line[] => [
-  { scene: 'copak', gap: 0.2, say: 'Co si mám zítra vzít na cestu?', cap: 'Co si mám zítra vzít na cestu?' },
-  { scene: 'navrhy', gap: 0.35, say: 'Vymysli něco, co ve hře ještě není!', cap: 'Vymysli něco, co ve hře ještě není!' },
-  { scene: 'lajky', gap: 0.35, say: 'Nápad s nejvíc lajky vyhrává.', cap: 'Nejvíc lajků vyhrává' },
-  { scene: 'vyhra', gap: 0.45, say: 'Zítra to ve hře dostanou všichni!', cap: 'Zítra to ve hře dostanou všichni!' },
+/** Poslední den hlasování o nápadu. Před další výzvou stačí změnit tohle datum, dny v textech se dopočítají. */
+export const VOTE_END = '2027-01-04'
+const WEEK = [['do neděle', 'v neděli', 'od neděle'], ['do pondělí', 'v pondělí', 'od pondělí'], ['do úterý', 'v úterý', 'od úterý'], ['do středy', 've středu', 'od středy'], ['do čtvrtka', 've čtvrtek', 'od čtvrtka'], ['do pátku', 'v pátek', 'od pátku'], ['do soboty', 'v sobotu', 'od soboty']] as const
+const when = (date: string, form: 0 | 1 | 2) => ({ word: WEEK[new Date(`${date}T12:00:00Z`).getUTCDay()]![form], date: `${+date.slice(8)}. ${+date.slice(5, 7)}.` })
+/** Do kdy se hlasuje, kdy má vítěznou věc Pepík u všech a odkdy se prodává. */
+export const vote = (end = VOTE_END) => ({ end: when(end, 0), free: when(addDays(end, 1), 1), shop: when(addDays(end, 2), 2) })
+/** Předložka zůstane na řádku se svým slovem. */
+const tied = (s: string) => s.replace(/ /g, '\u00a0')
+const big = (s: string) => s[0]!.toUpperCase() + s.slice(1)
+/** Reels s výzvou do komentářů: npm run video -- napad. Nápad s nejvíc lajky dostane Pepík u všech hráčů (`gift` v shared/shop.ts), potom se prodává. */
+export const idea = (v = vote()): Line[] => [
+  { scene: 'copak', gap: 0.2, say: 'Co si mám vzít na cestu?', cap: 'Co si mám vzít na cestu?' },
+  { scene: 'navrhy', gap: 0.35, say: 'Něco typicky českého! Třeba z tvého kraje nebo obce.', cap: 'Něco typicky českého! Třeba z tvého kraje nebo obce' },
+  { scene: 'lajky', gap: 0.35, say: `Piš nápady a hlasuj lajkem ${v.end.word}, do osmi večer.`, cap: `Piš a hlasuj lajkem ${tied(`${v.end.word} ${v.end.date}`)} do 20:00` },
+  { scene: 'vyhra', gap: 0.45, say: `Vítěze dostanou ${v.free.word} všichni zdarma!`, cap: `Vítěze dostanou ${tied(v.free.word)} všichni zdarma!` },
+  { scene: 'vyhra', gap: 0.2, say: `${big(v.shop.word)} už bude v krámě na nákup.`, cap: `${big(v.shop.word)} už bude v krámě za groše` },
   { scene: 'konec', gap: 0.35, say: 'Tak co to bude? Piš nápady!' },
 ]
-export const IDEA_CAPTION = `Co si má Pepík zítra vzít na cestu? 🎒
+export const ideaCaption = (v = vote()) => `Co si má Pepík vzít na cestu? 🎒 Něco typicky českého! 🇨🇿 Třeba z tvého kraje nebo obce.
 
-1️⃣ Vymysli něco, co ve hře ještě není, a napiš to do komentáře
-2️⃣ Lajkni ten, který se ti líbí
-3️⃣ Nejvíc lajků dnes ve 20:00 vyhrává
+1️⃣ Napiš svůj nápad do komentáře (třeba řízek v chlebu nebo pardubický perník)
+2️⃣ Lajkni nápad, který se ti líbí
+3️⃣ Hlasuje se ${v.end.word} ${v.end.date} do 20:00, nejvíc lajků vyhrává
 
-🎁 Vítěznou věc dostane zítra Pepík u všech hráčů zdarma. Potom ji najdeš v obchodě ve hře za groše.
+🎁 ${big(v.free.word)} ${v.free.date} dostane vítěznou věc Pepík u všech hráčů zdarma. ${big(v.shop.word)} ${v.shop.date} ji najdeš v krámě ve hře za groše.
 
-Fantazii se meze nekladou, stačí, když se to dá nakreslit a nikoho to neurazí 😄
-
-Tak co to bude? 👇
+Co je podle tebe nejvíc české? Označ kamarády, ať hlasují taky 👇
 Hraj s námi 👉 ${WEB}
 
 #ceskypepik #kviz #vyzva #cestujemepocesku #ceskarepublika

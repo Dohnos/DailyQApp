@@ -47,3 +47,6 @@
 /* obálky výběrů: Instagram ukazuje jen prostřední kruh */
 .vyber { background: var(--pick); } .ring { left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 330px; height: 330px; border: 5px solid var(--ink); border-radius: 50%; background: #fff; } .four { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .ring .bdg { width: 190px; height: auto; } .plate2 { padding: 14px 24px 16px; border: 5px solid var(--ink); border-radius: 12px; text-align: center; line-height: 1; } .plate2 small { display: block; margin-bottom: 7px; font-size: 22px; font-weight: 700; } .plate2 b { font-size: 56px; }
 .steps3 { display: flex; align-items: end; gap: 0; width: 210px; height: 170px; } .steps3 i { flex: 1; border: 4px solid var(--ink); color: #fff; font: 800 38px/1.4 var(--head); text-align: center; } .steps3 i + i { margin-left: -4px; } .steps3 i:nth-child(1) { height: 110px; background: var(--svet); } .steps3 i:nth-child(2) { height: 165px; background: var(--cesko); } .steps3 i:nth-child(3) { height: 76px; background: var(--kraj); }
+
+.f-story-napad mark { padding: 0 6px 2px; border-radius: 4px; background: var(--obec); color: inherit; }
+.f-story-napad .card p + p { margin-top: 8px; } .f-story-napad mark { display: inline-block; padding: 4px 12px 6px; }

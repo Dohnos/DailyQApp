@@ -1,4 +1,7 @@
-/* Reels s výzvou „Co si mám zítra vzít na cestu?“. Společné karty jsou ve film.css a start.css. */
+/* Reels s výzvou „Co si mám vzít na cestu?“. Společné karty jsou ve film.css a start.css. */
 .napady { inset: 366px 34px auto; } .napady ul { position: relative; height: 262px; border: 3.5px solid var(--ink); border-radius: 8px; background: #fff; overflow: hidden; }
 .napady li { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 14px; height: 84px; padding: 0 18px 0 12px; background: #fff; } .napady li.prvni { background: var(--obec); } .napady div { display: grid; place-items: center; width: 68px; height: 68px; border: 3px solid var(--ink); border-radius: 50%; background: #cfe6f1; } #o .napady b { flex: 1; padding-bottom: 3px; font-size: 31px; line-height: 1; white-space: nowrap; } .napady span { display: flex; align-items: center; gap: 7px; } .napady div svg { width: 50px; } .napady em { font: 800 44px/1 var(--head); } .napady span svg { width: 32px; } .napady i { min-width: 50px; font-style: normal; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .darek { left: 282px; top: 506px; width: 138px; } .darek svg { display: block; width: 100%; }
+#o .napady small { display: block; margin-top: 3px; font: 600 19px/1 var(--body, inherit); opacity: .75; }
+.darek { position: absolute; } #o .cena { display: block; position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; padding: 5px 14px 7px; border: 3.5px solid var(--ink); border-radius: 6px; background: #23804a; color: #fff; font-size: 27px; line-height: 1; white-space: nowrap; } #o .cena.kram { background: #cf2a27; }
+#o .cena::first-letter { text-transform: uppercase; }

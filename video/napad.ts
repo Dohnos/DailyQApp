@@ -5,7 +5,7 @@ import { SURPRISE, THINGS } from '../brand/veci.ts'
 import { callToPlay } from '../brand/vyzva.ts'
 import { PLACES } from '../shared/places.ts'
 import { FINISH } from '../src/scene/World.ts'
-import { WEB } from './scenar.ts'
+import { vote, WEB } from './scenar.ts'
 import { $, at, plan, pop, said, studio } from './studio.ts'
 
 const { season, town } = plan
@@ -13,12 +13,13 @@ const { stand, view, mood, world, roll } = await studio(PLACES.find((p) => p.id 
 /** Dva příklady a řádek, který nakonec vyhraje: nápad toho, kdo se dívá. */
 const IDEAS = [
   { ...THINGS[0]!, likes: 74, from: 0, to: 1 }, { ...THINGS[1]!, likes: 51, from: 1, to: 2 },
-  { text: 'Tvůj nápad!', art: '<em>?</em>', likes: 128, from: 2, to: 0 },
+  { text: 'Tvůj nápad!', home: 'odkudkoli z Česka', art: '<em>?</em>', likes: 128, from: 2, to: 0 },
 ]
+const v = vote()
 const HEART = '<svg viewBox="0 0 24 22"><path d="M12 20C4 14 1.500 10.500 1.500 6.800 1.500 3.800 3.800 1.700 6.500 1.700c2.300 0 4.200 1.300 5.500 3.500 1.300-2.200 3.200-3.500 5.500-3.500 2.700 0 5 2.100 5 5.100C22.500 10.500 20 14 12 20Z" fill="#cf2a27" stroke="#1d2438" stroke-width="2" stroke-linejoin="round"/></svg>'
 $('#o').innerHTML = `<div class="top">${logo}</div><div class="cap"><b></b></div>
-<div class="napady"><ul>${IDEAS.map((i) => `<li><div>${i.art}</div><b>${i.text}</b><span>${HEART}<i>0</i></span></li>`).join('')}</ul></div>
-<div class="darek">${SURPRISE}</div>
+<div class="napady"><ul>${IDEAS.map((i) => `<li><div>${i.art}</div><b>${i.text}<small>${i.home}</small></b><span>${HEART}<i>0</i></span></li>`).join('')}</ul></div>
+<div class="darek">${SURPRISE}<b class="cena"></b></div>
 <div class="logo">${logo}</div>${callToPlay(WEB, { snow: season === 'zima', title: 'Piš nápady!' })}<div class="wipe"></div>`
 const rows = [...document.querySelectorAll<HTMLElement>('.napady li')]
 
@@ -42,6 +43,7 @@ roll([
     r.querySelector('i')!.textContent = String(Math.round(i.likes * grow))
     r.classList.toggle('prvni', k === 2 && top)
   })
-  pop($('.darek'), t, won + 0.3, end)
+  const shop = plan.lines.filter((l) => l.scene === 'vyhra')[1]!.from
+  pop($('.darek'), t, won + 0.3, end); $('.cena').textContent = t < shop ? `${v.free.word} zdarma` : `${v.shop.word} v krámě`; $('.cena').classList.toggle('kram', t >= shop)
   pop($('.logo'), t, end + 0.15); pop($('.vyzva'), t, at('konec') - 0.02); pop($('.stuha'), t, at('konec') + 0.9)
 }, ['.napady', '.vyzva'])

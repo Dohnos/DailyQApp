@@ -15,6 +15,7 @@ import { FINISH, SKY, World, type Frame } from '../src/scene/World.ts'
 import { WEB } from '../video/scenar.ts'
 import { journey, TOWNS, walkTo, YEARS } from './cesta.ts'
 import './cesta.css'
+import { vote } from '../video/scenar.ts'
 import { THINGS } from './veci.ts'
 import { callToPlay } from './vyzva.ts'
 import logo from './logo/logo.svg?raw'
@@ -95,7 +96,7 @@ const draw: Record<string, () => void> = {
   prispevek() { o.innerHTML = `${sign}${day()}${question(false)}<div class="write2">Napiš do komentáře A, nebo B</div>`; scene(FINISH, CASTLE, { x: 0, y: 70, w: W, h: 216 }, 'shrug') },
   'story-rano'() { o.innerHTML = `${sign}${day()}<div class="card svet"><p class="tag">${mark('svet', 34)}<b>Ze světa</b></p><h1>${esc(today!.questions[0].text)}</h1></div>${callToPlay(WEB, { snow: season === 'zima', head: true, arrow: true })}`; head(400); scene(0, SIGN, { x: 0, y: 168, w: W, h: 170 }, 'wave') },
   'story-napad'() {
-    o.innerHTML = `${sign}<div class="card"><h1>Co si mám zítra vzít na cestu?</h1><div class="veci">${THINGS.map((x) => `<div>${x.art}</div>`).join('')}<i>?</i></div><p>Vymysli něco, co ve hře ještě není.<br>Vítěz bude zítra u všech hráčů!</p></div>${callToPlay('Do komentářů', { snow: season === 'zima', head: true, arrow: true, title: 'Piš nápady!' })}`; head(400)
+    o.innerHTML = `${sign}<div class="card"><h1>Co si mám vzít na cestu?</h1><div class="veci">${THINGS.map((x) => `<div>${x.art}</div>`).join('')}<i>?</i></div><p>Něco typicky českého!<br>Třeba z tvého kraje nebo obce.</p><p><mark>Hlasuj ${vote().end.word} ${vote().end.date} do 20:00</mark></p></div>${callToPlay('Do komentářů', { snow: season === 'zima', head: true, arrow: true, title: 'Piš nápady!' })}`; head(400)
     scene(FINISH, CASTLE, { x: 0, y: 160, w: W, h: 146 }, 'shrug')
   },
   'story-vecer'() {
