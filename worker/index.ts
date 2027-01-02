@@ -71,10 +71,12 @@ async function day(db: D1Database, player: string, date: string): Promise<DayVie
   }
 }
 
+/** Klíč relace začíná na „s“ a dostane ho jen hráč s účtem. */
+const member = (req: Request) => /^Bearer s/.test(req.headers.get('authorization') ?? '')
+
 async function answer(db: D1Database, player: string, date: string, req: Request): Promise<AnswerRecord> {
   playable(date)
-  // klíč relace začíná na „s“ a dostane ho jen hráč s účtem
-  if (!/^Bearer s/.test(req.headers.get('authorization') ?? '')) throw new HttpError(403, 'Hraje se s účtem. Založ si ho, nebo se přihlas.')
+  if (!member(req)) throw new HttpError(403, 'Hraje se s účtem. Založ si ho, nebo se přihlas.')
   const { position, raw } = await body(req)
   if (typeof position !== 'number' || !Number.isInteger(position) || position < 0 || position >= QUESTION_COUNT || !raw || typeof raw !== 'object') throw new HttpError(400, 'Neplatná odpověď')
 
@@ -342,7 +344,9 @@ export default {
         case 'GET board/:': return json(await board(db, await who(), arg))
         case 'GET profile/:': {
           let nick; try { nick = decodeURIComponent(arg) } catch { throw new HttpError(400, 'Neplatná přezdívka') }
-          return json(await profile(db, nick), 200, 'public, max-age=30')
+          await who()
+          if (!member(req)) throw new HttpError(403, 'Detail hráče vidí jen přihlášení.')
+          return json(await profile(db, nick))
         }
         default: throw new HttpError(404, 'Neznámá adresa')
       }

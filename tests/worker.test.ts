@@ -249,7 +249,10 @@ describe('obchod a tabulka', () => {
     expect(data.regions).toEqual([{ region: 'JHM', players: 1, average: 500 }, { region: 'PHA', players: 1, average: 400 }])
     expect(data.mine.nick).toBe('Bára')
     expect(JSON.stringify(data)).not.toMatch(/pass_hash|salt|"id"/)
-    expect((await call('/profile/' + encodeURIComponent('bára'))).data).toMatchObject({ nick: 'Bára', days: 1, gold: 1, places: [{ name: p.name, region: p.region }] })
-    expect((await call('/profile/nikdo')).status).toBe(404)
+    // detail hráče jen pro přihlášené
+    const bara = '/profile/' + encodeURIComponent('bára')
+    for (const token of ['c'.repeat(48), 's' + 'c'.repeat(48)]) { const r = await call(bara, { token }); expect([401, 403]).toContain(r.status); expect(r.data.nick).toBeUndefined() }
+    expect((await call(bara, { token: a })).data).toMatchObject({ nick: 'Bára', days: 1, gold: 1, places: [{ name: p.name, region: p.region }] })
+    expect((await call('/profile/nikdo', { token: a })).status).toBe(404)
   })
 })

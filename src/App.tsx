@@ -136,7 +136,7 @@ export function App() {
 
   /** Po přihlášení, odhlášení a dalších změnách účtu. Jiný hráč má i jiný postup dne. */
   const loaded = useRef<Promise<void>>(Promise.resolve())
-  const onMe = useCallback((m: Me) => { setMe(m); setWho(null); if (!trial) loaded.current = load() }, [load, trial])
+  const onMe = useCallback((m: Me, stay = false) => { setMe(m); if (!stay) setWho(null); if (!trial) loaded.current = load() }, [load, trial])
   const wear = useCallback(async (f: () => Promise<Me>) => { try { setMe(await f()); return null } catch (e) { return e instanceof Refused ? e.message : 'Nepovedlo se to. Zkus to znovu.' } }, [])
 
   // hra nechaná přes noc otevřená se ráno sama posune
@@ -374,7 +374,7 @@ export function App() {
         {screen === 'hul' && <CollectionPage history={history} />}
         {screen === 'zebricek' && <BoardPage backend={real} me={me} season={seasonOf(gameDate())} onProfile={(n) => go('profil', n)} onJoin={() => go('profil')} />}
         {screen === 'obchod' && <ShopPage me={me} date={gameDate()} season={seasonOf(gameDate())} onWear={(g) => wear(() => real.update({ gear: g }))} onBuy={async (i) => { const e = await wear(() => real.buy(i.id)); if (!e) play('coin'); return e }} />}
-        {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} joining={joining} onStart={depart} onMe={onMe} onShop={() => go('obchod')} />}
+        {screen === 'profil' && <ProfilePage backend={real} me={me} nick={who} season={seasonOf(gameDate())} joining={joining} loading={me === HOST && !error} onStart={depart} onMe={onMe} onShop={() => go('obchod')} />}
       </main>
 
       <dialog ref={dialog} onClose={() => { setHelp(false); setInvited('') }} aria-labelledby="jak">

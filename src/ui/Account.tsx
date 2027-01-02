@@ -76,13 +76,13 @@ function RescueCode({ nick, code, next, onClose }: { nick: string; code: string;
   )
 }
 
-export function ProfilePage({ backend, me, nick, season, joining, onStart, onMe, onShop }: { backend: Backend; me: Me; nick: string | null; season: Season; /** Přišel od tlačítka Vyrazit a po registraci chce rovnou hrát. */ joining: boolean; onStart: () => void; onMe: (m: Me) => void; onShop: () => void }) {
+export function ProfilePage({ backend, me, nick, season, joining, loading, onStart, onMe, onShop }: { backend: Backend; me: Me; nick: string | null; season: Season; /** Přišel od tlačítka Vyrazit a po registraci chce rovnou hrát. */ joining: boolean; /** Ještě se neví, jestli je přihlášený. */ loading: boolean; onStart: () => void; /** `stay`: zůstane u hráče, na kterého se díval. */ onMe: (m: Me, stay?: boolean) => void; onShop: () => void }) {
   const [p, setP] = useState<Profile | null>(null), [error, setError] = useState(''), [leaving, setLeaving] = useState(false), [password, setPassword] = useState(''), [code, setCode] = useState(''), [going, setGoing] = useState(false)
   const who = nick ?? me.nick, mine = !!me.nick && who === me.nick
   useEffect(() => {
     let off = false
     setP(null); setError('')
-    if (who) backend.profile(who).then((x) => { if (!off) setP(x) }, (e) => { if (!off) setError(said(e)) })
+    if (who && me.nick) backend.profile(who).then((x) => { if (!off) setP(x) }, (e) => { if (!off) setError(said(e)) })
     return () => { off = true }
   }, [backend, who, me])
   // vlastní cesty má hráč i s dnešní polohou, a to i jako host
@@ -95,9 +95,11 @@ export function ProfilePage({ backend, me, nick, season, joining, onStart, onMe,
   const act = async (f: () => Promise<Me>) => { setError(''); try { onMe(await f()); setLeaving(false); setPassword('') } catch (e) { setError(said(e)) } }
   const rescue = async () => { setError(''); try { setCode(await backend.newCode()); scrollTo({ top: 0 }) } catch (e) { setError(said(e)) } }
 
-  if (!who) return (
+  if (loading) return <div className="page profile guest"><div className="window" /><section /></div>
+  // detail hráče je jen pro přihlášené, host tu najde registraci a po přihlášení se k němu vrátí
+  if (!me.nick) return (
     <div className="page profile guest"><div className="window"><Stage gear={withGift(me.gear, gameDate())} season={season} /></div>
-      <section><h1>Kdo jde s Pepíkem?</h1>{joining && <p className="lead">Ještě účet a vyrážíme! Je zdarma a máš ho za chvilku.</p>}<AuthForm backend={backend} onDone={(m, c = '') => { setCode(c); setGoing(joining); onMe(m); if (joining && !c) onStart() }} /><p className="note">S účtem hraješ za svůj kraj, sbíráš štítky a jsi v žebříčku.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
+      <section><h1>Kdo jde s Pepíkem?</h1>{joining ? <p className="lead">Ještě účet a vyrážíme! Je zdarma a máš ho za chvilku.</p> : nick && <p className="lead">Detail hráče {nick} vidí jen přihlášení. Účet je zdarma a máš ho za chvilku.</p>}<AuthForm backend={backend} onDone={(m, c = '') => { setCode(c); setGoing(joining); onMe(m, !c && !joining); if (joining && !c) onStart() }} /><p className="note">S účtem hraješ za svůj kraj, sbíráš štítky a jsi v žebříčku.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (

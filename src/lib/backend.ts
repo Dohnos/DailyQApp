@@ -160,6 +160,7 @@ export class LocalBackend extends LocalDays implements Backend {
     return toBoard(rows, store.player().account?.nick ?? null)
   }
   async profile(nick: string) {
+    if (!store.player().account) throw new Refused('Detail hráče vidí jen přihlášení.')
     const id = nickKey(nick), all = store.players(), p = Object.hasOwn(all, id) ? all[id] : undefined
     if (p?.account) return toProfile({ nick: p.account.nick, home: p.account.home, since: p.since, gear: cleanGear(p.gear, p.owned) }, results(p.days), gameDate())
     const s = samplePlayers().find((x) => nickKey(x.nick) === id)
