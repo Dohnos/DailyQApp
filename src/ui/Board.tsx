@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { gameDate } from '../../shared/calendar.ts'
+import { withGift } from '../../shared/shop.ts'
 import type { Board, BoardRow, Me, Range } from '../../shared/players.ts'
 import { REGIONS } from '../../shared/regions.ts'
 import type { Backend } from '../lib/backend.ts'
@@ -22,7 +24,7 @@ export function BoardPage({ backend, me, season, onProfile, onJoin }: { backend:
   const samples = board?.players.some((r) => r.sample), top = board?.players.slice(0, 3) ?? []
   const row = (r: BoardRow) => (
     <li key={r.nick} className={r.nick === me.nick ? 'mine' : ''}><button onClick={() => onProfile(r.nick)}>
-      <span className="rank">{r.rank}.</span><Picture gear={r.gear} season={season} size={120} />
+      <span className="rank">{r.rank}.</span><Picture gear={withGift(r.gear, gameDate())} season={season} size={120} />
       <span className="name"><b>{r.nick}</b><small>{REGIONS[r.home]}{range !== 'dnes' && `, ${days(r.days)}`}</small></span><strong>{r.points}</strong>
     </button></li>
   )
@@ -33,7 +35,7 @@ export function BoardPage({ backend, me, season, onProfile, onJoin }: { backend:
       <div className="switch" role="group" aria-label="Pořadí"><button aria-pressed={kind === 'hraci'} onClick={() => setKind('hraci')}>Hráči</button><button aria-pressed={kind === 'kraje'} onClick={() => setKind('kraje')}>Kraje</button></div>
       {failed && <p role="alert">Tabulku se nepodařilo načíst. Zkus to za chvíli.</p>}
       {board && !failed && (kind === 'hraci' ? <>
-        {top.length === 3 && <ol className="podium">{[top[1]!, top[0]!, top[2]!].map((r) => <li key={r.nick} className={`p${top.indexOf(r) + 1}${r.nick === me.nick ? ' mine' : ''}`}><button onClick={() => onProfile(r.nick)}><Picture gear={r.gear} season={season} /><span><b>{r.nick}</b>{r.points}</span></button></li>)}</ol>}
+        {top.length === 3 && <ol className="podium">{[top[1]!, top[0]!, top[2]!].map((r) => <li key={r.nick} className={`p${top.indexOf(r) + 1}${r.nick === me.nick ? ' mine' : ''}`}><button onClick={() => onProfile(r.nick)}><Picture gear={withGift(r.gear, gameDate())} season={season} /><span><b>{r.nick}</b>{r.points}</span></button></li>)}</ol>}
         <ol className="rows">{(top.length === 3 ? board.players.slice(3) : board.players).map(row)}</ol>
         {board.mine && !board.players.some((r) => r.nick === me.nick) && <ol className="rows">{row(board.mine)}</ol>}
         {!board.total && <p className="empty">Zatím tu nikdo není. Dojdi dnešní cestu a budeš první.</p>}

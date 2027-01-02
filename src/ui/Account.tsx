@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { gameDate } from '../../shared/calendar.ts'
+import { withGift } from '../../shared/shop.ts'
 import { nickError, passwordError, titleOf, visits, type Me, type Profile, type Visit } from '../../shared/players.ts'
 import { REGIONS } from '../../shared/regions.ts'
 import type { RegionId } from '../../shared/types.ts'
@@ -94,12 +96,12 @@ export function ProfilePage({ backend, me, nick, season, joining, onStart, onMe,
   const rescue = async () => { setError(''); try { setCode(await backend.newCode()); scrollTo({ top: 0 }) } catch (e) { setError(said(e)) } }
 
   if (!who) return (
-    <div className="page profile guest"><div className="window"><Stage gear={me.gear} season={season} /></div>
+    <div className="page profile guest"><div className="window"><Stage gear={withGift(me.gear, gameDate())} season={season} /></div>
       <section><h1>Kdo jde s Pepíkem?</h1>{joining && <p className="lead">Ještě účet a vyrážíme! Je zdarma a máš ho za chvilku.</p>}<AuthForm backend={backend} onDone={(m, c = '') => { setCode(c); setGoing(joining); onMe(m); if (joining && !c) onStart() }} /><p className="note">S účtem hraješ za svůj kraj, sbíráš štítky a jsi v žebříčku.</p>{offerInstall && <><h2>Hra na ploše telefonu</h2><Install /></>}<h2>Kde všude jsme byli</h2>{own.length ? <Journey places={own} /> : <p>Zatím nikde. První obec přibude hned po dnešní cestě.</p>}</section>
     </div>
   )
   return (
-    <div className={`page profile${mine && code ? ' guest' : ''}`}><div className="window"><Stage gear={mine ? me.gear : p?.gear ?? {}} season={season} /></div>
+    <div className={`page profile${mine && code ? ' guest' : ''}`}><div className="window"><Stage gear={withGift(mine ? me.gear : p?.gear ?? {}, gameDate())} season={season} /></div>
       <section>
         <h1>{who}</h1>
         {mine && code && <RescueCode key={code} nick={who} code={code} next={going ? 'Mám ho, vyrazit s Pepíkem' : undefined} onClose={() => { setCode(''); if (going) { setGoing(false); onStart() } }} />}

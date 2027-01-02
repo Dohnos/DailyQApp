@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_PLACES, PLACES } from '../shared/places.ts'
+import { ITEMS } from '../shared/shop.ts'
+import { THINGS } from '../brand/veci.ts'
 import { TOWNS } from '../brand/cesta.ts'
 import { brag, bragPoints, caption, idea, IDEA_CAPTION, NEW_YEAR_CAPTION, newYear, script, sharing, sharingCaption, spoken, story, STORY_NOTE, trailer, TRAILER_CAPTION, WEB } from '../video/scenar.ts'
 
@@ -29,6 +31,8 @@ describe('scénář videa', () => {
     for (const l of idea()) expect((l.cap ?? '').length).toBeLessThanOrEqual(35)
     expect(idea().at(-1)!.scene).toBe('konec')
     expect(IDEA_CAPTION).toContain(WEB); expect(IDEA_CAPTION).toContain('20:00')
+    // příklady nesmí být věci, které už obchod má
+    for (const x of THINGS) for (const s of ITEMS) expect(x.text.toLowerCase()).not.toContain(s.name.toLowerCase().slice(0, 5))
   })
   it('popisek neprozradí správnou odpověď a má adresu hry', () => {
     const c = caption(PLACES[0]!)

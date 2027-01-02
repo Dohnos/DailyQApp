@@ -134,22 +134,23 @@ Hraj s námi 👉 ${WEB}
 #ceskypepik #kviz #vyzva #cestujemepocesku #ceskarepublika
 `
 
-/** Reels s výzvou do komentářů: npm run video -- napad. Nápad s nejvíc lajky pak má Pepík další den opravdu dostat. */
+/** Reels s výzvou do komentářů: npm run video -- napad. Nápad s nejvíc lajky dostane další den Pepík u všech hráčů (`gift` v shared/shop.ts), potom se prodává. */
 export const idea = (): Line[] => [
   { scene: 'copak', gap: 0.2, say: 'Co si mám zítra vzít na cestu?', cap: 'Co si mám zítra vzít na cestu?' },
-  { scene: 'navrhy', gap: 0.35, say: 'Napiš nápad do komentáře!', cap: 'Napiš nápad do komentáře!' },
-  { scene: 'lajky', gap: 0.35, say: 'Nejvíc lajků vyhrává.', cap: 'Nejvíc lajků vyhrává' },
-  { scene: 'vyhra', gap: 0.45, say: 'A já si to fakt vezmu!', cap: 'A já si to fakt vezmu!' },
+  { scene: 'navrhy', gap: 0.35, say: 'Vymysli něco, co ve hře ještě není!', cap: 'Vymysli něco, co ve hře ještě není!' },
+  { scene: 'lajky', gap: 0.35, say: 'Nápad s nejvíc lajky vyhrává.', cap: 'Nejvíc lajků vyhrává' },
+  { scene: 'vyhra', gap: 0.45, say: 'Zítra to ve hře dostanou všichni!', cap: 'Zítra to ve hře dostanou všichni!' },
   { scene: 'konec', gap: 0.35, say: 'Tak co to bude? Piš nápady!' },
 ]
 export const IDEA_CAPTION = `Co si má Pepík zítra vzít na cestu? 🎒
 
-1️⃣ Napiš nápad do komentáře
+1️⃣ Vymysli něco, co ve hře ještě není, a napiš to do komentáře
 2️⃣ Lajkni ten, který se ti líbí
 3️⃣ Nejvíc lajků dnes ve 20:00 vyhrává
 
-Vítěznou věc si Pepík zítra opravdu vezme s sebou 🥾
-Počítá se všechno, co se dá nakreslit a nikoho to neurazí 😄
+🎁 Vítěznou věc dostane zítra Pepík u všech hráčů zdarma. Potom ji najdeš v obchodě ve hře za groše.
+
+Fantazii se meze nekladou, stačí, když se to dá nakreslit a nikoho to neurazí 😄
 
 Tak co to bude? 👇
 Hraj s námi 👉 ${WEB}

@@ -5,6 +5,7 @@ Denní hra o českých obcích. Popis projektu je v `README.md`. S autorem se ml
 - Když autor napíše „video“ a název obce (nebo „dnešní“, „zítřejší“), spusť `npm run video -- <obec>` a pošli mu MP4 i text popisku z `video/hotovo/`. Dopiš, která odpověď je správně.
 - Když napíše „připrav den“ (nebo „připrav zítřek“, „připrav <obec>“), spusť po sobě `npm run grafika -- <obec>` a `npm run video -- <obec>` a pošli jen reels, ranní story a popisek. Dopiš text ankety a správnou odpověď. Příspěvek a večerní story pošli, jen když si o ně řekne.
 - Reels o sdílení výsledku: `npm run video -- sdileni --den <číslo dne cesty>`, aby v něm byla obec dne, kdy vyjde. Body se mění samy.
+- **Nápad od fanoušků** (jednou za čas): `npm run video -- napad` a `npm run grafika -- napad`. Vítěz se nakreslí do `src/scene/pepik.ts` a přidá do `shared/shop.ts` s `gift: '<datum dne>'`: ten den ho má Pepík na sobě u všech zdarma, od dalšího dne se prodává. Na main musí být před 6:00.
 - Když chce „grafiku“ nebo „příspěvek“ k obci, spusť `npm run grafika -- <obec>` a pošli obrázky z `brand/hotovo/<obec>/`.
 - Logo je jen v `brand/logo/`: Pepík v čepici s bambulí a knírem, na žluté `#f4b90a`. Nová videa a grafika používají vždy tohle, staré červené psané logo už nikdy. Starší hotová videa se nepředělávají.
 - Vzhled a tón se řídí `brand/manual.pdf`. Verze a historie jsou v `projekt.md`: každá vydaná změna tam patří a číslo se musí shodovat s `package.json`.

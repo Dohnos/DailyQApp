@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, START_DATE } from '../shared/calendar.ts'
 import { dayCoins, earned, nickError, rangeStart, START_COINS, streaks, toBoard, toProfile, visits } from '../shared/players.ts'
-import { cleanGear, ITEMS, onSale, SLOTS } from '../shared/shop.ts'
+import { cleanGear, giftOf, ITEMS, onSale, SLOTS, withGift, type Item } from '../shared/shop.ts'
 
 const D = (n: number) => addDays(START_DATE, n)
 describe('série a groše', () => {
@@ -49,6 +49,16 @@ describe('obchod', () => {
   it('neoblékne cizí věc', () => {
     expect(cleanGear({ hlava: 'koruna', krk: 'satek', zada: 'satek' }, ['satek'])).toEqual({ krk: 'satek' })
     expect(cleanGear('x', ['satek'])).toEqual({})
+  })
+  it('dárek od fanoušků má první den každý na sobě, potom je v prodeji', () => {
+    const gift: Item = { id: 'darek', slot: 'zada', name: 'Dárek', price: 300, note: '', gift: '2027-01-03' }, items = [...ITEMS, gift], own = { zada: 'kytara', hlava: 'helma' }
+    expect(withGift(own, '2027-01-02', items)).toEqual(own)
+    expect(withGift(own, '2027-01-03', items)).toEqual({ zada: 'darek', hlava: 'helma' })
+    expect(withGift(own, '2027-01-04', items)).toEqual(own)
+    expect(['2027-01-02', '2027-01-03', '2027-01-04'].map((d) => onSale(gift, d))).toEqual([false, false, true])
+    expect(giftOf('2027-01-03', items)).toBe(gift)
+    // v jeden den jen jeden dárek
+    const days = ITEMS.flatMap((i) => i.gift ?? []); expect(new Set(days).size).toBe(days.length)
   })
   it('přezdívky', () => {
     expect(nickError('Děda Vrbka')).toBeNull()

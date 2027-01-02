@@ -6,7 +6,7 @@ import { dayCoins, streaks, type Me } from '../shared/players.ts'
 import { STRAIGHT, walkOf } from '../shared/route.ts'
 import { REGIONS, TO_REGION } from '../shared/regions.ts'
 import { MAX_TOTAL, NEAR_KM, tierOf } from '../shared/scoring.ts'
-import type { Gear } from '../shared/shop.ts'
+import { giftOf, withGift, type Gear } from '../shared/shop.ts'
 import { SCOPES, type DayResult, type DayStats, type DayView, type RawAnswer } from '../shared/types.ts'
 import { play } from './lib/audio.ts'
 import { createBackend, Refused, trialBackend, type DayBackend } from './lib/backend.ts'
@@ -171,7 +171,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeId, season, date])
 
-  const gear = useRef<Gear>({}), gearKey = JSON.stringify(me.gear)
+  const gear = useRef<Gear>({}), gift = giftOf(gameDate()), dressed = withGift(me.gear, gameDate()), gearKey = JSON.stringify(dressed)
   useEffect(() => { if (JSON.stringify(gear.current) !== gearKey) { gear.current = JSON.parse(gearKey) as Gear; world.current?.dress(gear.current) } }, [gearKey])
 
   const measure = useRef(() => {})
@@ -329,7 +329,7 @@ export function App() {
             <p className="meta"><b>{trial ? 'Na zkoušku' : `${day.number}. den cesty`}</b><span>{REGIONS[place.region]}</span></p>
             {done && today
               ? <><p className="hello">Dnešní cestu máš za sebou a na holi další štítek.</p><p className="advice"><b>Pepíkova rada dne</b>{place.advice}</p><Ticket day={day} onZero={nextDay} /><button className="go big" onClick={() => go('vysledek')}>Ukázat výsledek: {today.total} bodů</button></>
-              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><TrainIcon />Dnes vlakem {TO_REGION[place.region]}</p>}{place.note && <p className="run note">{place.note}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button>{!me.nick && !trial && <p className="note free">Hraje se s účtem. Je zdarma a stačí přezdívka.</p>}</>}
+              : <><p className="hello">„{place.hello}“</p>{day.heading !== null && <p className="run way"><TrainIcon />Dnes vlakem {TO_REGION[place.region]}</p>}{gift && <p className="run note">Dnes má Pepík dárek od fanoušků: {gift.name}. Zítra bude v krámě.</p>}{place.note && <p className="run note">{place.note}</p>}{run > 1 && <p className="run"><FlameIcon />{run} dní v řadě, nenech to vyhasnout</p>}<button className="go big" onClick={start}>{day.answers.length ? 'Pokračovat v cestě' : 'Vyrazit s Pepíkem'}</button>{!me.nick && !trial && <p className="note free">Hraje se s účtem. Je zdarma a stačí přezdívka.</p>}</>}
             {tryout}
           </section>
         )}
@@ -395,7 +395,7 @@ export function App() {
         <button role="switch" aria-checked={sound} onClick={() => { settings.sound.set(!sound); setSound(!sound); play('tap') }}>Zvuky ve hře<i /></button>
         <button className="go big" onClick={() => setSounds(false)}>Hotovo</button>
       </dialog>
-      {sharing && today && <ShareResult result={today} gear={me.gear} season={season} onClose={() => setSharing(false)} />}
+      {sharing && today && <ShareResult result={today} gear={dressed} season={season} onClose={() => setSharing(false)} />}
       {welcome && <Welcome season={seasonOf(gameDate())} onDone={begin} />}
     </>
   )

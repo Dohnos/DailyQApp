@@ -8,6 +8,8 @@ export interface Item {
   id: string; slot: Slot; name: string; price: number; note: string
   /** Měsíce, kdy je věc v prodeji. Bez nich celý rok. Koupená věc zůstává napořád. */
   months?: number[]
+  /** Nápad fanoušků: herní den (RRRR-MM-DD), kdy ho má Pepík na sobě u všech zdarma. Do té doby o něm obchod mlčí, druhý den se začne prodávat. */
+  gift?: string
 }
 
 /** Ceny: za poctivě odehraný týden je zhruba 450 grošů, za rok kolem 25 000. */
@@ -48,7 +50,11 @@ export const ITEMS: Item[] = [
 ]
 const byId = new Map(ITEMS.map((i) => [i.id, i]))
 export const itemById = (id: string) => byId.get(id)
-export const onSale = (i: Item, date: string) => !i.months || i.months.includes(+date.slice(5, 7))
+export const onSale = (i: Item, date: string) => (!i.gift || date > i.gift) && (!i.months || i.months.includes(+date.slice(5, 7)))
+/** Dnešní dárek, který má Pepík na sobě u všech. */
+export const giftOf = (date: string, items = ITEMS) => items.find((i) => i.gift === date)
+/** Co má Pepík na sobě na obrázku. Uložené oblečení se nemění, zítra se vrátí. */
+export const withGift = (gear: Gear, date: string, items = ITEMS): Gear => { const g = giftOf(date, items); return g ? { ...gear, [g.slot]: g.id } : gear }
 
 /** Nechá jen věci, které hráč opravdu má a které do daného místa patří. */
 export function cleanGear(gear: unknown, owned: Iterable<string>): Gear {
